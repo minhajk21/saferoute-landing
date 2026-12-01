@@ -287,9 +287,12 @@
      there's room: the round Lock Screen size has no words); links f7459a5;
      "Plan a walk here" ba66cfd; the camera time eb4af10, 7e3caa5; the
      quiet heads-up 64d73bf (.passive). The also-line's banner words rest
-     on cf5a0d3d6 on this branch (area and hub pages carry
-     app-argument=saferoute://check?...&src=banner, gated on the policy's
-     Appendix W note); if that commit is held back, cut those words. Left
+     on cf5a0d3d6 and 489cd268d on this branch (area pages carry
+     app-argument=saferoute://check?...&src=banner; hubs keep the bare
+     app-id), gated on the policy's Appendix W note; if those commits are
+     held back, cut those words. The approximate-location card names no
+     button: the app's offer is a line and Continue (Guideline 5.1.1(iv)),
+     as in What's New. Left
      out on purpose: the rating request (not a feature to sell), and the
      privacy changes (no network cache on disk, more usage signals), which
      the store text and the policy carry; nothing on this page becomes
@@ -313,7 +316,7 @@
       </div>
       <div class="card reveal" style="--i:1">
         <h3>Location off or approximate</h3>
-        <p>With location off, Nearby opens on a card that lets you search for any place by name, and checks your area once you turn location on in Settings. With Precise Location off, the score for your area says it's for an approximate location, and “Use precise location” asks iOS to let SafeRoute use your precise location for now. Alerts say they need precise location, and Fresh incident nearby no longer checks for incidents without it.</p>
+        <p>With location off, Nearby opens on a card that lets you search for any place by name, and checks your area once you turn location on in Settings. With Precise Location off, the score for your area says it's for an approximate location, and offers to ask iOS to let SafeRoute use your precise location for now. Alerts say they need precise location, and Fresh incident nearby no longer checks for incidents without it.</p>
       </div>
       <div class="card reveal" style="--i:2">
         <h3>Tap the widget to check again</h3>
