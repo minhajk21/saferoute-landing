@@ -926,6 +926,16 @@ async function fetchRecent(lat,lng,reqId,region){
 // covered city, so an uncovered point (region null) asks nothing. The stills and
 // clips are keyed by camera id and city key alone: the server never needed the
 // visitor's point to find a camera, so the media URLs carry none.
+// New York's popups (I122, 1 December 2026) also say when each still was
+// published or last updated, and carry NYSDOT's no-warranty line, the two
+// things the 511NY Developer Access Agreement asks of SafeRoute and that it
+// told NYSDOT it would do (23 Oct form, 24 Oct email). The app's About credit
+// has the same line. So a New York still is loaded by loadDatedStill (below),
+// not by its <img>, which can read no header.
+const NY_NO_WARRANTY = 'NYSDOT makes no warranty regarding the data.';
+// A transparent pixel: what a New York still's <img> shows (over its
+// background colour) until its picture arrives.
+const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 async function fetchCameras(lat,lng,reqId,region){
   if(camLayer){ map.removeLayer(camLayer); camLayer=null; }
   camData=null;
@@ -962,6 +972,10 @@ async function fetchCameras(lat,lng,reqId,region){
     const camRegion = typeof d.region==='string' ? d.region : region;
     const camKey=c=>`${typeof camRegion==='string'?`region=${encodeURIComponent(camRegion)}&`:''}id=${encodeURIComponent(c.id)}`;
     const still=c=>`${API}/public/camera-image?${camKey(c)}`;
+    // New York (see above): the still's address waits in data-still behind a
+    // blank placeholder, and its time slot shows the cadence until
+    // loadDatedStill knows better.
+    const dated = camRegion==='nyc';
     // Three media kinds, most-live first. A live HLS stream (Las Vegas, and
     // NYC's arterials) is played from the AUTHORITY, not proxied — a live
     // stream cannot be cached, so relaying it would spend bandwidth to buy
@@ -971,12 +985,13 @@ async function fetchCameras(lat,lng,reqId,region){
       ? `<video class="campop-media" data-stream="${esc(c.streamUrl)}" width="272" height="${MH}" style="${VSTYLE}" autoplay muted playsinline poster="${still(c)}"></video>`
       : c.video
       ? `<video class="campop-media" width="272" height="${MH}" style="${VSTYLE}" autoplay muted loop playsinline poster="${still(c)}" src="${API}/public/camera-video?${camKey(c)}"></video>`
-      : `<img class="campop-media"${stillRefreshMs ? ` data-refresh="${stillRefreshMs}"` : ''} referrerpolicy="no-referrer" src="${still(c)}" width="272" height="${MH}" style="object-fit:cover;border-radius:8px;margin-top:6px;background:#e8e4da" alt="Latest still from ${esc(c.name)}">`;
+      : `<img class="campop-media"${stillRefreshMs ? ` data-refresh="${stillRefreshMs}"` : ''} referrerpolicy="no-referrer" ${dated ? `data-still="${esc(still(c))}" src="${BLANK_IMG}"` : `src="${still(c)}"`} width="272" height="${MH}" style="object-fit:cover;border-radius:8px;margin-top:6px;background:#e8e4da" alt="Latest still from ${esc(c.name)}">`;
     const kind=c=> c.streamUrl ? 'Live video' : (c.video ? 'Live clip' : 'Latest still');
     const credit=c=> c.streamUrl ? (d.streamAttribution || d.attribution) : d.attribution;
+    const when=c=> c.streamUrl ? '' : ` · <span class="campop-when">${esc(d.cadence||'refreshes about every 2 minutes')}</span>`;
     const pins=d.cameras.map(c=>
       L.marker([c.lat,c.lng],{icon:ico,title:c.name,keyboard:false})
-       .bindPopup(`<div class="campop"><b>${esc(c.name)}</b><br>${media(c)}<div class="src" style="margin-top:4px">${kind(c)}${c.streamUrl?'':' · '+esc(d.cadence||'refreshes about every 2 minutes')} · ${esc(credit(c))}</div></div>`,{maxWidth:296}));
+       .bindPopup(`<div class="campop"><b>${esc(c.name)}</b><br>${media(c)}<div class="src" style="margin-top:4px">${kind(c)}${when(c)} · ${esc(credit(c))}</div>${dated?`<div class="src">${NY_NO_WARRANTY}</div>`:''}</div>`,{maxWidth:296}));
     camLayer=L.layerGroup(pins);
     if(camOn) camLayer.addTo(map);
   }catch{ /* overlay only — never break the main lookup */ }
@@ -3034,6 +3049,54 @@ let incLayer=null, ringLayer=null, ctrLayer=null, recentLayer=null, camLayer=nul
 // is open (see stillRefreshMs).
 let camRefreshTmr=null;
 
+// NEW YORK STILLS: WHEN EACH WAS PUBLISHED OR LAST UPDATED (I122; see
+// fetchCameras). A still our server proxies (NYSDOT's) comes with the
+// upstream's Last-Modified, a CORS-safelisted header that /public/camera-image
+// lets this origin read. So the still is fetched once, its time read and its
+// bytes shown from a blob URL: still one request per still, as before.
+// NYC DOT's stills are a 302 to nyctmc.org, which lets no other site read
+// them. redirect:'manual' stops at our 302, so this fetch never reaches NYC
+// DOT; the <img> then loads the still as it always did (no referrer), and NYC
+// DOT prints the capture time on every one of them, which the line says. A
+// still whose time cannot be read keeps the cadence (a failed fetch falls back
+// to the <img>, as before): NYSDOT's stills have no time printed on them, so
+// the line must not claim one.
+// "Updated N min ago" counts from this device's clock (the Date header is not
+// readable cross-origin), is re-said every 30 s while the popup stays open, and
+// never goes below "just now".
+let camLoad=null, camShown=null, camWhenTmr=null;
+const updatedAgo = t => { const m=Math.max(0, Math.round((Date.now()-t)/60000)); return m<1 ? 'Updated just now' : `Updated ${ago(m)}`; };
+function showStill(img, u){
+  if(camShown && camShown!==u) URL.revokeObjectURL(camShown);
+  camShown = u && u.startsWith('blob:') ? u : null;
+  img.src = u;
+}
+async function loadDatedStill(img, when, again){
+  if(camLoad) camLoad.abort();               // a re-poll overtakes a slow load
+  const ctl = new AbortController(); camLoad = ctl;
+  const url = img.dataset.still;
+  // A repeat asks the <img> for a new address, or it may reuse the old frame.
+  const direct = again ? url + '&t=' + Date.now() : url;
+  let r=null, blob=null;
+  try{
+    r = await fetch(url, { credentials:'omit', redirect:'manual', referrerPolicy:'no-referrer', signal:ctl.signal });
+    if(r.ok) blob = await r.blob();
+  }catch{ r=null; blob=null; }
+  if(camLoad!==ctl) return;                  // closed, or overtaken
+  camLoad=null;
+  if(r && r.type==='opaqueredirect'){        // NYC DOT's: our 302 to nyctmc.org
+    showStill(img, direct);
+    if(when){ delete when.dataset.t; when.textContent='Time is printed on the image'; }
+    return;
+  }
+  showStill(img, blob ? URL.createObjectURL(blob) : direct);
+  const t = blob ? Date.parse(r.headers.get('Last-Modified')||'') : NaN;
+  if(!when) return;
+  if(Number.isFinite(t)){ when.dataset.t=String(t); when.textContent=updatedAgo(t); }
+  // No time for this frame: back to the cadence, never an earlier frame's time.
+  else { delete when.dataset.t; when.textContent=when.dataset.cadence||when.textContent; }
+}
+
 // Auto-update on pan/zoom (like the app): when the user moves the map, re-fetch
 // the area under the new center and redraw. A flag suppresses our own animated
 // flyTo, and we ignore moves smaller than ~250 m so a pure zoom doesn't refetch.
@@ -3079,14 +3142,25 @@ map.on('popupopen', e => {
       // neither → the poster still is already painted, so nothing to do
     });
   }
-  const img = e.popup.getElement()?.querySelector('img.campop-media[data-refresh]');
-  const every = img ? +img.dataset.refresh : 0;
+  const img = e.popup.getElement()?.querySelector('img.campop-media');
+  const when = e.popup.getElement()?.querySelector('.campop-when');
+  if(img && img.dataset.still){
+    if(when) when.dataset.cadence = when.textContent;
+    loadDatedStill(img, when, false);
+    camWhenTmr = setInterval(()=>{ if(when && when.dataset.t) when.textContent=updatedAgo(+when.dataset.t); }, 30000);
+  }
+  const every = img && img.dataset.refresh ? +img.dataset.refresh : 0;
   if(!(every > 0)) return;
+  if(img.dataset.still){ camRefreshTmr = setInterval(()=>loadDatedStill(img, when, true), every); return; }
   const base = img.src;
   camRefreshTmr = setInterval(()=>{ img.src = base + (base.includes('?')?'&':'?') + 't=' + Date.now(); }, every);
 });
 map.on('popupclose', () => {
   if(camRefreshTmr){ clearInterval(camRefreshTmr); camRefreshTmr=null; }
+  if(camWhenTmr){ clearInterval(camWhenTmr); camWhenTmr=null; }
+  // A New York still's load in flight is dropped, and its frame let go.
+  if(camLoad){ camLoad.abort(); camLoad=null; }
+  if(camShown){ URL.revokeObjectURL(camShown); camShown=null; }
   // A live stream keeps pulling segments until told otherwise — closing the
   // popup must actually stop it, not just hide it.
   if(camHls){ camHls.destroy(); camHls=null; }
