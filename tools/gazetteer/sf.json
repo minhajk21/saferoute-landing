@@ -3,7 +3,7 @@
  "citySlug": "sf",
  "country": "US",
  "source": "DataSF — Analysis Neighborhoods (41), via ArcGIS Online mirror",
- "generatedAt": "2026-11-02",
+ "generatedAt": "2026-12-03",
  "areas": [
   {
    "name": "Bayview Hunters Point",
@@ -236,7 +236,7 @@
    "slug": "marina",
    "borough": "San Francisco",
    "lat": 37.801447,
-   "lng": -122.436379,
+   "lng": -122.43638,
    "neighbors": [
     "pacific-heights",
     "russian-hill",

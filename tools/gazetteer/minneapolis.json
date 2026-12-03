@@ -4,7 +4,7 @@
   "country": "US",
   "source": "City of Minneapolis — 87 official neighborhoods grouped by the city's 11 communities",
   "purpose": "Safety pages + calibration.",
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-12-03",
   "areas": [
     {
       "name": "Armatage",
@@ -80,7 +80,7 @@
       "name": "Central",
       "slug": "central",
       "lat": 44.941243,
-      "lng": -93.268646,
+      "lng": -93.268645,
       "borough": "Powderhorn"
     },
     {

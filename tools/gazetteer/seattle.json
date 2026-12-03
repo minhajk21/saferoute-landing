@@ -3,13 +3,13 @@
  "citySlug": "seattle",
  "country": "US",
  "source": "Seattle City GIS — Neighborhood Map Atlas neighborhoods (94), grouped by district",
- "generatedAt": "2026-11-02",
+ "generatedAt": "2026-12-03",
  "areas": [
   {
    "name": "Ballard",
    "slug": "ballard",
    "borough": "Ballard",
-   "lat": 47.670068,
+   "lat": 47.670069,
    "lng": -122.386357,
    "neighbors": [
     "west-woodland",
@@ -206,7 +206,7 @@
    "slug": "eastlake",
    "borough": "Cascade",
    "lat": 47.642191,
-   "lng": -122.325457,
+   "lng": -122.325458,
    "neighbors": [
     "portage-bay",
     "montlake",
