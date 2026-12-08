@@ -26,6 +26,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { realTimeOfDay } from './time-of-day.mjs';
 import { mostReported } from './most-reported.mjs';
+import { bannerContent } from './smart-banner.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://safe-route.app';
@@ -1616,7 +1617,17 @@ const analytics = () => CF_BEACON_TOKEN
   ? `<script defer src="/assets/analytics.js"></script>\n`
   : '';
 
-const head = (title, desc, canonical, jsonld, extraHead = '') => `<!DOCTYPE html>
+// SMART APP BANNER (tools/smart-banner.mjs). `place` ({ lat, lng, name }) is
+// the place the page is about: an area page passes its own centre and display
+// name. Its banner then carries
+// app-argument=saferoute://check?lat=…&lng=…&name=…&src=banner, which the app
+// reads from 1.4.4 on and an older installed app ignores. Without a place the
+// banner carries the bare app-id, as the hand-written pages' banners do: the
+// /safety/ root, and the city, district and night hubs. The app shows a link's
+// name over the score for about 1 km around its point, so a hub, which is
+// about a whole city or district, has no point whose score stands for it
+// ("New York City" over Maspeth's score, say).
+const head = (title, desc, canonical, jsonld, extraHead = '', place = null) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1624,7 +1635,7 @@ const head = (title, desc, canonical, jsonld, extraHead = '') => `<!DOCTYPE html
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canonical}">
-<meta name="apple-itunes-app" content="app-id=${APP_ID}">
+<meta name="apple-itunes-app" content="${esc(bannerContent(APP_ID, place))}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="https://safe-route.app/assets/og-preview.png">
@@ -1829,7 +1840,6 @@ function renderCity(citySlug) {
   const districtOf = new Map();
   for (const d of districts) for (const a of d.areas) districtOf.set(a.slug, d);
   const districtHref = d => `/safety/${citySlug}/district/${d.slug}/`;
-
   // Decided here rather than where the night page is written, because the city
   // hub renders first and needs to know whether there is a page to link to.
   const NIGHT = [1, 2, 4, 5];
@@ -1917,7 +1927,7 @@ function renderCity(citySlug) {
 <p style="font-size:14px;color:var(--ink-3);margin-top:8px">Severity-weighted share of ${cfg.incidentNoun ?? 'reported incidents'} by time of day, from ${cfg.todTimestamps ?? (cfg.dataName === 'NYPD data' ? 'NYPD incident timestamps' : 'police incident timestamps')}.</p>
 </section>` : '';
 
-    const html = `${head(title, desc, url, jsonld)}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a>${dist ? ` › <a href="${districtHref(dist)}">${esc(dist.name)}</a>` : ''} › ${esc(a.name)}`)}
+    const html = `${head(title, desc, url, jsonld, '', { lat: a.lat, lng: a.lng, name: display })}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a>${dist ? ` › <a href="${districtHref(dist)}">${esc(dist.name)}</a>` : ''} › ${esc(a.name)}`)}
 <p class="eyebrow">Safety index · ${a.borough === cfg.name ? '' : esc(a.borough) + ', '}${cfg.name} · data through ${monthName(cityYm)}</p>
 <h1>Is ${esc(display)} safe?</h1>
 <p class="lead">${p.lead}</p>
