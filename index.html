@@ -286,11 +286,11 @@
      check again" once the recorded location is over a day old, where
      there's room: the round Lock Screen size has no words); links f7459a5;
      "Plan a walk here" ba66cfd; the camera time eb4af10, 7e3caa5; the
-     quiet heads-up 64d73bf (.passive). No banner words: this release-day
-     branch (release-day-144) leaves out the Smart App Banner's
-     app-argument (cf5a0d3d6 and 489cd268d on banner-app-argument-144),
-     which waits for the policy's Appendix W note; the also-line gets its
-     banner sentence back with those commits. The approximate-location card names no
+     quiet heads-up 64d73bf (.passive). The also-line's banner words rest
+     on tools/smart-banner.mjs (from cf5a0d3d6 and 489cd268d: area pages
+     carry app-argument=saferoute://check?...&src=banner; hubs keep the
+     bare app-id), published on 8 December 2026 after the policy's
+     Appendix W note; if the banner change is ever taken back, cut them. The approximate-location card names no
      button: the app's offer is a line and Continue (Guideline 5.1.1(iv)),
      as in What's New. Left
      out on purpose: the rating request (not a feature to sell), and the
@@ -327,7 +327,9 @@
       Also in 1.4.4: under the score for a place you chose, “Plan a walk
       here” opens Plan with that place as your destination. A link can now
       open SafeRoute on a place, which the app checks as it would a place
-      you searched for. On the Live tab, street-camera stills say when they
+      you searched for; in Safari, Apple's banner for SafeRoute at the top of
+      our neighborhood pages opens the app on the place the page is about,
+      if you have it. On the Live tab, street-camera stills say when they
       were updated where the camera's server gives the time, or, for New
       York City's own cameras, that the time is printed on the image.
     </p>
