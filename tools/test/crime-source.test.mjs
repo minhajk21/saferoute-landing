@@ -6,6 +6,8 @@
 //     backend and with one that predates the credit.
 //   - Nashville: Metro's Executive Order 018 asks for the URL and the date the
 //     data was retrieved; the backend's dated text is shown as it comes.
+//   - Boston: while its feed has no locations, the backend's credit dates
+//     itself ("data through 27 Oct 2026"), so no month-only "through" follows.
 //   - Charlotte's notice and every unlicensed city are unchanged.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,6 +55,16 @@ test('Nashville: the dated credit with its URL is shown as the backend sends it'
   const ds = 'Metro Nashville Police Department Incidents (data.nashville.gov), retrieved 2026-10-22';
   const h = crimeSourceHtml({ region: 'nashville', dataSource: ds, licence: null, crimeDate: '2026-10' });
   assert.equal(h, `${ds} · through October 2026. Locations are anonymised by the source. Informational only.`);
+});
+
+test('Boston: a credit that dates itself is not given a second "through"', () => {
+  // The backend's credit while Analyze Boston publishes reports without
+  // locations (bostonProvider.js sourceText), and the plain one after.
+  const ds = 'Analyze Boston, data through 27 Oct 2026';
+  assert.equal(crimeSourceHtml({ region: 'boston', dataSource: ds, licence: null, crimeDate: '2026-10' }),
+    `${ds}. Locations are anonymised by the source. Informational only.`);
+  assert.equal(crimeSourceHtml({ region: 'boston', dataSource: 'Analyze Boston', licence: null, crimeDate: '2026-10' }),
+    'Analyze Boston · through October 2026. Locations are anonymised by the source. Informational only.');
 });
 
 test('Charlotte and an unlicensed city are unchanged', () => {

@@ -3904,7 +3904,11 @@ const LICENSED_SOURCES = {
   },
 };
 function crimeSourceHtml(d){
-  const through = d.crimeDate ? monthName(d.crimeDate) : '';
+  // A credit that already dates its own data is not given a second, month-only
+  // "through": while Analyze Boston publishes reports without locations (from
+  // 28 Oct 2026), Boston's reads "Analyze Boston, data through 27 Oct 2026".
+  const dated = /\bthrough\b/i.test(String(d.dataSource||''));
+  const through = d.crimeDate && !dated ? monthName(d.crimeDate) : '';
   const tail = 'Locations are anonymised by the source. Informational only.';
   const fallback = LICENSED_SOURCES[d.region] || null;
   const lic = d.licence && d.licence.url && d.licence.name ? d.licence : fallback;
