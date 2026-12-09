@@ -792,6 +792,14 @@ const CITIES = {
     centre: 'center', centreLabel: 'neighborhood center',
     reportedTo: 'reported to the Denver Police',
     dataName: 'Denver Police data',
+    // Dated corrections (9 December 2026). Until then the backend converted
+    // DPD's incident times to Denver time although they are already stored in
+    // Denver time (saferoute-backend denverProvider.js, TIME ZONE), moving every
+    // incident 6-7 hours early. History: the figures are what this site said
+    // before and on that date, so they stay as written when rebuilds move the
+    // live numbers. The 9 December figure is read off the re-rendered night page.
+    nightCorrection: `Correction, 9 December 2026: until then this page said 40% of Denver's reported incidents happen between 6pm and 6am. That was wrong. SafeRoute had converted the Denver Police Department's incident times to Denver time when they were already in Denver time, which placed every incident 6 to 7 hours earlier than it happened. Read correctly, the figure on 9 December 2026 was 49%, and the other figures on this page changed with it. The time-of-day charts on Denver's neighborhood pages and the SafeRoute app's time-of-day readings for Denver were corrected the same day.`,
+    todCorrection: `Correction, 9 December 2026: until then this chart and the time-of-day percentages on this page placed every incident 6 to 7 hours earlier than it happened.`,
     medianLabel: 'citywide median',
     forCity: 'for Denver',
     acrossCity: 'across Denver',
@@ -1945,7 +1953,7 @@ function renderCity(citySlug) {
 <section>
 <h2>When it happens</h2>
 <div class="tod">${todSVG(a, cfg)}</div>
-<p style="font-size:14px;color:var(--ink-3);margin-top:8px">Severity-weighted share of ${cfg.incidentNoun ?? 'reported incidents'} by time of day, from ${cfg.todTimestamps ?? (cfg.dataName === 'NYPD data' ? 'NYPD incident timestamps' : 'police incident timestamps')}.</p>
+<p style="font-size:14px;color:var(--ink-3);margin-top:8px">Severity-weighted share of ${cfg.incidentNoun ?? 'reported incidents'} by time of day, from ${cfg.todTimestamps ?? (cfg.dataName === 'NYPD data' ? 'NYPD incident timestamps' : 'police incident timestamps')}.${cfg.todCorrection ? ` ${cfg.todCorrection}` : ''}</p>
 </section>` : '';
 
     const html = `${head(title, desc, url, jsonld, '', { lat: a.lat, lng: a.lng, name: display })}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a>${dist ? ` › <a href="${districtHref(dist)}">${esc(dist.name)}</a>` : ''} › ${esc(a.name)}`)}
@@ -2345,7 +2353,7 @@ ${footer(cfg, through, citySlug, windowDays)}`;
 <p class="lead"><strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} happen between 6pm and 6am, and ${pct(lateShare)} of them fall between midnight and 6am. That share swings from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} depending on which ${cfg.areaWord} you are in — which is the whole point: the question worth asking is not whether ${cfg.name} is safe after dark, but where and by which route.</p>
 
 <div class="citychips"><span>${pct(cityShare)} after 6pm</span><span>${pct(lateShare)} after midnight</span><span>${todAreas.length} ${cfg.areaWordPlural}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
-
+${cfg.nightCorrection ? `\n<p class="notice">${cfg.nightCorrection}</p>\n` : ''}
 <figure class="map todwide">
 ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg)}
 <figcaption>When ${noun} happen ${cfg.acrossCity}, severity-weighted, weekday against weekend · ${cfg.dataName} through ${date}.</figcaption>
