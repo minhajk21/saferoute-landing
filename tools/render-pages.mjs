@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { realTimeOfDay } from './time-of-day.mjs';
 import { mostReported } from './most-reported.mjs';
 import { bannerContent } from './smart-banner.mjs';
+import { GAP_NOTES, dataGap } from './data-gap.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://safe-route.app';
@@ -1480,7 +1481,7 @@ function todSVG(a, cfg) {
 
 // ── prose (deterministic from data — the content IS the data) ───────────────
 function makeProse(a, ctx) {
-  const { cfg, bySlug, rankOf, median, count, windowDays, cityYm, lateral } = ctx;
+  const { cfg, bySlug, rankOf, median, count, windowDays, through, lateral } = ctx;
   const rank = rankOf.get(a.slug);
   const diff = a.safetyScore - median;
   // The largest by count, not the backend's first (count x severity weight):
@@ -1544,7 +1545,7 @@ function makeProse(a, ctx) {
   // incidents ... over the 7 months to August 2026" is a claim a reader can
   // actually judge, where the bare count plus an end date was not.
   const span = windowPhrase(windowDays);
-  const period = span ? `over ${span} to ${monthName(cityYm)}` : `(data through ${monthName(cityYm)})`;
+  const period = span ? `over ${span} to ${through}` : `(data through ${through})`;
   const lead = `${bandLead} Its SafeRoute safety index is <strong>${a.safetyScore} out of 100</strong> — ${cmp}, ranking ${ord(rank)} of ${count} ${cfg.rankPool} — based on ${fmt(a.totalIncidents)} incidents ${cfg.reportedTo} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${period}.${sparse}${thin}`;
 
   // Three wordings, because "not violent" is not "property": every top that was
@@ -1596,7 +1597,7 @@ function makeProse(a, ctx) {
     {
       q: `What is the most common crime in ${a.name}?`,
       a: top
-        ? `${topName} — ${fmt(top.count)} of ${fmt(a.totalIncidents)} incidents (${topShare}%) ${cfg.recordedWord ?? 'reported'} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${span ? `over ${span} to` : 'through'} ${monthName(cityYm)}.`
+        ? `${topName} — ${fmt(top.count)} of ${fmt(a.totalIncidents)} incidents (${topShare}%) ${cfg.recordedWord ?? 'reported'} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${span ? `over ${span} to` : 'through'} ${through}.`
         : `No dominant category in the current data.`,
     },
     {
@@ -1695,12 +1696,13 @@ ${cityLink ? `<li>${cityLink}</li>\n` : ''}<li><a href="/safety/">Safety index</
 <li><a href="https://minhajk21.github.io/saferoute-privacy/">Privacy</a></li>
 </ul></nav>`;
 
-// `ym` is the CITY's data month (see cityYm), so the credit agrees with every
-// "data through" line above it rather than with whichever area came first.
-const footer = (cfg, ym, citySlug, windowDays) => `</div></main><footer class="site"><div class="wrap">
-<p><strong>Sources.</strong> ${cfg.sources(!ym ? ''
-  : windowPhrase(windowDays) ? `, covering ${windowPhrase(windowDays)} to ${monthName(ym)}`
-  : `, data through ${monthName(ym)}`)}</p>
+// `through` is the CITY's data month (see cityYm), or its day while a gap note
+// shows (tools/data-gap.mjs), so the credit agrees with every "data through"
+// line above it rather than with whichever area came first.
+const footer = (cfg, through, citySlug, windowDays) => `</div></main><footer class="site"><div class="wrap">
+<p><strong>Sources.</strong> ${cfg.sources(!through ? ''
+  : windowPhrase(windowDays) ? `, covering ${windowPhrase(windowDays)} to ${through}`
+  : `, data through ${through}`)}</p>
 <p><strong>About this data.</strong> ${cfg.aboutData ?? `Figures are incidents <em>reported</em> to police within 1&nbsp;km of each ${cfg.areaWord}'s ${cfg.centre} — reporting practices vary and not all crime is reported.`} This is informational only and not a guarantee of safety, a prediction, or a judgment of any community. Use it the way the app does: to pick better-lit, lower-incident routes and times.</p>
 ${footRow(`<a href="/safety/${citySlug}/">All ${cfg.name} ${cfg.areaWordPlural}</a>`)}
 </div></footer></body></html>`;
@@ -1799,6 +1801,13 @@ function renderCity(citySlug) {
   // Every "through <month>" phrase uses this; a lagging area says so in its
   // map caption instead.
   const cityYm = areas.map(a => a.crimeDate).filter(Boolean).sort().pop() || '2026-01';
+  // A feed that has stopped giving reports SafeRoute can place (Boston, from
+  // 28 Oct 2026): every "through" names the day, and each page carries the
+  // note, until a refresh finds mapped reports again. See tools/data-gap.mjs;
+  // null for every other city, whose pages are unchanged by it.
+  const gap = dataGap(GAP_NOTES[citySlug], cfg.dataName, areas, cityYm);
+  const through = gap ? gap.through : monthName(cityYm);
+  const gapNote = gap ? `\n<p class="notice">${gap.text}</p>` : '';
 
   // LATERAL LINKS. Only ten gazetteers carry a `neighbors` list, so in the
   // other sixteen cities an area page linked to no other area at all: 1,353
@@ -1824,7 +1833,7 @@ function renderCity(citySlug) {
     }
     return out;
   })();
-  const ctx = { cfg, bySlug, rankOf, median, count: areas.length, windowDays, cityYm, lateral };
+  const ctx = { cfg, bySlug, rankOf, median, count: areas.length, windowDays, through, lateral };
 
   // Group into districts once, up front: the area pages need it for their
   // breadcrumb, the city hub needs it to link its section headings, and the
@@ -1901,7 +1910,7 @@ function renderCity(citySlug) {
       // worth losing — the number is the whole point of the variant.
       return long.length <= 60 ? long : `Is ${display} Safe? Safety Index ${a.safetyScore}/100`;
     })();
-    const descFull = `${display} safety index: ${a.safetyScore}/100 (${bandWord[a.band].toLowerCase()}) — ${fmt(a.totalIncidents)} ${cfg.incidentNoun ?? 'reported incidents'} within 1 km (through ${monthName(cityYm)}). Crime map, ${cfg.whatReported ?? "what's reported"}, and how it compares ${cfg.acrossCity}.`;
+    const descFull = `${display} safety index: ${a.safetyScore}/100 (${bandWord[a.band].toLowerCase()}) — ${fmt(a.totalIncidents)} ${cfg.incidentNoun ?? 'reported incidents'} within 1 km (through ${through}). Crime map, ${cfg.whatReported ?? "what's reported"}, and how it compares ${cfg.acrossCity}.`;
     const desc = TRIM_AREA_SNIPPETS ? fitDesc(descFull) : descFull;
     // The district, where one has a page, is a real level of the hierarchy and
     // belongs in both the visible crumb trail and the structured one — it is
@@ -1940,7 +1949,7 @@ function renderCity(citySlug) {
 </section>` : '';
 
     const html = `${head(title, desc, url, jsonld, '', { lat: a.lat, lng: a.lng, name: display })}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a>${dist ? ` › <a href="${districtHref(dist)}">${esc(dist.name)}</a>` : ''} › ${esc(a.name)}`)}
-<p class="eyebrow">Safety index · ${a.borough === cfg.name ? '' : esc(a.borough) + ', '}${cfg.name} · data through ${monthName(cityYm)}</p>
+<p class="eyebrow">Safety index · ${a.borough === cfg.name ? '' : esc(a.borough) + ', '}${cfg.name} · data through ${through}</p>
 <h1>Is ${esc(display)} safe?</h1>
 <p class="lead">${p.lead}</p>
 
@@ -1952,8 +1961,8 @@ function renderCity(citySlug) {
     <div class="gaugebar"><i style="width:${a.safetyScore}%;background:${bandColor[a.band]}"></i></div>
   </div>
 </div>
-<p class="recency-chip">DATA THROUGH ${monthName(cityYm).toUpperCase()}${windowPhrase(windowDays) ? ` · ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '').toUpperCase()} OF DATA` : ''}</p>
-<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">The 0–100 scale is calibrated to ${esc(cfg.name)} — a typical ${esc(cfg.name)} ${cfg.areaWord} sits near ${median}. It ranks ${esc(a.name)} against other ${cfg.areaWordPlural} here, and cannot be read against a score in another city.</p>
+<p class="recency-chip">DATA THROUGH ${through.toUpperCase()}${windowPhrase(windowDays) ? ` · ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '').toUpperCase()} OF DATA` : ''}</p>
+<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">The 0–100 scale is calibrated to ${esc(cfg.name)} — a typical ${esc(cfg.name)} ${cfg.areaWord} sits near ${median}. It ranks ${esc(a.name)} against other ${cfg.areaWordPlural} here, and cannot be read against a score in another city.</p>${gapNote}
 
 ${p.mix ? `<p>${p.mix}</p>` : ''}
 ${p.when ? `<p>${p.when}</p>` : ''}
@@ -1961,7 +1970,7 @@ ${p.when ? `<p>${p.when}</p>` : ''}
 <h2>Where incidents cluster</h2>
 <figure class="map">
 ${mapSVG(a, shape, bm, cfg)}
-<figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 report · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${fmt(a.totalIncidents)} ${cfg.figIncidents ?? 'incidents reported'} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${monthName(cityYm)}${a.crimeDate && a.crimeDate < cityYm ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : ''}.${clusterNote}</figcaption>
+<figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 report · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${fmt(a.totalIncidents)} ${cfg.figIncidents ?? 'incidents reported'} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < cityYm ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : ''}.${clusterNote}</figcaption>
 </figure>
 <a class="checkmap" href="/check/?lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>
 
@@ -1979,7 +1988,7 @@ ${nearbyRows ? `<h2>Nearby areas</h2>
 
 <h2>Common questions</h2>
 ${p.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('\n')}
-${footer(cfg, cityYm, citySlug, windowDays)}`;
+${footer(cfg, through, citySlug, windowDays)}`;
 
     writePage(join(ROOT, 'safety', citySlug, a.slug), url, html, a.fetchedAt || `${cityYm}-01`);
   }
@@ -1987,7 +1996,7 @@ ${footer(cfg, cityYm, citySlug, windowDays)}`;
   // ── city hub ──
   {
     const url = `${SITE}/safety/${citySlug}/`;
-    const date = monthName(cityYm);
+    const date = through;
     const title = fitTitle(cfg.hub.title(areas.length));
     const desc = fitDesc(cfg.hub.desc(areas.length, date));
     const boroughs = [...new Set(areas.map(a => a.borough))].sort();
@@ -2036,7 +2045,7 @@ ${(() => {
   // transparency score for the city's own feed, linking to the index.
   const region = TRANSPARENCY?.[SLUG_TO_REGION[citySlug]];
   if (TRANSPARENCY && !region) console.warn(`  ${citySlug}: no transparency row (SLUG_TO_REGION) — hub chips missing`);
-  const chips = [`Feed current to ${monthName(cityYm)}`];
+  const chips = [gap ? `Data through ${through}` : `Feed current to ${monthName(cityYm)}`];
   const span = windowPhrase(windowDays);
   if (span) chips.push(`covers ${span.replace(/^the month$/, '1 month').replace(/^the /, '')}`);
   if (region?.categoryCount) chips.push(`${region.categoryCount} offence categories`);
@@ -2045,7 +2054,7 @@ ${(() => {
   if (TONIGHT_SLUG[citySlug])
     chips.push(`<a href="/tonight/#${TONIGHT_SLUG[citySlug]}" class="tonight">⏺ recent 911 calls, live</a>`);
   return chips.length ? `<div class="citychips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : '';
-})()}
+})()}${gapNote}
 
 <div class="mapwrap">
   <div id="citymap" role="region" aria-label="Map of ${esc(cfg.hubName)} ${cfg.areaWordPlural}, coloured by safety index"></div>
@@ -2065,7 +2074,7 @@ ${cta(cfg.name)}
 <h2>Methodology</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">${cfg.hub.methodology}</p>
 <p style="font-size:15.5px;color:var(--ink-2)">The index compares areas <strong>within ${esc(cfg.hubName)}</strong>. It is not comparable between cities: each police force publishes a different set of offences over a different period — ${esc(cfg.name)}'s figures cannot be read against another city's on the same 0–100 scale.</p>
-${footer(cfg, cityYm, citySlug, windowDays)}
+${footer(cfg, through, citySlug, windowDays)}
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
 <script>
 const IDX=${JSON.stringify(idx)};
@@ -2167,7 +2176,7 @@ inp.addEventListener('input',()=>{
   for (const d of districts) {
     const display = districtDisplay(d.name, cfg);
     const url = `${SITE}${districtHref(d)}`;
-    const date = monthName(cityYm);
+    const date = through;
     const list = d.areas;                    // inherited from `ranked`: safest first
     const safest = list[0], worst = list[list.length - 1];
     const bands = { low: 0, moderate: 0, elevated: 0, high: 0 };
@@ -2229,7 +2238,7 @@ inp.addEventListener('input',()=>{
 <h1>How safe is ${esc(display)}?</h1>
 <p class="lead">${esc(display)} covers ${list.length} ${cfg.areaWordPlural} in SafeRoute's ${esc(cfg.hubName)} index. Its median safety index is ${cmp}. ${esc(safest.name)} scores highest at ${safest.safetyScore}/100; ${esc(worst.name)} lowest at ${worst.safetyScore}/100.</p>
 
-<div class="citychips"><span>${list.length} ${cfg.areaWordPlural}</span><span>median ${d.median}/100</span><span>${fmt(incidents)} ${noun}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>
+<div class="citychips"><span>${list.length} ${cfg.areaWordPlural}</span><span>median ${d.median}/100</span><span>${fmt(incidents)} ${noun}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
 
 <p class="notice">These figures describe <strong>reported</strong> crime around each ${cfg.areaWord}'s ${cfg.centre} — they are informational, not a judgment of any community. ${bands.low} of ${list.length} ${cfg.areaWordPlural} here ${rate(bands.low)} low risk, ${bands.moderate} moderate, ${bands.elevated} elevated and ${bands.high} high risk.</p>
 
@@ -2247,7 +2256,7 @@ ${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`)
 <h2>Methodology</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">${cfg.hub.methodology}</p>
 <p style="font-size:15.5px;color:var(--ink-2)">The index compares ${cfg.areaWordPlural} <strong>within ${esc(cfg.hubName)}</strong>. It is not comparable between cities: each police force publishes a different set of offences over a different period — ${esc(cfg.name)}'s figures cannot be read against another city's on the same 0–100 scale.</p>
-${footer(cfg, cityYm, citySlug, windowDays)}`;
+${footer(cfg, through, citySlug, windowDays)}`;
 
     writePage(join(ROOT, 'safety', citySlug, 'district', d.slug), url, dHtml,
       newestOf(list.map(a => a.fetchedAt)) || `${cityYm}-01`);
@@ -2291,7 +2300,7 @@ ${footer(cfg, cityYm, citySlug, windowDays)}`;
 
     const byNightVolume = [...withNight].sort((x, y) => y.nightInc - x.nightInc);
     const byConcentration = [...withNight].sort((x, y) => y.share - x.share);
-    const date = monthName(cityYm);
+    const date = through;
     const url = `${SITE}/safety/${citySlug}/night/`;
     const pct = v => `${Math.round(v * 100)}%`;
 
@@ -2335,7 +2344,7 @@ ${footer(cfg, cityYm, citySlug, windowDays)}`;
 <h1>Is ${esc(cfg.name)} safe at night?</h1>
 <p class="lead"><strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} happen between 6pm and 6am, and ${pct(lateShare)} of them fall between midnight and 6am. That share swings from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} depending on which ${cfg.areaWord} you are in — which is the whole point: the question worth asking is not whether ${cfg.name} is safe after dark, but where and by which route.</p>
 
-<div class="citychips"><span>${pct(cityShare)} after 6pm</span><span>${pct(lateShare)} after midnight</span><span>${todAreas.length} ${cfg.areaWordPlural}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>
+<div class="citychips"><span>${pct(cityShare)} after 6pm</span><span>${pct(lateShare)} after midnight</span><span>${todAreas.length} ${cfg.areaWordPlural}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
 
 <figure class="map todwide">
 ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg)}
@@ -2363,7 +2372,7 @@ ${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`)
 <h2>Methodology</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">${cfg.nightTimeClause ?? `Every incident ${cfg.reportedTo} carries an occurrence time`}, which is bucketed into daytime (6am–6pm), evening (6pm–midnight) and the small hours (midnight–6am), split weekday against weekend, and weighted by severity so violence counts for more than shoplifting.${cfg.nightTimeNote ? ` ${cfg.nightTimeNote}` : ''} A ${cfg.areaWord}'s night share is the weighted proportion falling between 6pm and 6am; its night count is that share applied to its total. The city-wide chart weights each ${cfg.areaWord} by its own volume, so a busy centre is not averaged against a quiet suburb as though they were the same size.</p>
 <p style="font-size:15.5px;color:var(--ink-2)">${cfg.hub.methodology}</p>
-${footer(cfg, cityYm, citySlug, windowDays)}`;
+${footer(cfg, through, citySlug, windowDays)}`;
 
     writePage(join(ROOT, 'safety', citySlug, 'night'), url, html,
       newestOf(areas.map(a => a.fetchedAt)) || `${cityYm}-01`);

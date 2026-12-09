@@ -104,6 +104,11 @@ async function worker() {
         slug: a.slug, name: a.name, borough: a.borough,
         lat: a.lat, lng: a.lng, radiusMetres: j.radiusMetres,
         crimeDate: j.crimeDate,
+        // The newest incident's DAY (YYYY-MM-DD), which crimeDate cannot carry.
+        // Only /area-safety sends it (keyless /public/area does not). Read only
+        // by tools/data-gap.mjs, for a city in GAP_NOTES, which ignores anything
+        // that is not a YYYY-MM-DD day; no other page changes.
+        latestIncidentDate: j.latestIncidentDate ?? null,
         // How many days of incidents that count covers. The renderer needs it to
         // say "over the 7 months to August" instead of leaving a reader to guess
         // whether a number is a month's worth or a year's. Null on older cached
