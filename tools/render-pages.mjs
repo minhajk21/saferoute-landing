@@ -893,6 +893,12 @@ const CITIES = {
     whatReported: 'what police were called to',
     reportedHeading: 'What police were called to here',
     todTimestamps: 'NOPD dispatch timestamps',
+    // The night page's methodology says what each record's clock time IS.
+    // Here it is when the CALL was logged (nolaProvider reads `timecreate`),
+    // not when an incident happened, so the default "carries an occurrence
+    // time" would be untrue.
+    nightTimeClause: 'Every crime-related 911 call the NOPD was dispatched to carries the time it was logged',
+    nightTimeNote: 'New Orleans publishes when calls were logged, not when incidents happened.',
     // Land that is not housing tops a per-AREA index, because the score counts
     // incidents per square kilometre and not per person. Named explicitly, never
     // by a low-count threshold — a threshold sweeps in genuinely safe, affluent
@@ -1024,6 +1030,12 @@ const CITIES = {
     sparseAreas: new Set(['navy-yard', 'byberry', 'stadium-district']),
     sparseNote: 'Most of this area is industrial, institutional, stadium and commercial land rather than housing, so a low count reflects how few people live here rather than how safe the streets are.',
     reportedTo: 'reported to the Philadelphia Police',
+    // The night page's methodology: the clock time here is when police were
+    // DISPATCHED (phillyProvider reads `hour` + `dispatch_date`), not when the
+    // incident happened, so the default "carries an occurrence time" would be
+    // untrue.
+    nightTimeClause: 'Every incident reported to the Philadelphia Police carries its dispatch time',
+    nightTimeNote: 'Philadelphia publishes when police were sent, not when an incident happened.',
     dataName: 'Philadelphia Police data',
     medianLabel: 'citywide median',
     forCity: 'for Philadelphia',
@@ -2335,7 +2347,7 @@ ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg)}
 <h2>Most ${noun} after dark</h2>
 <table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">6pm–6am</th><th style="text-align:right">Share</th><th style="text-align:right">Index</th></tr></thead><tbody>${volRows}</tbody></table>
 
-${cta(`${cfg.name} at night`)}
+${cta(cfg.name)}
 
 <h2>Changes most after dark</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">Ranked by the share of ${noun} that fall between 6pm and 6am, against a ${esc(cfg.name)} median of ${pct(medShare)}. A high share is not a high total — a quiet ${cfg.areaWord} whose few incidents mostly happen at night sits near the top — so the count is shown beside it.</p>
@@ -2349,7 +2361,7 @@ ${cta(`${cfg.name} at night`)}
 ${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('\n')}
 
 <h2>Methodology</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">Every incident ${cfg.reportedTo} carries an occurrence time, which is bucketed into daytime (6am–6pm), evening (6pm–midnight) and the small hours (midnight–6am), split weekday against weekend, and weighted by severity so violence counts for more than shoplifting. A ${cfg.areaWord}'s night share is the weighted proportion falling between 6pm and 6am; its night count is that share applied to its total. The city-wide chart weights each ${cfg.areaWord} by its own volume, so a busy centre is not averaged against a quiet suburb as though they were the same size.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">${cfg.nightTimeClause ?? `Every incident ${cfg.reportedTo} carries an occurrence time`}, which is bucketed into daytime (6am–6pm), evening (6pm–midnight) and the small hours (midnight–6am), split weekday against weekend, and weighted by severity so violence counts for more than shoplifting.${cfg.nightTimeNote ? ` ${cfg.nightTimeNote}` : ''} A ${cfg.areaWord}'s night share is the weighted proportion falling between 6pm and 6am; its night count is that share applied to its total. The city-wide chart weights each ${cfg.areaWord} by its own volume, so a busy centre is not averaged against a quiet suburb as though they were the same size.</p>
 <p style="font-size:15.5px;color:var(--ink-2)">${cfg.hub.methodology}</p>
 ${footer(cfg, cityYm, citySlug, windowDays)}`;
 
