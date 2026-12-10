@@ -908,6 +908,10 @@ const CITIES = {
     // time" would be untrue.
     nightTimeClause: 'Every crime-related 911 call the NOPD was dispatched to carries the time it was logged',
     nightTimeNote: 'New Orleans publishes when calls were logged, not when incidents happened.',
+    // For the same reason, quiet neighborhoods' few incidents "mostly fall at
+    // night", not "happen" then. The night page's other phrases already speak
+    // of calls through incidentNoun.
+    nightWhen: { atNight: 'mostly fall at night' },
     // Land that is not housing tops a per-AREA index, because the score counts
     // incidents per square kilometre and not per person. Named explicitly, never
     // by a low-count threshold — a threshold sweeps in genuinely safe, affluent
@@ -1045,6 +1049,17 @@ const CITIES = {
     // untrue.
     nightTimeClause: 'Every incident reported to the Philadelphia Police carries its dispatch time',
     nightTimeNote: 'Philadelphia publishes when police were sent, not when an incident happened.',
+    // For the same reason the rest of the night page never says incidents
+    // "happen" at an hour: each phrase says dispatch instead (owner, 10 Dec
+    // 2026). Area pages are unchanged.
+    nightWhen: {
+      happen: 'have dispatch times',
+      happens: 'has a dispatch time',
+      atNight: 'mostly fall at night',
+      means: 'when police are sent',
+      label: 'When police were dispatched to reported incidents',
+      notice: 'when police were dispatched to reported incidents',
+    },
     dataName: 'Philadelphia Police data',
     medianLabel: 'citywide median',
     forCity: 'for Philadelphia',
@@ -1464,7 +1479,10 @@ ${ground}${rings}${streetLabels}${dots}
 
 // ── SVG: time-of-day chart (only for cities with real per-incident times) ────
 // It draws whatever mix it is given; callers pass only realTimeOfDay() mixes.
-function todSVG(a, cfg) {
+// `label` opens the chart's aria-label ("… in {area}: …"). Only the night page
+// passes one, for a city whose clock times are not when incidents happen
+// (cfg.nightWhen); area pages keep the default.
+function todSVG(a, cfg, label = `When ${cfg.incidentNoun ?? 'reported incidents'} happen`) {
   const tod = a.timeOfDay;
   if (!tod || tod.length < 6) return '';
   const max = Math.max(...tod, 0.0001);
@@ -1484,7 +1502,7 @@ function todSVG(a, cfg) {
     x += groupGap - gap;
   };
   group(0, 'MON–FRI'); group(3, 'SAT–SUN');
-  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="When ${cfg.incidentNoun ?? 'reported incidents'} happen in ${esc(a.name)}: severity-weighted share by time of day, weekdays versus weekends">${out}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label} in ${esc(a.name)}: severity-weighted share by time of day, weekdays versus weekends">${out}</svg>`;
 }
 
 // ── prose (deterministic from data — the content IS the data) ───────────────
@@ -2323,21 +2341,34 @@ ${footer(cfg, through, citySlug, windowDays)}`;
 
     const top = byNightVolume[0], conc = byConcentration[0];
     const noun = cfg.incidentNoun ?? 'reported incidents';
+    // How this page says WHEN. The defaults say incidents "happen" at an hour,
+    // which is true where the feed's clock time is the incident's own. A city
+    // whose times are something else (Philadelphia: when police were
+    // dispatched) replaces each phrase in cfg.nightWhen.
+    const when = {
+      happen: 'happen',                       // "38% of X's {noun} ___ between 6pm and 6am"
+      happens: 'happens',                     // "53% of what is reported there ___ between 6pm and 6am"
+      atNight: 'mostly happen at night',      // "a quiet {area} whose few incidents ___"
+      means: 'when incidents are reported',   // "That is a description of ___, not a verdict"
+      label: `When ${noun} happen`,           // the chart's label and caption: "___ across X"
+      notice: `when ${noun} happen`,          // "These figures describe ___, not how dangerous"
+      ...cfg.nightWhen,
+    };
 
     const faq = [
       { q: `Is ${cfg.name} safe to walk at night?`,
-        a: `${pct(cityShare)} of ${cfg.name}'s ${noun} happen between 6pm and 6am, and ${pct(lateShare)} fall in the small hours between midnight and 6am. That is a description of when incidents are reported, not a verdict on the city: the figure varies far more between ${cfg.areaWordPlural} than it does between cities, from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} here. The useful question is which ${cfg.areaWord} and which route, not whether a whole city is safe.` },
+        a: `${pct(cityShare)} of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, and ${pct(lateShare)} fall in the small hours between midnight and 6am. That is a description of ${when.means}, not a verdict on the city: the figure varies far more between ${cfg.areaWordPlural} than it does between cities, from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} here. The useful question is which ${cfg.areaWord} and which route, not whether a whole city is safe.` },
       { q: `Which ${cfg.areaWord} in ${cfg.name} has the most reported crime at night?`,
         a: `${top.a.name}, with roughly ${fmt(Math.round(top.nightInc))} ${noun} between 6pm and 6am — ${pct(top.share)} of its total. Somewhere busy usually tops this list because more people are out, so read it alongside the daytime picture on its own page rather than on its own.` },
       { q: `Which ${cfg.areaWord} changes most after dark?`,
-        a: `${conc.a.name} is the most night-concentrated in ${cfg.name}: ${pct(conc.share)} of what is reported there happens between 6pm and 6am, against a ${cfg.name} median of ${pct(medShare)}. A high share does not mean a high total — a quiet ${cfg.areaWord} whose few incidents mostly happen at night will rank high here — which is why the table shows the count beside it.` },
+        a: `${conc.a.name} is the most night-concentrated in ${cfg.name}: ${pct(conc.share)} of what is reported there ${when.happens} between 6pm and 6am, against a ${cfg.name} median of ${pct(medShare)}. A high share does not mean a high total — a quiet ${cfg.areaWord} whose few incidents ${when.atNight} will rank high here — which is why the table shows the count beside it.` },
       { q: `How does SafeRoute use this at night?`,
         a: `The app scores each walking route against the same ${cfg.dataName}, and can weight it toward the time you are actually walking rather than a flat all-day average. It also shows how much of each route runs on lit streets, and lets you share a walk.` },
     ];
 
     const title = fitTitle(`Is ${cfg.name} Safe at Night? Night-Time Crime Map — SafeRoute`);
     // Source and date sit with the figure, so a trim drops the prose, not them.
-    const desc = fitDesc(`${pct(cityShare)} of ${cfg.name} ${noun} happen between 6pm and 6am (${cfg.dataName} through ${date}). See which ${cfg.areaWordPlural} are busiest after dark.`);
+    const desc = fitDesc(`${pct(cityShare)} of ${cfg.name} ${noun} ${when.happen} between 6pm and 6am (${cfg.dataName} through ${date}). See which ${cfg.areaWordPlural} are busiest after dark.`);
     const jsonld = [
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Safety index', item: `${SITE}/safety/` },
@@ -2350,16 +2381,16 @@ ${footer(cfg, through, citySlug, windowDays)}`;
     const html = `${head(title, desc, url, jsonld)}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a> › At night`)}
 <p class="eyebrow">Night-time safety · ${cfg.hubName} · data through ${date}</p>
 <h1>Is ${esc(cfg.name)} safe at night?</h1>
-<p class="lead"><strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} happen between 6pm and 6am, and ${pct(lateShare)} of them fall between midnight and 6am. That share swings from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} depending on which ${cfg.areaWord} you are in — which is the whole point: the question worth asking is not whether ${cfg.name} is safe after dark, but where and by which route.</p>
+<p class="lead"><strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, and ${pct(lateShare)} of them fall between midnight and 6am. That share swings from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} depending on which ${cfg.areaWord} you are in — which is the whole point: the question worth asking is not whether ${cfg.name} is safe after dark, but where and by which route.</p>
 
 <div class="citychips"><span>${pct(cityShare)} after 6pm</span><span>${pct(lateShare)} after midnight</span><span>${todAreas.length} ${cfg.areaWordPlural}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
 ${cfg.nightCorrection ? `\n<p class="notice">${cfg.nightCorrection}</p>\n` : ''}
 <figure class="map todwide">
-${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg)}
-<figcaption>When ${noun} happen ${cfg.acrossCity}, severity-weighted, weekday against weekend · ${cfg.dataName} through ${date}.</figcaption>
+${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg, when.label)}
+<figcaption>${when.label} ${cfg.acrossCity}, severity-weighted, weekday against weekend · ${cfg.dataName} through ${date}.</figcaption>
 </figure>
 
-<p class="notice">These figures describe <strong>when reported incidents happen</strong>, not how dangerous a street is. Somewhere with a night-time crowd reports more after dark because more people are there — that is a fact about footfall as much as about risk, and it is why the tables below show the count and the share side by side.</p>
+<p class="notice">These figures describe <strong>${when.notice}</strong>, not how dangerous a street is. Somewhere with a night-time crowd reports more after dark because more people are there — that is a fact about footfall as much as about risk, and it is why the tables below show the count and the share side by side.</p>
 
 <h2>Most ${noun} after dark</h2>
 <table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">6pm–6am</th><th style="text-align:right">Share</th><th style="text-align:right">Index</th></tr></thead><tbody>${volRows}</tbody></table>
@@ -2367,7 +2398,7 @@ ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg)}
 ${cta(cfg.name)}
 
 <h2>Changes most after dark</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">Ranked by the share of ${noun} that fall between 6pm and 6am, against a ${esc(cfg.name)} median of ${pct(medShare)}. A high share is not a high total — a quiet ${cfg.areaWord} whose few incidents mostly happen at night sits near the top — so the count is shown beside it.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">Ranked by the share of ${noun} that fall between 6pm and 6am, against a ${esc(cfg.name)} median of ${pct(medShare)}. A high share is not a high total — a quiet ${cfg.areaWord} whose few incidents ${when.atNight} sits near the top — so the count is shown beside it.</p>
 <table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Night share</th><th style="text-align:right">Incidents</th><th style="text-align:right">Index</th></tr></thead><tbody>${concRows}</tbody></table>
 
 <h2>Least night-weighted</h2>

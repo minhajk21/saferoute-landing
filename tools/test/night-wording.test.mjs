@@ -10,6 +10,16 @@
 //   - /tonight/: its app card promised "lit-street routing, and safe places
 //     open now". The app shows how much of each route is mapped as lit but
 //     neither routes nor ranks by lighting, and checks no opening hours.
+// And of 10 December 2026 (owner: "fix both wording issues"):
+//   - Philadelphia's night page still said its reported incidents "happen"
+//     between 6pm and 6am, in its lead, description, FAQ, chart and notice,
+//     though the times are dispatch times. New Orleans' notice said "reported
+//     incidents", though its figures are 911 calls.
+//   - /tonight/ said "No push notifications" and "No alerts". Since 27 August
+//     2026 (app 1.3.0) the app has two opt-in notifications, "Area heads-up"
+//     and "Fresh incident nearby".
+//   - New Orleans' night page said a quiet neighborhood's few incidents
+//     "mostly happen at night", though its times are when calls were logged.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -52,4 +62,55 @@ test('/tonight/: the app card promises no lit-street routing and no "open now"',
   assert.ok(at >= 0, 'app card not found in tonight/index.html');
   const card = html.slice(at, html.indexOf('</div>', at));
   assert.doesNotMatch(card, /lit-street routing|routing by lighting|open now/i);
+});
+
+// Philadelphia's times are when police were dispatched: the only "happen"
+// left on its night page is the methodology saying so.
+test('Philadelphia night page: says dispatch times, never that incidents "happen" at an hour', () => {
+  const p = join(ROOT, 'safety', 'philly', 'night', 'index.html');
+  if (!existsSync(p)) return;                   // no night page, nothing to say
+  const html = readFileSync(p, 'utf8');
+  const happen = html.match(/[^.>"]*\bhappen\w*[^.<"]*/g) || [];
+  assert.deepEqual(happen.map(s => s.trim()), ['Philadelphia publishes when police were sent, not when an incident happened'],
+    'every other "happen" on this page would claim an occurrence time');
+  assert.match(html, /<p class="lead"><strong>\d+%<\/strong> of Philadelphia's reported incidents have dispatch times between 6pm and 6am/);
+  assert.match(html, /<meta name="description" content="\d+% of Philadelphia reported incidents have dispatch times between 6pm and 6am/);
+  assert.match(html, /aria-label="When police were dispatched to reported incidents in Philadelphia:/);
+  assert.match(html, /<figcaption>When police were dispatched to reported incidents across Philadelphia,/);
+  assert.match(html, /These figures describe <strong>when police were dispatched to reported incidents<\/strong>/);
+});
+
+// The notice names each page's own noun; every other night page keeps the
+// default words.
+test('night pages: the notice names what the figures count', () => {
+  const pages = nightPages();
+  for (const p of pages) {
+    const html = readFileSync(p, 'utf8');
+    const city = rel(p).split('/')[1];
+    const want = city === 'philly' ? 'when police were dispatched to reported incidents'
+      : city === 'neworleans' ? 'when crime-related 911 calls happen'
+      : 'when reported incidents happen';
+    assert.ok(html.includes(`These figures describe <strong>${want}</strong>`), `${city}: notice should say "${want}"`);
+  }
+});
+
+// Both notifications exist (opt-in, silent, rate-limited), so the page must
+// not deny them anywhere, its <head> (the link preview) included.
+test('/tonight/: does not say there are no alerts or notifications', () => {
+  const html = readFileSync(join(ROOT, 'tonight', 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /\bno (push )?(alerts|notifications)\b|not an alert system/i);
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  assert.match(main.replace(/\s+/g, ' '), /two silent notifications, both off until you switch them on/);
+});
+
+// Neither city's times are when incidents happened, so neither night page
+// says a quiet area's few incidents "mostly happen at night".
+test('night pages: Philadelphia and New Orleans say incidents "fall" at night, not "happen"', () => {
+  for (const city of ['philly', 'neworleans']) {
+    const p = join(ROOT, 'safety', city, 'night', 'index.html');
+    if (!existsSync(p)) continue;
+    const html = readFileSync(p, 'utf8');
+    assert.doesNotMatch(html, /incidents mostly happen/, `${city}: still says incidents "mostly happen at night"`);
+    assert.match(html, /whose few incidents mostly fall at night/, `${city}: the ranking note`);
+  }
 });
