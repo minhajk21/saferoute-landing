@@ -42,6 +42,17 @@ test('rule: the committed 3 December cache, which has no day, takes lastDay', ()
   assert.equal(dataGap(BOS, BPD, [rec({ crimeDate: '2026-11', latestIncidentDate: undefined, fetchedAt: '2027-01-02' })], '2026-11').through, 'November 2026');
 });
 
+test('rule: an area left on an older cache does not date the whole city', () => {
+  // After recovery, a keyless refresh (no day) where 2 of 25 areas failed and
+  // kept a keyed gap-time cache: December's figures, so no note.
+  const stale = [rec(), rec()];
+  const fresh = Array.from({ length: 23 }, () => rec({ crimeDate: '2026-12', latestIncidentDate: null, fetchedAt: '2026-12-20' }));
+  assert.equal(dataGap(BOS, BPD, [...stale, ...fresh], '2026-12'), null);
+  // A measured day in the newest month still wins over the older one.
+  const keyed = [...stale, rec({ crimeDate: '2026-12', latestIncidentDate: '2026-12-02', fetchedAt: '2026-12-20' })];
+  assert.equal(dataGap(BOS, BPD, keyed, '2026-12').through, '2 December 2026');
+});
+
 test('rule: an ordinary lag shows nothing, with the day or without it', () => {
   const feb = o => rec({ crimeDate: '2027-02', fetchedAt: '2027-03-02', ...o });
   assert.equal(dataGap(BOS, BPD, [feb({ latestIncidentDate: '2027-02-27' })], '2027-02'), null);

@@ -55,15 +55,17 @@ export const dayName = (ymd, withYear = true) => new Date(`${ymd}T00:00:00Z`)
 
 // null, or { through, text }. `areas` are the city's cache records and
 // `cityYm` its newest crimeDate month. The newest report is the day
-// /area-safety sends (latestIncidentDate, kept by generate-data.mjs), else the
-// note's lastDay in its own month; with neither (keyless /public/area, say)
-// the gap counts from the last day of cityYm's month, which can only
-// under-state it.
+// /area-safety sends (latestIncidentDate, kept by generate-data.mjs) in
+// cityYm's month, else the note's lastDay in that month; with neither
+// (keyless /public/area, say) the gap counts from the last day of cityYm's
+// month, which can only under-state it. Only cityYm's days count: an area
+// left on an older cache (a failed refresh) must not date the whole city.
 export function dataGap(note, dataName, areas, cityYm) {
   if (!note) return null;
   const asOf = newest(areas.map(a => a.fetchedAt));
-  const day = newest(areas.map(a => a.latestIncidentDate).filter(isDay))
-    || (isDay(note.lastDay) && note.lastDay.slice(0, 7) === cityYm ? note.lastDay : null);
+  const inMonth = d => isDay(d) && d.slice(0, 7) === cityYm;
+  const day = newest(areas.map(a => a.latestIncidentDate).filter(inMonth))
+    || (inMonth(note.lastDay) ? note.lastDay : null);
   const [y, m] = String(cityYm).split('-').map(Number);
   const last = day || new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
   if (!isDay(asOf) || (Date.parse(asOf) - Date.parse(last)) / DAY_MS <= note.afterDays) return null;
