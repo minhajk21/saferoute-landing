@@ -34,7 +34,9 @@ test('gate: no mix, a short mix or no record gives null', () => {
 });
 
 // The built pages against the committed data cache. Run after render-pages.mjs.
-const TOD_HEADING = '<h2>When it happens</h2>';
+// Two cities' clock times are not when the incident happened, and say so.
+const CITY_HEADING = { philly: 'When police were dispatched', neworleans: 'When calls come in' };
+const todHeading = city => `<h2>${CITY_HEADING[city] ?? 'When it happens'}</h2>`;
 // The area page's timing sentence, by the end of each of its three wordings
 // (makeProse `when`), and the share its "safe at night?" answer quotes.
 const TOD_WHEN = /overnight \(midnight–6 a\.m\.\)|\(6 p\.m\.–midnight\) and \d+% overnight\./;
@@ -63,7 +65,7 @@ function readPages() {
       if (!real && !(Array.isArray(a.timeOfDay) && a.timeOfDay.length >= 6)) continue;
       const html = readFileSync(page, 'utf8');
       const hasWhen = TOD_WHEN.test(html), hasNight = TOD_NIGHT.test(html);
-      const row = { city, slug: a.slug, hasHeading: html.includes(TOD_HEADING), hasWhen, hasNight,
+      const row = { city, slug: a.slug, hasHeading: html.includes(todHeading(city)), hasWhen, hasNight,
         hasProse: hasWhen || hasNight || TOD_PROSE.test(html) };
       (real ? out.real : out.fake).push(row);
     }

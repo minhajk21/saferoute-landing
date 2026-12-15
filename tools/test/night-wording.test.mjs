@@ -20,6 +20,8 @@
 //     and "Fresh incident nearby".
 //   - New Orleans' night page said a quiet neighborhood's few incidents
 //     "mostly happen at night", though its times are when calls were logged.
+// And of 15 December 2026: the same two cities' area pages and /check/ still
+// headed their chart "When it happens".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -112,5 +114,27 @@ test('night pages: Philadelphia and New Orleans say incidents "fall" at night, n
     const html = readFileSync(p, 'utf8');
     assert.doesNotMatch(html, /incidents mostly happen/, `${city}: still says incidents "mostly happen at night"`);
     assert.match(html, /whose few incidents mostly fall at night/, `${city}: the ranking note`);
+  }
+});
+
+// Their area pages and /check/ say what the clock time is, in the same words.
+test('Philadelphia and New Orleans area pages and /check/ do not say "When it happens"', () => {
+  const SAYS = {
+    philly: { heading: 'When police were dispatched', source: 'from police dispatch times.' },
+    neworleans: { heading: 'When calls come in', source: 'from the time each call was logged.' },
+  };
+  const check = readFileSync(join(ROOT, 'check', 'index.html'), 'utf8');
+  for (const [city, { heading, source }] of Object.entries(SAYS)) {
+    assert.ok(check.includes(`${city}: '${heading}'`), `/check/: ${city}'s heading should be "${heading}"`);
+    const dir = join(ROOT, 'safety', city);
+    const charts = readdirSync(dir).map(a => join(dir, a, 'index.html'))
+      .filter(p => existsSync(p) && /<div class="tod">/.test(readFileSync(p, 'utf8')) && !p.includes('/night/'));
+    assert.ok(charts.length > 0, `${city}: no area page with a chart`);
+    for (const p of charts) {
+      const html = readFileSync(p, 'utf8');
+      assert.doesNotMatch(html, /When it happens|reported incidents happen|incident timestamps|dispatch timestamps/, rel(p));
+      assert.ok(html.includes(`<h2>${heading}</h2>`), `${rel(p)}: heading`);
+      assert.ok(html.includes(source), `${rel(p)}: where the times come from`);
+    }
   }
 });

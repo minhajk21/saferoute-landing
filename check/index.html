@@ -3634,7 +3634,7 @@ function render(d, name, address){
     <div id="cams"></div>
     <div class="divider"></div>
     ${cats.length?`<div><h3 class="h3">What's reported here</h3>${cats.map(c=>`<div class="cat"><span class="bar" style="width:${Math.round(c.count/maxCat*46)+8}px"></span><span class="lbl">${catName(c.category)}</span><span class="n">${fmt(c.count)}</span></div>`).join('')}</div>`:''}
-    ${tod?`<div class="divider"></div><div><h3 class="h3">When it happens</h3><div class="todwrap">${[['Weekday',tod.slice(0,3)],['Weekend',tod.slice(3,6)]].map(g=>`<div class="todgrp"><div class="tod">${g[1].map(v=>`<div class="b" style="height:${Math.max(3,Math.round(v/maxTod*50))}px"></div>`).join('')}</div><div class="tod-x">${TOD3.map(t=>`<span>${t}</span>`).join('')}</div><div class="todlbl">${g[0]}</div></div>`).join('')}</div><p class="tiny">Severity-weighted share of reported incidents by time of day.</p></div>`:''}
+    ${tod?`<div class="divider"></div><div><h3 class="h3">${TOD_HEADING[d.region]||'When it happens'}</h3><div class="todwrap">${[['Weekday',tod.slice(0,3)],['Weekend',tod.slice(3,6)]].map(g=>`<div class="todgrp"><div class="tod">${g[1].map(v=>`<div class="b" style="height:${Math.max(3,Math.round(v/maxTod*50))}px"></div>`).join('')}</div><div class="tod-x">${TOD3.map(t=>`<span>${t}</span>`).join('')}</div><div class="todlbl">${g[0]}</div></div>`).join('')}</div><p class="tiny">Severity-weighted share of reported incidents by time of day.</p></div>`:''}
     <div class="divider"></div>
     <p class="src">${crimeSourceHtml(d)}</p>
     <div id="prices"></div>
@@ -3933,6 +3933,10 @@ function monthName(ym){ const [y,m]=String(ym).split('-').map(Number); return ne
 // rolling month in the UK, year-to-date in New York — so a bare count is not
 // readable on its own. Null outside a fortnight-to-two-years band, and on any
 // region whose provider reports no observed span: say nothing rather than guess.
+// The chart's heading where the clock time is not when the incident happened:
+// Philadelphia publishes when police were dispatched, New Orleans when each 911
+// call was logged. Same words as their /safety/ pages (todHeading).
+const TOD_HEADING = { philly: 'When police were dispatched', neworleans: 'When calls come in' };
 function windowPhrase(days){ if(!(days>0)||days<14||days>760) return null; const m=Math.max(1,Math.round(days/30.44)); return m===1?'the month':`the ${m} months`; }
 
 // ── the pane before a search ────────────────────────────────────────────────

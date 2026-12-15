@@ -901,7 +901,9 @@ const CITIES = {
     reportsNoun: 'calls',
     whatReported: 'what police were called to',
     reportedHeading: 'What police were called to here',
-    todTimestamps: 'NOPD dispatch timestamps',
+    // `timecreate` is when the call was logged, not when police were sent.
+    todHeading: 'When calls come in',
+    todTimestamps: 'the time each call was logged',
     // The night page's methodology says what each record's clock time IS.
     // Here it is when the CALL was logged (nolaProvider reads `timecreate`),
     // not when an incident happened, so the default "carries an occurrence
@@ -1051,7 +1053,9 @@ const CITIES = {
     nightTimeNote: 'Philadelphia publishes when police were sent, not when an incident happened.',
     // For the same reason the rest of the night page never says incidents
     // "happen" at an hour: each phrase says dispatch instead (owner, 10 Dec
-    // 2026). Area pages are unchanged.
+    // 2026). Area pages take `label` for their chart, under their own heading.
+    todHeading: 'When police were dispatched',
+    todTimestamps: 'police dispatch times',
     nightWhen: {
       happen: 'have dispatch times',
       happens: 'has a dispatch time',
@@ -1479,9 +1483,8 @@ ${ground}${rings}${streetLabels}${dots}
 
 // ── SVG: time-of-day chart (only for cities with real per-incident times) ────
 // It draws whatever mix it is given; callers pass only realTimeOfDay() mixes.
-// `label` opens the chart's aria-label ("… in {area}: …"). Only the night page
-// passes one, for a city whose clock times are not when incidents happen
-// (cfg.nightWhen); area pages keep the default.
+// `label` opens the chart's aria-label ("… in {area}: …"). A city whose clock
+// times are not when incidents happen sets its own in cfg.nightWhen.
 function todSVG(a, cfg, label = `When ${cfg.incidentNoun ?? 'reported incidents'} happen`) {
   const tod = a.timeOfDay;
   if (!tod || tod.length < 6) return '';
@@ -1969,8 +1972,8 @@ function renderCity(citySlug) {
     const hasTod = realTimeOfDay(a) != null;
     const rightPanel = hasTod ? `
 <section>
-<h2>When it happens</h2>
-<div class="tod">${todSVG(a, cfg)}</div>
+<h2>${cfg.todHeading ?? 'When it happens'}</h2>
+<div class="tod">${todSVG(a, cfg, cfg.nightWhen?.label)}</div>
 <p style="font-size:14px;color:var(--ink-3);margin-top:8px">Severity-weighted share of ${cfg.incidentNoun ?? 'reported incidents'} by time of day, from ${cfg.todTimestamps ?? (cfg.dataName === 'NYPD data' ? 'NYPD incident timestamps' : 'police incident timestamps')}.${cfg.todCorrection ? ` ${cfg.todCorrection}` : ''}</p>
 </section>` : '';
 
