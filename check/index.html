@@ -3931,13 +3931,13 @@ function fmt(n){ return Number(n||0).toLocaleString('en-US'); }
 function monthName(ym){ const [y,m]=String(ym).split('-').map(Number); return new Date(Date.UTC(y,(m||1)-1,1)).toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}); }
 // How long a period the incident count covers. Feeds differ enormously — a
 // rolling month in the UK, year-to-date in New York — so a bare count is not
-// readable on its own. Null outside a fortnight-to-two-years band, and on any
-// region whose provider reports no observed span: say nothing rather than guess.
+// readable on its own. Same rule as the /safety/ pages: null under a fortnight,
+// over five years, or where the provider reports no observed span.
+function windowPhrase(days){ if(!(days>0)||days<14||days>1830) return null; const m=Math.max(1,Math.round(days/30.44)); return m===1?'the month':`the ${m} months`; }
 // The chart's heading where the clock time is not when the incident happened:
 // Philadelphia publishes when police were dispatched, New Orleans when each 911
 // call was logged. Same words as their /safety/ pages (todHeading).
 const TOD_HEADING = { philly: 'When police were dispatched', neworleans: 'When calls come in' };
-function windowPhrase(days){ if(!(days>0)||days<14||days>760) return null; const m=Math.max(1,Math.round(days/30.44)); return m===1?'the month':`the ${m} months`; }
 
 // ── the pane before a search ────────────────────────────────────────────────
 // Example chips run the ordinary pick() path with fixed, checked coordinates.

@@ -160,6 +160,10 @@ const CITIES = {
     centre: 'center', centreLabel: 'neighborhood center',
     reportedTo: 'reported to the LAPD',
     dataName: 'LAPD data',
+    // The feed goes back 22 to 32 months depending on the area (December 2026),
+    // and each index is worked out over its own: area pages name that, the
+    // city's the range.
+    ownWindow: true,
     medianLabel: 'citywide median',
     forCity: 'for Los Angeles',
     acrossCity: 'across LA',
@@ -904,16 +908,23 @@ const CITIES = {
     // `timecreate` is when the call was logged, not when police were sent.
     todHeading: 'When calls come in',
     todTimestamps: 'the time each call was logged',
+    timedNoun: 'calls', timedVerb: 'come in',
     // The night page's methodology says what each record's clock time IS.
     // Here it is when the CALL was logged (nolaProvider reads `timecreate`),
     // not when an incident happened, so the default "carries an occurrence
     // time" would be untrue.
     nightTimeClause: 'Every crime-related 911 call the NOPD was dispatched to carries the time it was logged',
     nightTimeNote: 'New Orleans publishes when calls were logged, not when incidents happened.',
-    // For the same reason, quiet neighborhoods' few incidents "mostly fall at
-    // night", not "happen" then. The night page's other phrases already speak
-    // of calls through incidentNoun.
-    nightWhen: { atNight: 'mostly fall at night' },
+    // For the same reason the rest of the night page never says anything
+    // "happens" at an hour, and area pages take `label` for their chart.
+    nightWhen: {
+      happen: 'come in',
+      happens: 'comes in',
+      atNight: 'mostly fall at night',
+      means: 'when calls come in',
+      label: 'When crime-related 911 calls were logged',
+      notice: 'when crime-related 911 calls come in',
+    },
     // Land that is not housing tops a per-AREA index, because the score counts
     // incidents per square kilometre and not per person. Named explicitly, never
     // by a low-count threshold — a threshold sweeps in genuinely safe, affluent
@@ -938,7 +949,7 @@ const CITIES = {
       placeholder: 'Check a neighborhood — e.g. French Quarter, Bywater, Garden District…',
       rankHeading: (n) => `All ${n} New Orleans neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>911 calls police were dispatched to</strong> around each neighborhood's center — they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
-      methodology: `New Orleans is the one city here not scored on filed police reports. NOPD's incident-report series carries no coordinates and no current-year data, so the only fresh geocoded feed is the Orleans Parish Communication District's 911 dispatch log. That log is mostly NOT crime — its largest call types are area checks, alarms, medical calls and traffic — so we keep only genuine offense call types (battery, robbery, burglary, theft, auto theft, weapons, drugs and similar) and discard the rest. Each surviving call is weighted by severity, summed within 1 km of a neighborhood's center, and normalized against citywide rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. <strong>A dispatch means police were sent, not that an offense was confirmed</strong>, and this under-counts against a true report feed — so New Orleans scores are comparable within the city but should not be read against another city's number. Boundaries are the city's 72 Neighborhood Statistical Areas, less the U.S. Naval Base and Lake Catherine — the latter because the dispatch feed records nothing anywhere inside it, and a page reading &ldquo;0 incidents, 100/100&rdquo; would present missing data as proven safety. Time-of-day charts use the real dispatch clock time. Pages regenerate as new data is published.`,
+      methodology: `New Orleans is the one city here not scored on filed police reports. NOPD's incident-report series carries no coordinates and no current-year data, so the only fresh geocoded feed is the Orleans Parish Communication District's 911 dispatch log. That log is mostly NOT crime — its largest call types are area checks, alarms, medical calls and traffic — so we keep only genuine offense call types (battery, robbery, burglary, theft, auto theft, weapons, drugs and similar) and discard the rest. Each surviving call is weighted by severity, summed within 1 km of a neighborhood's center, and normalized against citywide rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. <strong>A dispatch means police were sent, not that an offense was confirmed</strong>, and this under-counts against a true report feed — so New Orleans scores are comparable within the city but should not be read against another city's number. Boundaries are the city's 72 Neighborhood Statistical Areas, less the U.S. Naval Base and Lake Catherine — the latter because the dispatch feed records nothing anywhere inside it, and a page reading &ldquo;0 incidents, 100/100&rdquo; would present missing data as proven safety. Time-of-day charts use the time each call was logged. Pages regenerate as new data is published.`,
     },
   },
   'sandiego': {
@@ -1056,6 +1067,7 @@ const CITIES = {
     // 2026). Area pages take `label` for their chart, under their own heading.
     todHeading: 'When police were dispatched',
     todTimestamps: 'police dispatch times',
+    timedVerb: 'have dispatch times',
     nightWhen: {
       happen: 'have dispatch times',
       happens: 'has a dispatch time',
@@ -1171,16 +1183,19 @@ const fmt = n => Number(n).toLocaleString('en-US');
 //
 // A raw count is unreadable without this. The feeds genuinely differ — the UK
 // publishes a rolling month, NYPD runs year-to-date, Las Vegas a trailing
-// twelve — so "3,228 incidents" says nothing about how busy an area is until
-// you know whether that is a month's worth or a year's. Every page states a
-// count; none of them stated the span.
+// twelve, and Los Angeles' goes back up to 32 months — so "3,228 incidents" says
+// nothing about how busy an area is until you know whether that is a month's
+// worth or a year's. The homepage promises that every page says.
 //
-// Null outside a fortnight-to-two-years band: below that a rounded month
-// overstates the period, above it the feed is something other than the recent
-// window the copy implies, and in both cases saying nothing beats saying
-// something wrong.
+// Null under a fortnight, where a rounded month overstates the period, and over
+// five years, where a mistyped date is likelier than such a feed. /check/ has
+// its own copy. A pair is the shortest and longest of a city whose areas differ.
 const windowPhrase = days => {
-  if (!(days > 0) || days < 14 || days > 760) return null;
+  if (Array.isArray(days)) {
+    const [from, to] = days.map(windowPhrase);
+    return from && to && from !== to ? `${from.replace('the month', 'the 1 months').replace(' months', '')}–${to.replace('the ', '')}` : from ?? to;
+  }
+  if (!(days > 0) || days < 14 || days > 1830) return null;
   const months = Math.max(1, Math.round(days / 30.44));
   return months === 1 ? 'the month' : `the ${months} months`;
 };
@@ -1596,14 +1611,17 @@ function makeProse(a, ctx) {
         : `The largest ${cfg.recordedWord ?? 'reported'} category here is <strong>${topName.toLowerCase()}</strong> (${topShare}% of ${cfg.reportsNoun ?? 'reports'}); the full mix is broken down below.`;
   }
 
+  // What has an hour, and what it does then: reports are reported, but New
+  // Orleans' calls come in and Philadelphia's times are when police were sent.
+  const timedNoun = cfg.timedNoun ?? 'incidents', timedVerb = cfg.timedVerb ?? 'are reported';
   let when = '';
   if (night != null) {
     const nightPct = Math.round(night * 100), evePct = Math.round(evening * 100);
     when = night >= 0.30
-      ? `Timing matters here: about ${nightPct}% of severity-weighted incidents are reported overnight (midnight–6 a.m.), so route choice late at night matters more than the headline number suggests.`
+      ? `Timing matters here: about ${nightPct}% of severity-weighted ${timedNoun} ${timedVerb} overnight (midnight–6 a.m.), so route choice late at night matters more than the headline number suggests.`
       : night <= 0.15
         ? `${cfg.incidentNounCap ?? 'Reported incidents'} here skew to daytime and evening hours — only about ${nightPct}% of severity-weighted ${cfg.reportsNoun ?? 'reports'} fall overnight (midnight–6 a.m.).`
-        : `Incidents spread across the day here — roughly ${evePct}% of severity-weighted ${cfg.reportsNoun ?? 'reports'} come in the evening (6 p.m.–midnight) and ${nightPct}% overnight.`;
+        : `${cfg.incidentNounCap ?? 'Incidents'} spread across the day here — roughly ${evePct}% of severity-weighted ${cfg.reportsNoun ?? 'reports'} ${cfg.timedVerb ? 'fall' : 'come'} in the evening (6 p.m.–midnight) and ${nightPct}% overnight.`;
   }
 
   const neighbors = (lateral.get(a.slug) || []).map(s => bySlug.get(s)).filter(Boolean);
@@ -1620,7 +1638,7 @@ function makeProse(a, ctx) {
       // eligible for rich results. `night` is null unless the provider's own
       // honesty flag allows it (realTimeOfDay, above).
       a: night != null
-        ? `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100). About ${Math.round((night + evening) * 100)}% of severity-weighted incidents in ${a.name} are ${cfg.recordedWord ?? 'reported'} between 6 p.m. and 6 a.m. ${a.band === 'low' ? (cfg.lowCrimeNote ?? `Reported crime is low ${cfg.forCity}, but stick to lit, busier streets late.`) : 'At night, prefer lit, busier streets — a block or two of detour often avoids the clusters on the map above.'}`
+        ? `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100). About ${Math.round((night + evening) * 100)}% of severity-weighted ${timedNoun} in ${a.name} ${timedVerb} between 6 p.m. and 6 a.m. ${a.band === 'low' ? (cfg.lowCrimeNote ?? `Reported crime is low ${cfg.forCity}, but stick to lit, busier streets late.`) : 'At night, prefer lit, busier streets — a block or two of detour often avoids the clusters on the map above.'}`
         : `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100). ${a.band === 'low' ? `Reported crime is low ${cfg.forCity}, but stick to lit, busier streets late.` : 'At night, prefer lit, busier streets — a short detour often avoids the clusters on the map above.'}`,
     },
     {
@@ -1822,7 +1840,8 @@ function renderCity(citySlug) {
   // copy then falls back to the old "data through <month>" wording rather than
   // inventing a window.
   const windows = areas.map(a => a.windowDays).filter(w => w > 0).sort((x, y) => x - y);
-  const windowDays = windows.length ? windows[Math.floor(windows.length / 2)] : null;
+  const windowDays = !windows.length ? null
+    : cfg.ownWindow ? [windows[0], windows.at(-1)] : windows[Math.floor(windows.length / 2)];
   // The window's END is the city's too. An area's own crimeDate is the month
   // of its newest incident, which lags wherever it has been quiet lately, and
   // 47 pages dated their whole window by it: "8 months to May 2026" on a page
@@ -1901,7 +1920,8 @@ function renderCity(citySlug) {
   const nightLink = nightPage ? `\n<p style="margin:14px 0 0;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most reported crime after dark →</a></p>\n` : '';
 
   for (const a of areas) {
-    const p = makeProse(a, ctx);
+    const areaDays = (cfg.ownWindow && a.windowDays) || windowDays;
+    const p = makeProse(a, { ...ctx, windowDays: areaDays });
     const shape = mapShape(a);
     const clusterNote = shape.edgeClustered
       ? ` ${cfg.reportsNounCap ?? 'Reports'} cluster toward the ${shape.dirWord} of the map — the area immediately around the ${cfg.centreLabel} is comparatively quiet.`
@@ -1990,7 +2010,7 @@ function renderCity(citySlug) {
     <div class="gaugebar"><i style="width:${a.safetyScore}%;background:${bandColor[a.band]}"></i></div>
   </div>
 </div>
-<p class="recency-chip">DATA THROUGH ${through.toUpperCase()}${windowPhrase(windowDays) ? ` · ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '').toUpperCase()} OF DATA` : ''}</p>
+<p class="recency-chip">DATA THROUGH ${through.toUpperCase()}${windowPhrase(areaDays) ? ` · ${windowPhrase(areaDays).replace(/^the month$/, '1 month').replace(/^the /, '').toUpperCase()} OF DATA` : ''}</p>
 <p style="font-size:14px;color:var(--ink-3);margin-top:-6px">The 0–100 scale is calibrated to ${esc(cfg.name)} — a typical ${esc(cfg.name)} ${cfg.areaWord} sits near ${median}. It ranks ${esc(a.name)} against other ${cfg.areaWordPlural} here, and cannot be read against a score in another city.</p>${gapNote}
 
 ${p.mix ? `<p>${p.mix}</p>` : ''}
@@ -2017,7 +2037,7 @@ ${nearbyRows ? `<h2>Nearby areas</h2>
 
 <h2>Common questions</h2>
 ${p.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('\n')}
-${footer(cfg, through, citySlug, windowDays)}`;
+${footer(cfg, through, citySlug, areaDays)}`;
 
     writePage(join(ROOT, 'safety', citySlug, a.slug), url, html, a.fetchedAt || `${cityYm}-01`);
   }
@@ -2076,7 +2096,7 @@ ${(() => {
   if (TRANSPARENCY && !region) console.warn(`  ${citySlug}: no transparency row (SLUG_TO_REGION) — hub chips missing`);
   const chips = [gap ? `Data through ${through}` : `Feed current to ${monthName(cityYm)}`];
   const span = windowPhrase(windowDays);
-  if (span) chips.push(`covers ${span.replace(/^the month$/, '1 month').replace(/^the /, '')}`);
+  if (span) chips.push(`covers ${span.replace(/^the month$/, '1 month').replace(/^the /, '')}${cfg.ownWindow ? `, by ${cfg.areaWord}` : ''}`);
   if (region?.categoryCount) chips.push(`${region.categoryCount} offence categories`);
   if (region?.total != null) chips.push(`<a href="/transparency/">data transparency ${region.total}/100</a>`);
   // No "24 hrs": /tonight/'s windows run from 48 hours to a week by city.
@@ -2386,7 +2406,7 @@ ${footer(cfg, through, citySlug, windowDays)}`;
 <h1>Is ${esc(cfg.name)} safe at night?</h1>
 <p class="lead"><strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, and ${pct(lateShare)} of them fall between midnight and 6am. That share swings from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} depending on which ${cfg.areaWord} you are in — which is the whole point: the question worth asking is not whether ${cfg.name} is safe after dark, but where and by which route.</p>
 
-<div class="citychips"><span>${pct(cityShare)} after 6pm</span><span>${pct(lateShare)} after midnight</span><span>${todAreas.length} ${cfg.areaWordPlural}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
+<div class="citychips"><span>${pct(cityShare)} after 6pm</span><span>${pct(lateShare)} after midnight</span><span>${todAreas.length} ${cfg.areaWordPlural}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}${cfg.ownWindow ? `, by ${cfg.areaWord}` : ''}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
 ${cfg.nightCorrection ? `\n<p class="notice">${cfg.nightCorrection}</p>\n` : ''}
 <figure class="map todwide">
 ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg, when.label)}
