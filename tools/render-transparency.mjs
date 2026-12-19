@@ -107,8 +107,15 @@ const table = (list, startAt = 1) => `<div class="tablewrap"><table class="idx">
 <thead><tr><th></th><th>City</th><th style="text-align:right">Score</th><th style="padding-left:14px">How it breaks down</th></tr></thead>
 <tbody>${list.map((r, i) => row(r, startAt + i)).join('\n')}</tbody></table></div>`;
 
-const nonPublishers = d.ukForces.detail.filter(f => f.verdict === 'not-supplying');
-const forceRows = nonPublishers.map(f =>
+// The UK's forces, in words that follow the data: which of them supply nothing
+// changes. One that is only late with the month is not one of them.
+const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
+const forces = verdict => d.ukForces.detail.filter(f => f.verdict === verdict);
+const silent = forces('not-supplying'), late = forces('behind'), one = silent.length === 1;
+const silentSays = `${['No', 'One', 'Two', 'Three', 'Four'][silent.length] ?? silent.length} British police force${one ? ' publishes' : 's publish'} essentially nothing`;
+const ukMonth = new Date(`${d.ukForces.generatedFrom}-15`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const busiest = forces('supplies').map(f => f.maxInSample).sort((a, b) => a - b);
+const forceRows = silent.map(f =>
   `<li><strong>${esc(f.name)}</strong><span>${f.maxInSample} crime${f.maxInSample === 1 ? '' : 's'} in the busiest neighbourhood sampled</span></li>`).join('');
 
 const scored = d.regions.map(r => r.total).sort((a, b) => a - b);
@@ -119,7 +126,7 @@ const best = full[0], worst = d.regions[d.regions.length - 1];
 // cut mid-phrase; the four measures are the page's first section anyway.
 const title = 'Which cities publish their crime data? — Transparency Index';
 const desc = `We measured how well ${d.regions.length} cities publish crime data. `
-  + `Scores run ${worst.total} to ${best.total}. Two British police forces publish essentially nothing.`;
+  + `Scores run ${worst.total} to ${best.total}.${silent.length ? ` ${silentSays}.` : ''}`;
 
 // The method note ends with a pointer for readers of the raw JSON ("that
 // city's row carries probeMetres"); on the page, the row's own note says it.
@@ -204,15 +211,15 @@ ${CF_BEACON_TOKEN ? `<script defer src="/assets/analytics.js"></script>` : ''}
 <h1>Which cities let you see their crime?</h1>
 <p class="lead">This is <strong>not</strong> a ranking of how safe places are. It measures something different and rarely looked at: how well each police force actually publishes its crime data — how current it is, how much detail each record carries, how much of the criminal code is visible, and how far back you can look.</p>
 
-<div class="headline">
-<h2>Two British police forces publish essentially nothing</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">Both appear in the national open-data service. Both have force pages, neighbourhood listings and a published API. Neither supplies meaningful street-level crime, in their own city centres or anywhere else.</p>
+${silent.length ? `<div class="headline">
+<h2>${silentSays}</h2>
+<p style="font-size:15.5px;color:var(--ink-2)">${one ? 'It appears' : 'They appear'} in the national open-data service, with ${one ? 'a force page' : 'force pages'}, neighbourhood listings and a published API, but ${one ? 'supplies' : 'supply'} no meaningful street-level crime, in ${one ? 'its' : 'their'} own city centres or anywhere else.</p>
 <ul>${forceRows}</ul>
-<p style="font-size:14px;color:var(--ink-3);margin-top:12px">Measured across ${d.ukForces.total} UK forces. For comparison, a point a few miles outside Greater Manchester — in Lancashire — returns 260 crimes for the same month, and Bristol returns 1,691.</p>
-</div>
+<p style="font-size:14px;color:var(--ink-3);margin-top:12px">Measured across ${d.ukForces.total} UK forces, for ${ukMonth}. For comparison, half of the forces that do supply had more than ${fmt(busiest[(busiest.length - 1) >> 1])} in theirs.${late.length ? ` Not counted: ${list(late.map(f => esc(f.name)))}, late with ${ukMonth} but not with the months before.` : ''}</p>
+</div>` : ''}
 
 <h2>Why this matters more than it sounds</h2>
-<p>Anyone building a "safest cities" ranking from open data — and plenty of people do — is quietly ranking <em>publishing practice</em> alongside crime. A city that releases nothing looks flawless. Greater Manchester and Gloucestershire would top a British safety league table built this way, purely because there is nothing to count.</p>
+<p>Anyone building a "safest cities" ranking from open data — and plenty of people do — is quietly ranking <em>publishing practice</em> alongside crime. A city that releases nothing looks flawless.${silent.length ? ` ${list(silent.map(f => esc(f.name.replace(/ (Police|Constabulary)$/, ''))))} would top a British safety league table built this way, purely because there is nothing to count.` : ''}</p>
 <p>The same problem runs through the detail. Washington D.C. publishes only Part I offences, so no simple assault, drugs, vandalism or public-order incidents appear at all. Toronto publishes five categories. New Orleans publishes 911 dispatches rather than confirmed reports. London's feed covers a rolling month; Dallas's covers a year. Put those side by side on one scale and the narrower feed always wins.</p>
 <p>That is why SafeRoute's own <a href="/safety/">safety index</a> is calibrated <strong>within</strong> each city and never across them — and why the honest thing to publish globally is this: not who is safest, but who lets you check.</p>
 
@@ -246,7 +253,7 @@ ${(d.unmeasurable?.length ?? 0) ? `
 <li><strong>Breadth</strong> — how many distinct offence categories appear. Twelve or more indicates an all-crime feed.</li>
 <li><strong>History</strong> — how long a period the feed covers, up to a year.</li>
 </ul>
-<p><strong>Publishing at all is a gate, not a scored category.</strong> A force that releases nothing is not "40% of a good feed" — it is the headline above, and it is excluded from the table rather than given a low score.</p>
+<p><strong>Publishing at all is a gate, not a scored category.</strong> A force that releases nothing is not "40% of a good feed": it is excluded from the table rather than given a low score.</p>
 <p><strong>Where something could not be measured, it is excluded and the score normalised over the rest</strong>, marked with a hatched segment. ${d.regions.filter(r => !r.freshnessMeasured).length} of the ${d.regions.length} feeds report only the month of their newest record rather than the date, so freshness is not scored for those — scoring it would rank cities on our own summarising rather than on their data.</p>
 <p style="font-size:15px;color:var(--ink-3)">Weights: ${COMP.map(([k]) => `${k} ${d.method.weights[k]}`).join(' · ')}. Disagree with them? The underlying components are all shown, so any row can be recomputed by hand.</p>
 
@@ -275,4 +282,4 @@ ${(d.unmeasurable?.length ?? 0) ? `
 mkdirSync(join(ROOT, 'transparency'), { recursive: true });
 writeFileSync(join(ROOT, 'transparency', 'index.html'), html);
 console.log(`transparency: ${full.length} fully measured + ${partial.length} partial · ` +
-  `${nonPublishers.length} non-publishers · median ${median} · ${(html.length / 1024).toFixed(0)} KB`);
+  `${silent.length} non-publishers · median ${median} · ${(html.length / 1024).toFixed(0)} KB`);
