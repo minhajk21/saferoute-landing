@@ -738,8 +738,9 @@
              homepage's coverage section, plus four more UK examples so the
              UK start view is not eight lonely dots. Every centre here, and
              every chip above, returned covered:true from /public/area when
-             added. Never add a Greater Manchester or Gloucestershire city:
-             those forces publish no street-level crime (see render()). -->
+             added. Never add a city whose police force publishes no
+             street-level crime: Greater Manchester's, in December 2026 (see
+             render()). -->
         <dl class="cov" id="cov">
           <dt>UK</dt>
           <dd>Most of England, Wales and Northern Ireland — for example
@@ -755,7 +756,7 @@
             <button type="button" data-lat="50.9097" data-lng="-1.4044" data-country="United Kingdom">Southampton</button> ·
             <button type="button" data-lat="50.8225" data-lng="-0.1372" data-country="United Kingdom">Brighton</button> ·
             <button type="button" data-lat="54.5973" data-lng="-5.9301" data-country="United Kingdom">Belfast</button>.
-            Scotland and a few police forces don't publish street-level crime.</dd>
+            Scotland doesn't publish street-level crime, and not every other police force does.</dd>
           <dt>US · 26 cities</dt>
           <dd><details class="cov-more"><summary>Which 26 US cities</summary>
             <button type="button" data-lat="40.7549" data-lng="-73.984" data-country="United States">New York</button> ·
@@ -3595,13 +3596,13 @@ function render(d, name, address){
   }
   if(!d.covered){
     panel.innerHTML = `${title}
-      <!-- "most of the UK", not "the UK": a few forces (Greater Manchester and
-           Gloucestershire today) publish no street-level crime to data.police.uk,
-           so a real UK address can legitimately land here. Saying "the UK" told
-           those users we cover them while refusing their address. Kept generic
-           rather than naming the forces — the backend regenerates that list
-           monthly and any names typed here would go stale silently. -->
-      <p class="note">SafeRoute doesn't have crime data for this location yet. It currently covers <b>most of the UK</b> — a few police forces don't publish street-level crime data — plus <b>26 US cities</b>, <b>Toronto</b>, <b>Vancouver</b> and <b>Mexico City</b>.</p>
+      <!-- "most of the UK", not "the UK": a force can publish no street-level
+           crime to data.police.uk (Greater Manchester's, in December 2026), so a
+           real UK address can legitimately land here. Saying "the UK" told those
+           users we cover them while refusing their address. Kept generic rather
+           than naming the forces: the backend makes that list again with each
+           month of figures, and any names typed here would go stale silently. -->
+      <p class="note">SafeRoute doesn't have crime data for this location yet. It currently covers <b>most of the UK</b> — not every police force publishes street-level crime data — plus <b>26 US cities</b>, <b>Toronto</b>, <b>Vancouver</b> and <b>Mexico City</b>.</p>
       <a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-uncovered&mt=8">Get SafeRoute</a>`;
     syncBack();
     return;

@@ -207,7 +207,8 @@ jobs:
           # After a rebase, re-render: the pages and sitemap this run produced
           # do not know about a city that landed since, and ours would overwrite
           # theirs. render-pages.mjs skips a city with no data, so a half-added
-          # city cannot break this.
+          # city cannot break this. The transparency page too: its figures come
+          # with a push of their own.
           for i in 1 2 3; do
             if git push; then exit 0; fi
             echo "push rejected (attempt $i) — rebasing onto main"
@@ -216,6 +217,7 @@ jobs:
               echo "::error::rebase conflicted with main — re-run the rebuild"
               exit 1
             fi
+            node tools/render-transparency.mjs || echo "::warning::transparency render refused — /transparency/ left as-is"
             node tools/render-pages.mjs
             # The re-render may have picked up a city that landed on main, which
             # changes search-index.json — so the homepage counts must follow it or

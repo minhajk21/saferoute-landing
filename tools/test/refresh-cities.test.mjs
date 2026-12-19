@@ -138,9 +138,16 @@ test('the workflow runs it, publishes, and only then fails for the cities kept',
   assert.ok(at('node tools/refresh-cities.mjs /tmp/cities.txt /tmp/kept.txt\n') < at('node tools/render-pages.mjs\n'));
   assert.ok(at('node tools/render-pages.mjs\n') < at('git push'));
   assert.ok(at('git push') < at('- name: Fail if a city kept'));
+  // A push that is refused: the pages are made again from what came in meanwhile.
+  const again = YML.slice(at('git pull --rebase origin main'), at('could not push after 3 attempts'));
+  assert.match(again, /\n +node tools\/render-transparency\.mjs \|\| echo .*\n +node tools\/render-pages\.mjs\n[^]*\n +node tools\/sync-site-facts\.mjs\n +git add -A\n/);
   // The time it stops asking at leaves an hour for the other steps, and is its own.
-  const usual = Number(readFileSync(join(TOOLS, 'refresh-cities.mjs'), 'utf8').match(/minutes\('REFRESH_MINUTES', (\d+)\)/)[1]);
+  const script = readFileSync(join(TOOLS, 'refresh-cities.mjs'), 'utf8');
+  const [usual, city] = ['REFRESH_MINUTES', 'REFRESH_CITY_MINUTES'].map(name => Number(script.match(new RegExp(`minutes\\('${name}', (\\d+)\\)`))[1]));
   assert.ok(Number(YML.match(/timeout-minutes: (\d+)/)[1]) >= usual + 60);
+  // One city has twice what London took in December 2026, and one that hangs leaves
+  // the others half as much again as all 26 took.
+  assert.ok(city >= 2 * 18 && usual - city >= 1.5 * 104);
   assert.doesNotMatch(YML, /REFRESH_/);
   // Run again, it starts from the newest commit: its own figures may be on it by now.
   const checkouts = [...YML.matchAll(/uses: actions\/checkout@.*\n(?: {8}(?!with:).*\n)* {8}with:\n((?: {10}.*\n)+)/g)].map(m => m[1]);

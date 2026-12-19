@@ -112,8 +112,9 @@ const table = (list, startAt = 1) => `<div class="tablewrap"><table class="idx">
 const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
 const forces = verdict => d.ukForces.detail.filter(f => f.verdict === verdict);
 const silent = forces('not-supplying'), late = forces('behind'), one = silent.length === 1;
-const silentSays = `${['No', 'One', 'Two', 'Three', 'Four'][silent.length] ?? silent.length} British police force${one ? ' publishes' : 's publish'} essentially nothing`;
-const ukMonth = new Date(`${d.ukForces.generatedFrom}-15`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const silentSays = `${['No', 'One', 'Two', 'Three', 'Four'][silent.length] ?? silent.length} UK police force${one ? ' publishes' : 's publish'} essentially nothing`;
+const monthOf = ym => new Date(`${ym}-15`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const ukMonth = monthOf(d.ukForces.generatedFrom);
 const busiest = forces('supplies').map(f => f.maxInSample).sort((a, b) => a - b);
 const forceRows = silent.map(f =>
   `<li><strong>${esc(f.name)}</strong><span>${f.maxInSample} crime${f.maxInSample === 1 ? '' : 's'} in the busiest neighbourhood sampled</span></li>`).join('');
@@ -215,11 +216,11 @@ ${silent.length ? `<div class="headline">
 <h2>${silentSays}</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">${one ? 'It appears' : 'They appear'} in the national open-data service, with ${one ? 'a force page' : 'force pages'}, neighbourhood listings and a published API, but ${one ? 'supplies' : 'supply'} no meaningful street-level crime, in ${one ? 'its' : 'their'} own city centres or anywhere else.</p>
 <ul>${forceRows}</ul>
-<p style="font-size:14px;color:var(--ink-3);margin-top:12px">Measured across ${d.ukForces.total} local UK forces, for ${ukMonth}; the British Transport Police is not one of them. For comparison, half of the forces that do supply had more than ${fmt(busiest[(busiest.length - 1) >> 1])} in theirs.${late.length ? ` Not counted: ${list(late.map(f => esc(f.name)))}, late with ${ukMonth} but not with the months before.` : ''}</p>
+<p style="font-size:14px;color:var(--ink-3);margin-top:12px">Measured across ${d.ukForces.total} local UK forces, for ${ukMonth}; the British Transport Police is not one of them. For comparison, half of the forces that do supply had more than ${fmt(busiest[(busiest.length - 1) >> 1])} in theirs.${late.length ? ` Not counted, because their ${ukMonth} is not complete yet: ${list(late.map(f => `${esc(f.name)} (last full month: ${monthOf(f.month)})`))}.` : ''}</p>
 </div>` : ''}
 
 <h2>Why this matters more than it sounds</h2>
-<p>Anyone building a "safest cities" ranking from open data — and plenty of people do — is quietly ranking <em>publishing practice</em> alongside crime. A city that releases nothing looks flawless.${silent.length ? ` ${list(silent.map(f => esc(f.name.replace(/ (Police|Constabulary)$/, ''))))} would top a British safety league table built this way, purely because there is nothing to count.` : ''}</p>
+<p>Anyone building a "safest cities" ranking from open data — and plenty of people do — is quietly ranking <em>publishing practice</em> alongside crime. A city that releases nothing looks flawless.${silent.length ? ` ${list(silent.map(f => esc(f.name.replace(/ (Police|Constabulary)$/, ''))))} would top a UK safety league table built this way, purely because there is nothing to count.` : ''}</p>
 <p>The same problem runs through the detail. Washington D.C. publishes only Part I offences, so no simple assault, drugs, vandalism or public-order incidents appear at all. Toronto publishes five categories. New Orleans publishes 911 dispatches rather than confirmed reports. London's feed covers a rolling month; Dallas's covers a year. Put those side by side on one scale and the narrower feed always wins.</p>
 <p>That is why SafeRoute's own <a href="/safety/">safety index</a> is calibrated <strong>within</strong> each city and never across them — and why the honest thing to publish globally is this: not who is safest, but who lets you check.</p>
 
