@@ -108,12 +108,19 @@ const table = (list, startAt = 1) => `<div class="tablewrap"><table class="idx">
 <tbody>${list.map((r, i) => row(r, startAt + i)).join('\n')}</tbody></table></div>`;
 
 // The UK's forces, in words that follow the data: which of them supply nothing
-// changes. One that is only late with the month is not one of them.
+// changes. One whose newest month is late, in part or unclear is not one of them.
 const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
 const forces = verdict => d.ukForces.detail.filter(f => f.verdict === verdict);
-const silent = forces('not-supplying'), late = forces('behind'), one = silent.length === 1;
-const silentSays = `${['No', 'One', 'Two', 'Three', 'Four'][silent.length] ?? silent.length} UK police force${one ? ' publishes' : 's publish'} essentially nothing`;
-const monthOf = ym => new Date(`${ym}-15`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const silent = forces('not-supplying'), one = silent.length === 1;
+const neither = d.ukForces.detail.filter(f => !['supplies', 'not-supplying'].includes(f.verdict));
+const ofThe44 = n => `${['None', 'One', 'Two', 'Three', 'Four'][n] ?? n} of the ${d.ukForces.total}`;
+const silentSays = `${ofThe44(silent.length)} police forces on data.police.uk ${one ? 'supplies' : 'supply'} essentially nothing`;
+const monthOf = ym => {
+  if (!/^\d{4}-\d{2}$/.test(ym)) throw new Error(`not a month: ${ym}`);   // the old page stays
+  return new Date(`${ym}-15`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+const why = f => f.verdict === 'behind' ? `last full month: ${monthOf(f.month)}`
+  : f.verdict === 'in-part' ? 'none of its last three months is complete' : 'too few reports to tell';
 const ukMonth = monthOf(d.ukForces.generatedFrom);
 const busiest = forces('supplies').map(f => f.maxInSample).sort((a, b) => a - b);
 const forceRows = silent.map(f =>
@@ -216,7 +223,7 @@ ${silent.length ? `<div class="headline">
 <h2>${silentSays}</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">${one ? 'It appears' : 'They appear'} in the national open-data service, with ${one ? 'a force page' : 'force pages'}, neighbourhood listings and a published API, but ${one ? 'supplies' : 'supply'} no meaningful street-level crime, in ${one ? 'its' : 'their'} own city centres or anywhere else.</p>
 <ul>${forceRows}</ul>
-<p style="font-size:14px;color:var(--ink-3);margin-top:12px">Measured across ${d.ukForces.total} local UK forces, for ${ukMonth}; the British Transport Police is not one of them. For comparison, half of the forces that do supply had more than ${fmt(busiest[(busiest.length - 1) >> 1])} in theirs.${late.length ? ` Not counted, because their ${ukMonth} is not complete yet: ${list(late.map(f => `${esc(f.name)} (last full month: ${monthOf(f.month)})`))}.` : ''}</p>
+<p style="font-size:14px;color:var(--ink-3);margin-top:12px">Measured for ${ukMonth}. The ${d.ukForces.total} are the local forces of England, Wales and Northern Ireland. Police Scotland is not on the service, and the British Transport Police was not measured. For comparison, half of the forces that do supply had more than ${fmt(busiest[(busiest.length - 1) >> 1])} in theirs.${neither.length ? ` ${ofThe44(neither.length)} ${neither.length === 1 ? 'is' : 'are'} counted neither way: ${list(neither.map(f => `${esc(f.name)} (${why(f)})`))}.` : ''}</p>
 </div>` : ''}
 
 <h2>Why this matters more than it sounds</h2>
