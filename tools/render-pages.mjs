@@ -1848,7 +1848,12 @@ function renderCity(citySlug) {
   // whose feed ran to September, disagreeing with the hub's "Feed current to".
   // Every "through <month>" phrase uses this; a lagging area says so in its
   // map caption instead.
-  const cityYm = areas.map(a => a.crimeDate).filter(Boolean).sort().pop() || '2026-01';
+  // In the UK an area's figures are one month, the last its police force has, and a
+  // force can be a month behind its neighbour (the City of London's, inside the Met's).
+  // So a city there takes the month most of its areas have, and a page its own area's.
+  const uk = areas.every(a => a.dataSource === 'data.police.uk');
+  const yms = areas.map(a => a.crimeDate).filter(Boolean).sort();
+  const cityYm = (uk ? yms[yms.length >> 1] : yms.at(-1)) || '2026-01';
   // A feed that has stopped giving reports SafeRoute can place (Boston, from
   // 28 Oct 2026): every "through" names the day, and each page carries the
   // note, until a refresh finds mapped reports again. See tools/data-gap.mjs;
@@ -1921,7 +1926,8 @@ function renderCity(citySlug) {
 
   for (const a of areas) {
     const areaDays = (cfg.ownWindow && a.windowDays) || windowDays;
-    const p = makeProse(a, { ...ctx, windowDays: areaDays });
+    const ym = (uk && a.crimeDate) || cityYm, through = gap ? gap.through : monthName(ym);
+    const p = makeProse(a, { ...ctx, windowDays: areaDays, through });
     const shape = mapShape(a);
     const clusterNote = shape.edgeClustered
       ? ` ${cfg.reportsNounCap ?? 'Reports'} cluster toward the ${shape.dirWord} of the map — the area immediately around the ${cfg.centreLabel} is comparatively quiet.`
@@ -2019,7 +2025,7 @@ ${p.when ? `<p>${p.when}</p>` : ''}
 <h2>Where incidents cluster</h2>
 <figure class="map">
 ${mapSVG(a, shape, bm, cfg)}
-<figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 report · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${fmt(a.totalIncidents)} ${cfg.figIncidents ?? 'incidents reported'} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < cityYm ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : ''}.${clusterNote}</figcaption>
+<figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 report · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${fmt(a.totalIncidents)} ${cfg.figIncidents ?? 'incidents reported'} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < ym ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : ''}.${clusterNote}</figcaption>
 </figure>
 <a class="checkmap" href="/check/?lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>
 
