@@ -215,7 +215,7 @@ ${silent.length ? `<div class="headline">
 <h2>${silentSays}</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">${one ? 'It appears' : 'They appear'} in the national open-data service, with ${one ? 'a force page' : 'force pages'}, neighbourhood listings and a published API, but ${one ? 'supplies' : 'supply'} no meaningful street-level crime, in ${one ? 'its' : 'their'} own city centres or anywhere else.</p>
 <ul>${forceRows}</ul>
-<p style="font-size:14px;color:var(--ink-3);margin-top:12px">Measured across ${d.ukForces.total} UK forces, for ${ukMonth}. For comparison, half of the forces that do supply had more than ${fmt(busiest[(busiest.length - 1) >> 1])} in theirs.${late.length ? ` Not counted: ${list(late.map(f => esc(f.name)))}, late with ${ukMonth} but not with the months before.` : ''}</p>
+<p style="font-size:14px;color:var(--ink-3);margin-top:12px">Measured across ${d.ukForces.total} local UK forces, for ${ukMonth}; the British Transport Police is not one of them. For comparison, half of the forces that do supply had more than ${fmt(busiest[(busiest.length - 1) >> 1])} in theirs.${late.length ? ` Not counted: ${list(late.map(f => esc(f.name)))}, late with ${ukMonth} but not with the months before.` : ''}</p>
 </div>` : ''}
 
 <h2>Why this matters more than it sounds</h2>

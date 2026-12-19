@@ -12,14 +12,16 @@ import { fileURLToPath } from 'node:url';
 const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = JSON.parse(readFileSync(join(TOOLS, 'data', 'transparency-index.json')));
 
-// The page's text with those forces silent and those late, of the 44.
+// The page's text with those forces silent and those late, of the 44. The busiest
+// places of the others have 100 reports, 110, 120 and so on.
 function page(silent, late) {
   const root = mkdtempSync(join(tmpdir(), 'transparency-'));
   mkdirSync(join(root, 'tools', 'data'), { recursive: true });
   copyFileSync(join(TOOLS, 'render-transparency.mjs'), join(root, 'tools', 'render-transparency.mjs'));
+  let n = 90;
   const detail = DATA.ukForces.detail.map(f => silent.includes(f.force) ? { ...f, verdict: 'not-supplying', maxInSample: 5 }
     : late.includes(f.force) ? { ...f, verdict: 'behind', month: '2026-09', maxInSample: 2 }
-      : { ...f, verdict: 'supplies', maxInSample: 700 });
+      : { ...f, verdict: 'supplies', maxInSample: n += 10 });
   writeFileSync(join(root, 'tools', 'data', 'transparency-index.json'), JSON.stringify({ ...DATA, ukForces: { ...DATA.ukForces, generatedFrom: '2026-10', detail } }));
   const r = spawnSync(process.execPath, [join(root, 'tools', 'render-transparency.mjs')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
@@ -34,7 +36,7 @@ test('one force that supplies nothing, and two that are late', () => {
   assert.match(description, / One British police force publishes essentially nothing\.$/);
   assert.ok(description.length <= 160);
   assert.match(text, / One British police force publishes essentially nothing It appears in the national open-data service, with a force page, .* but supplies no meaningful street-level crime, in its own /);
-  assert.match(text, / Greater Manchester Police 5 crimes in the busiest neighbourhood sampled Measured across 44 UK forces, for October 2026\. For comparison, half of the forces that do supply had more than 700 in theirs\. Not counted: Nottinghamshire Police and South Wales Police, late with October 2026 but not with the months before\. /);
+  assert.match(text, / Greater Manchester Police 5 crimes in the busiest neighbourhood sampled Measured across 44 local UK forces, for October 2026; the British Transport Police is not one of them\. For comparison, half of the forces that do supply had more than 300 in theirs\. Not counted: Nottinghamshire Police and South Wales Police, late with October 2026 but not with the months before\. /);
   assert.match(text, / looks flawless\. Greater Manchester would top a British safety league table /);
   assert.doesNotMatch(text, /Gloucestershire/);
 });
