@@ -58,7 +58,7 @@ test('none: nothing is said of forces that publish nothing', () => {
 
 test('every force that is counted neither way is named, with the reason', () => {
   assert.match(page(['greater-manchester'], { northumbria: 'in-part' }).text, / One of the 44 is counted neither way: Northumbria Police \(none of its last three months is complete\)\. /);
-  assert.match(page(['greater-manchester'], { 'dyfed-powys': 'unknown', kent: '2026-09' }).text, / Two of the 44 are counted neither way: Dyfed-Powys Police \(too few reports to tell\) and Kent Police \(last full month: September 2026\)\. /);
+  assert.match(page(['greater-manchester'], { 'dyfed-powys': 'unknown', kent: '2026-09' }).text, / Two of the 44 are counted neither way: Dyfed-Powys Police \(not clear yet whether its figures are complete\) and Kent Police \(last full month: September 2026\)\. /);
 });
 
 test('a late force without its month leaves the old page up', () => {

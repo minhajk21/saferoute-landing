@@ -120,7 +120,7 @@ const monthOf = ym => {
   return new Date(`${ym}-15`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 };
 const why = f => f.verdict === 'behind' ? `last full month: ${monthOf(f.month)}`
-  : f.verdict === 'in-part' ? 'none of its last three months is complete' : 'too few reports to tell';
+  : f.verdict === 'in-part' ? 'none of its last three months is complete' : 'not clear yet whether its figures are complete';
 const ukMonth = monthOf(d.ukForces.generatedFrom);
 const busiest = forces('supplies').map(f => f.maxInSample).sort((a, b) => a - b);
 const forceRows = silent.map(f =>
