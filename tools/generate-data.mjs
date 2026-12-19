@@ -90,10 +90,12 @@ async function fetchArea(a, attempt = 1) {
 
 const queue = [...gaz.areas];
 const failed = [];
+const tolerated = Math.max(3, Math.ceil(gaz.areas.length * 0.02));   // see the end of this file
 let done = 0, skipped = 0;
 
 async function worker() {
   for (;;) {
+    if (FORCE && failed.length > tolerated) return;   // the refresh has failed: don't wait out the other areas' tries
     const a = queue.shift();
     if (!a) return;
     const file = join(cacheDir, `${a.slug}.json`);
@@ -146,11 +148,10 @@ if (failed.length) {
   // count above includes it. Failing the whole run over that trades a
   // couple of slightly-stale areas for ZERO refreshed areas across every city,
   // which is what happened on 2026-08-02: two London 503s out of 1,222 fetches
-  // aborted the pipeline before it rendered or pushed anything, and the site
-  // then sat unrefreshed for a month. Still fails loudly on a real outage.
-  const tolerated = Math.max(3, Math.ceil(gaz.areas.length * 0.02));
+  // aborted the pipeline before it rendered or pushed anything. Still fails
+  // loudly on a real outage.
   if (failed.length > tolerated) {
-    console.log(`FAILING: ${failed.length} failures exceeds the ${tolerated} tolerated for ${gaz.areas.length} areas.`);
+    console.log(`FAILING: ${failed.length} failures exceeds the ${tolerated} tolerated for ${gaz.areas.length} areas (${queue.length} not asked for).`);
     process.exitCode = 1;
   } else {
     console.log(`Tolerating ${failed.length}/${tolerated} failures — those areas keep their previous data.`);

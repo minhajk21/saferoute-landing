@@ -27,17 +27,34 @@ jobs:
     # the 1.2s GEN_DELAY_MS, because the backend's own fetch dominates. Sizing
     # this from the pacing constant (as it was originally) under-read it by
     # 2.4x. Rule of thumb: ~6 min per city added.
-    # 240 leaves roughly 1.6x over run #7 and room for Bristol and Cardiff.
-    # The cap is cheap: the push is the last step, so a killed run publishes
-    # nothing and the next run redoes the work. Re-measure past ~30 cities.
-    timeout-minutes: 240
+    # A killed run publishes nothing, so tools/refresh-cities.mjs stops asking at
+    # 200 and the cities it has not reached keep last month's figures; the rest is
+    # for the other steps.
+    timeout-minutes: 300
     steps:
       # Full history, because render-pages.mjs dates the hand-written pages in
       # sitemap.xml by their last commit, and the default one-commit clone
       # gives every one of them the date of this run. blob:none keeps that
       # cheap: commits and trees only, file contents fetched as needed.
+      #
+      # Twice, because the action tries its own fetch again but not the one that
+      # brings the file contents: a single timeout there ended a run on 19
+      # December 2026 before it had asked for anything.
+      #
+      # ref, because GitHub's "Re-run" otherwise checks out the commit the first
+      # run began on, and the figures that run has published since then conflict
+      # with these.
       - uses: actions/checkout@v4
+        id: checkout
+        continue-on-error: true
         with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/checkout@v4
+        if: steps.checkout.outcome == 'failure'
+        with:
+          ref: ${{ github.ref }}
           fetch-depth: 0
           filter: blob:none
       - uses: actions/setup-node@v4
@@ -77,6 +94,10 @@ jobs:
         # letting a city silently go unrefreshed for months. If you are reading
         # this because the job failed: give the new city a per-city builder, or
         # add it to build-gazetteer-ukcity.mjs, or add it to SKIP with a reason.
+        #
+        # A builder that fails => the committed boundaries stay (each builder
+        # writes its file last). They come from a dozen servers, and one that is
+        # down must not cost every city its month.
         run: |
           # Committed gazetteers that must NOT be rebuilt. Their only builder is
           # build-gazetteer-calibration.mjs, which emits calibration-grade sets:
@@ -101,9 +122,9 @@ jobs:
             # at /safety/new-york/ but the builder is build-gazetteer-nyc.mjs.
             case "$c" in new-york) b=nyc ;; *) b=$c ;; esac
             if [ -f "tools/build-gazetteer-$b.mjs" ]; then
-              node "tools/build-gazetteer-$b.mjs"
+              node "tools/build-gazetteer-$b.mjs" || echo "::warning::$c: boundaries not fetched, so the committed ones stay"
             elif grep -qE "^  $c: *\{" tools/build-gazetteer-ukcity.mjs; then
-              node tools/build-gazetteer-ukcity.mjs --city "$c"
+              node tools/build-gazetteer-ukcity.mjs --city "$c" || echo "::warning::$c: boundaries not fetched, so the committed ones stay"
             else
               echo "::error::$c is published but has no gazetteer builder and is not in SKIP"
               exit 1
@@ -114,20 +135,18 @@ jobs:
         env:
           SAFEROUTE_API_KEY: ${{ secrets.SAFEROUTE_API_KEY }}
           SAFEROUTE_BASE_URL: https://saferoute-backend-w5yf.onrender.com
-        run: |
-          for c in $(cat /tmp/cities.txt); do
-            node tools/generate-data.mjs --force --city "$c"
-          done
+        run: node tools/refresh-cities.mjs /tmp/cities.txt /tmp/kept.txt
 
       # Incremental — cached areas are skipped, so a normal run fetches nothing
-      # and never touches Overpass. Only genuinely new areas cost a request.
+      # and never touches Overpass. Only genuinely new areas cost a request, and
+      # one that fails has no streets on its map until the next run. (More than a
+      # tenth of a city without them stops the job at "Render pages".)
       # NYC has its own basemap source; every other city is OSM via the gazetteer.
       - name: Refresh basemaps
         run: |
-          node tools/fetch-basemap.mjs
           for c in $(cat /tmp/cities.txt); do
-            [ "$c" = "new-york" ] && continue
-            node tools/fetch-basemap-osm.mjs --city "$c"
+            case "$c" in new-york) b=fetch-basemap ;; *) b=fetch-basemap-osm ;; esac
+            node "tools/$b.mjs" --city "$c" || echo "::warning::$c: new areas without a map"
           done
 
       # The homepage states "Requires iOS X+" by hand (and again in its JSON-LD),
@@ -206,4 +225,11 @@ jobs:
             git diff --cached --quiet || git commit --amend --no-edit
           done
           echo "::error::could not push after 3 attempts — main is moving faster than this job can rebase"
+          exit 1
+
+      # Last, so that the other cities are published first.
+      - name: Fail if a city kept last month's figures
+        run: |
+          [ ! -s /tmp/kept.txt ] && exit 0
+          echo "::error::the rest is published, but these cities keep last month's figures: $(tr '\n' ' ' < /tmp/kept.txt)"
           exit 1

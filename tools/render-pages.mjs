@@ -2490,6 +2490,22 @@ ${rootFooter()}`;
 }
 
 {
+  // The day each published city's figures were fetched, for the backend's monitor
+  // (scripts/monitor.mjs there), which mails the owner when the monthly rebuild has
+  // missed one. The sitemap can't tell it: a city with nothing new keeps its old
+  // lastmod. The middle day, because a few new areas don't make a new month. Null
+  // for a city whose pages are online but were not rendered.
+  const fetched = new Map(rendered.map(r => {
+    const days = r.ranked.map(a => a.fetchedAt).filter(Boolean).sort();
+    return [r.citySlug, days[days.length >> 1]];
+  }));
+  const published = readdirSync(join(ROOT, 'safety'), { withFileTypes: true })
+    .filter(d => d.isDirectory() && !['assets', 'data'].includes(d.name)).map(d => d.name).sort();
+  writeFileSync(join(ROOT, 'safety', 'refreshed.json'),
+    `${JSON.stringify(Object.fromEntries(published.map(c => [c, fetched.get(c) ?? null])), null, 1)}\n`);
+}
+
+{
   // lastmod tracks the DATA, not the build: see writePage, which stamps a
   // generated page with its data's fetch date when, and only when, the page
   // changed. The hand-written pages take their last commit instead (the

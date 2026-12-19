@@ -94,6 +94,8 @@ for (const a of areas) {
     .map(n => n.slug);
 }
 
+const dupes = areas.length - new Set(areas.map(a => a.slug)).size;
+if (dupes) throw new Error(`${dupes} duplicate slugs remain`);
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({
   city: 'New York',
@@ -104,5 +106,3 @@ writeFileSync(OUT, JSON.stringify({
   areas,
 }, null, 1));
 console.log(`gazetteer: ${areas.length} neighborhoods → ${OUT}`);
-const dupes = areas.length - new Set(areas.map(a => a.slug)).size;
-if (dupes) throw new Error(`${dupes} duplicate slugs remain`);

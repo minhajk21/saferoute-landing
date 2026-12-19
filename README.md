@@ -106,7 +106,11 @@ each month. It refreshes the gazetteers, pulls each area's figures from the
 SafeRoute backend (`tools/generate-data.mjs`, paced under its rate limit;
 needs the `SAFEROUTE_API_KEY` secret), fetches any new basemaps, checks the App
 Store facts the homepage quotes, re-renders both generated sections and the
-homepage numbers, and commits the result. The transparency dataset is
+homepage numbers, and commits the result. A city that fails twice keeps last
+month's figures, and the job then fails after publishing the rest
+(`tools/refresh-cities.mjs`). It mails nobody: the backend's monitor reads
+`safety/refreshed.json`, the day each city's figures were fetched, and mails the
+owner when one is over 35 days old. The transparency dataset is
 measured in the backend repository and pushed here on the 1st.
 
 The monthly job commits with `git add -A`, so raw downloads must never be left

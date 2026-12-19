@@ -100,25 +100,30 @@ const nice = (s) => String(s || '').trim().toLowerCase()
   .replace(/\b([a-z])/g, m => m.toUpperCase())
   .replace(/\b(Ne|Nw|Se|Sw|Ns|Ew)\b/g, m => m.toUpperCase());
 
-// ── land source (boroughs, water-excluded) — fetched once, clipped per area ──
+// ── land source (boroughs, water-excluded) — fetched once, for the first area
+// that has no map yet, and clipped per area ──
 const landPath = join(tmpdir(), 'nyc-boroughs.geojson');
-let landFeatures;
-if (existsSync(landPath) && !FORCE) {
-  landFeatures = JSON.parse(readFileSync(landPath)).features;
-  console.log('land: using cached borough boundaries');
-} else {
-  console.log('land: fetching borough boundaries (once)…');
-  landFeatures = await soda('gthc-hcne', { $limit: 10 });
-  writeFileSync(landPath, JSON.stringify({ features: landFeatures }));
+let landRings = null;
+async function loadLand() {
+  let landFeatures;
+  if (existsSync(landPath) && !FORCE) {
+    landFeatures = JSON.parse(readFileSync(landPath)).features;
+    console.log('land: using cached borough boundaries');
+  } else {
+    console.log('land: fetching borough boundaries (once)…');
+    landFeatures = await soda('gthc-hcne', { $limit: 10 });
+    writeFileSync(landPath, JSON.stringify({ features: landFeatures }));
+  }
+  landRings = landFeatures.flatMap(f => ringsOf(f.geometry));
+  console.log(`land: ${landRings.length} rings citywide`);
 }
-const landRings = landFeatures.flatMap(f => ringsOf(f.geometry));
-console.log(`land: ${landRings.length} rings citywide`);
 
 // rw_type: 1 street, 2 highway, 3 bridge, 5 boardwalk, 9 ramp, 10 alley — drawn.
 // 4 tunnels, 6/7 paths+steps, 8 driveways, 12+ non-physical — skipped.
 const DRAWN_TYPES = new Set(['1', '2', '3', '5', '9', '10']);
 
 async function buildArea(a) {
+  if (!landRings) await loadLand();
   const c = { lng: a.lng, lat: a.lat, cos: Math.cos(a.lat * Math.PI / 180) };
   const px = project(c);
   const dLng = HALF_W_M / (111320 * c.cos), dLat = HALF_H_M / 111320;
