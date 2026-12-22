@@ -1,0 +1,460 @@
+// /walk-preview/walk.js: everything the walk preview decides or says, as pure
+// functions with no DOM and no network, so tools/test/walk-preview.test.mjs can
+// check each one. walk-preview/index.html holds the page itself (map, boxes,
+// the one request). The answer's shape is the backend's GET /public/walk.
+//
+// Two rules run through this file:
+//   - nothing may read quieter or better lit than the data says. A figure that
+//     is missing or malformed is "couldn't load", never 0; a gap in the
+//     lighting data is "no lighting record", never dark and never lit;
+//   - every string from a server or from the address goes through esc().
+//
+// THE HANDOVER (/check/ to this page). One end, in the fragment only, so it
+// never reaches a server or a log:
+//   /walk-preview/#from=<lat>,<lng>&src=location|search|centre
+// Plain decimals, exactly these two keys in this order; the comma may be
+// written %2C. src says where the point came from: the visitor's own location,
+// a /check/ search result, or one of our own area centres. A link made from
+// this walk one day has to treat the three differently, so it is kept with the
+// end. The page reads the fragment once, then clears it with
+// history.replaceState. Anything that does not match exactly is ignored whole.
+
+export const PROD_API = 'https://saferoute-backend-w5yf.onrender.com';
+
+export function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const isNum = x => typeof x === 'number' && Number.isFinite(x);
+const isCount = x => Number.isInteger(x) && x >= 0;
+const fmt = n => Number(n).toLocaleString('en-US');
+
+// ── what is sent ───────────────────────────────────────────────────────────
+// 3 decimals is about 100 m. "|| 0" turns -0 into 0, which would print "-0.000"
+// on the Greenwich meridian.
+export const round3 = x => Math.round(x * 1000) / 1000 || 0;
+export const roundPoint = p => ({ lat: round3(p.lat), lng: round3(p.lng) });
+const pair = p => `${round3(p.lat).toFixed(3)},${round3(p.lng).toFixed(3)}`;
+export function walkUrl(api, from, to, via = 'planner') {
+  return `${api}/public/walk?from=${pair(from)}&to=${pair(to)}&via=${via}`;
+}
+// Results near the other end are the likely ones. 2 decimals (about 1 km) is
+// plenty for that, and less than a person's own point.
+export function searchUrl(api, text, near) {
+  const at = near && isNum(near.lat) && isNum(near.lng)
+    ? `&lat=${near.lat.toFixed(2)}&lng=${near.lng.toFixed(2)}` : '';
+  return `${api}/public/search?q=${encodeURIComponent(text)}${at}`;
+}
+
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1)$/;
+const LOCAL_API = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
+// Only a page that is itself on this machine may be pointed at another server,
+// and only at one on this machine. Without ?api= it asks its own origin, so a
+// development page never reaches the live backend by accident.
+export function apiBase(loc) {
+  if (!LOCAL_HOST.test(loc.hostname)) return PROD_API;
+  const asked = new URLSearchParams(loc.search).get('api');
+  return asked && LOCAL_API.test(asked) ? asked : loc.origin;
+}
+
+const HANDOVER = /^#from=(-?\d{1,2}(?:\.\d{1,8})?)(?:,|%2[Cc])(-?\d{1,3}(?:\.\d{1,8})?)&src=(location|search|centre)$/;
+const HANDOVER_NAME = { location: 'Your location', search: 'The place you checked', centre: 'The area you checked' };
+export function parseHandover(hash) {
+  const m = HANDOVER.exec(String(hash || ''));
+  if (!m) return null;
+  const lat = Number(m[1]), lng = Number(m[2]), src = m[3];
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { ...roundPoint({ lat, lng }), src, name: HANDOVER_NAME[src] };
+}
+
+// ── times ──────────────────────────────────────────────────────────────────
+export const WHENS = [
+  { id: 'now', label: 'Now' },
+  { id: '21', label: '21:00', minute: 21 * 60 },
+  { id: '23', label: '23:00', minute: 23 * 60 },
+  { id: '01', label: '01:00', minute: 60 },
+];
+export function clock(minute) {
+  const h = Math.floor(minute / 60) % 24, m = minute % 60;
+  return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'a.m.' : 'p.m.'}`;
+}
+// The wall clock in a time zone, or null when the browser doesn't know the zone.
+export function wallClock(date, timeZone) {
+  try {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+      timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+    }).formatToParts(date).map(p => [p.type, p.value]));
+    return { y: +parts.year, m: +parts.month, d: +parts.day, minute: +parts.hour * 60 + +parts.minute };
+  } catch { return null; }
+}
+// Sunset on one calendar date (the usual NOAA equations, good to about a
+// minute at these latitudes). null where the sun doesn't set that day.
+export function sunsetUtc(lat, lng, y, m, d) {
+  const rad = Math.PI / 180, day0 = Date.UTC(y, m - 1, d);
+  let mins = 1080 - 4 * lng;                         // first guess: 6 p.m. by the sun
+  for (let i = 0; i < 3; i++) {
+    const t = ((day0 + mins * 6e4) / 864e5 + 2440587.5 - 2451545) / 36525;
+    const L = (280.46646 + t * (36000.76983 + t * 0.0003032)) % 360;
+    const M = 357.52911 + t * (35999.05029 - 0.0001537 * t);
+    const e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+    const C = Math.sin(M * rad) * (1.914602 - t * (0.004817 + 0.000014 * t)) + Math.sin(2 * M * rad) * (0.019993 - 0.000101 * t) + Math.sin(3 * M * rad) * 0.000289;
+    const om = 125.04 - 1934.136 * t;
+    const sunLng = L + C - 0.00569 - 0.00478 * Math.sin(om * rad);
+    const tilt = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60 + 0.00256 * Math.cos(om * rad);
+    const decl = Math.asin(Math.sin(tilt * rad) * Math.sin(sunLng * rad));
+    const k = Math.tan(tilt / 2 * rad) ** 2;
+    const eq = 4 / rad * (k * Math.sin(2 * L * rad) - 2 * e * Math.sin(M * rad) + 4 * e * k * Math.sin(M * rad) * Math.cos(2 * L * rad)
+      - 0.5 * k * k * Math.sin(4 * L * rad) - 1.25 * e * e * Math.sin(2 * M * rad));
+    const cosH = Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)) - Math.tan(lat * rad) * Math.tan(decl);
+    if (!(cosH >= -1 && cosH <= 1)) return null;
+    mins = 720 - 4 * lng - eq + 4 * Math.acos(cosH) / rad;
+  }
+  return new Date(day0 + mins * 6e4);
+}
+
+// Which report window the chosen time falls in, on the walk's own clock:
+//   late     10 p.m. to 5 a.m.
+//   evening  today's sunset to 10 p.m.
+//   other    neither, so the late count is shown and says what it covers
+// `here` is the visitor's own time zone, used only to say when the two differ.
+export function whenContext(choice, now, answer, here) {
+  const w = WHENS.find(x => x.id === choice) || WHENS[0];
+  const zone = answer.timeZone && wallClock(now, answer.timeZone);
+  const local = zone || wallClock(now, here) || wallClock(now, 'UTC');
+  const at = zone && answer.from ? sunsetUtc(answer.from.lat, answer.from.lng, local.y, local.m, local.d) : null;
+  const sunset = at ? wallClock(at, answer.timeZone).minute : null;
+  const minute = w.minute ?? local.minute;
+  const window = minute >= 22 * 60 || minute < 5 * 60 ? 'late'
+    : sunset != null && minute >= sunset ? 'evening' : 'other';
+  const mine = here && wallClock(now, here);
+  const differs = !!(zone && mine && (mine.minute !== zone.minute || mine.d !== zone.d));
+  return { minute, time: clock(minute), window, sunset, differs, zoned: !!zone, now: local.minute };
+}
+
+// ── the regions ────────────────────────────────────────────────────────────
+const CITY = {
+  baltimore: 'Baltimore', boston: 'Boston', charlotte: 'Charlotte', chicago: 'Chicago', cleveland: 'Cleveland', dallas: 'Dallas',
+  dc: 'Washington, DC', denver: 'Denver', detroit: 'Detroit', fortworth: 'Fort Worth', hartford: 'Hartford', houston: 'Houston',
+  kansascity: 'Kansas City', la: 'Los Angeles', lasvegas: 'Las Vegas', longbeach: 'Long Beach', memphis: 'Memphis',
+  mexicocity: 'Mexico City', minneapolis: 'Minneapolis', nashville: 'Nashville', neworleans: 'New Orleans', nyc: 'New York City',
+  philly: 'Philadelphia', sandiego: 'San Diego', seattle: 'Seattle', sf: 'San Francisco', toronto: 'Toronto', tucson: 'Tucson',
+  uk: 'the UK', vancouver: 'Vancouver',
+};
+export const REGIONS = Object.keys(CITY);
+export const cityName = region => (Object.hasOwn(CITY, region) ? CITY[region] : 'this area');
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const AGENCY = {
+  charlotte: 'The Charlotte-Mecklenburg Police Department',
+  sandiego: 'The San Diego Police Department',
+  lasvegas: 'The Las Vegas Metropolitan Police Department',
+  longbeach: 'The Long Beach Police Department',
+};
+const agency = region => (Object.hasOwn(AGENCY, region) ? AGENCY[region] : 'This city');
+// What a feed leaves out, so a low count here is not read as good news.
+const MISSING = {
+  seattle: 'Seattle withholds the location of about 16% of its reports.',
+  memphis: 'Memphis leaves out sex crimes.',
+  dc: 'Washington, DC publishes only the most serious categories of offence (Part I).',
+  toronto: 'Toronto publishes five categories only.',
+  mexicocity: 'Mexico City’s figures cover high-impact crimes only.',
+};
+
+// ── one line for every way it can end ──────────────────────────────────────
+export const STATUSES = ['ok', 'notCovered', 'outOfRange', 'noRoute', 'badRequest', 'forbidden', 'busy', 'off', 'unavailable'];
+const metres = m => (m >= 1000 ? `${+(m / 1000).toFixed(1)} km` : `${m} m`);
+export function statusLine(a) {
+  switch (a.status) {
+    case 'notCovered': return 'SafeRoute can’t preview this walk. Both ends need to be in the same area that SafeRoute covers.';
+    case 'outOfRange': return `Walk previews cover walks whose ends are ${metres(isCount(a.minMetres) && a.minMetres ? a.minMetres : 100)} to ${metres(isCount(a.maxMetres) && a.maxMetres ? a.maxMetres : 4000)} apart.`;
+    case 'noRoute': return 'No walking route was found between these two places.';
+    case 'badRequest': return 'Those two places couldn’t be read. Choose them again, then press Preview.';
+    case 'forbidden': return 'Walk previews only work on safe-route.app. Open this page there and try again.';
+    case 'busy': return a.scope === 'client' ? 'You’ve asked for several walks in the last minute. Wait a minute, then press Preview again.'
+      : a.scope === 'day' ? 'Walk previews have reached their limit for today. Try again tomorrow.'
+      : 'Lots of walks are being previewed right now. Wait a minute, then press Preview again.';
+    case 'off': return 'Walk previews are switched off at the moment.';
+    case 'unavailable': return 'The walk couldn’t be worked out just now. Try again in a moment.';
+    default: return 'Couldn’t load the walk. Check your connection, then press Preview again.';
+  }
+}
+
+const goodPoint = c => Array.isArray(c) && isNum(c[0]) && isNum(c[1]) && Math.abs(c[0]) <= 180 && Math.abs(c[1]) <= 90;
+// The answer as the page may use it. An answer that says ok but holds no walk
+// that can be drawn is a failure, not an empty result.
+export function readAnswer(httpStatus, body) {
+  const status = body && typeof body === 'object' && STATUSES.includes(body.status) ? body.status : null;
+  if (!status) return { status: httpStatus === 429 ? 'busy' : 'failed' };
+  if (status !== 'ok') return body;
+  const walks = (Array.isArray(body.walks) ? body.walks : []).filter(w => w && isNum(w.distance) && w.distance > 0 && isNum(w.duration) && w.duration > 0
+    && Array.isArray(w.coordinates) && w.coordinates.length > 1 && w.coordinates.every(goodPoint)).slice(0, 3);
+  const from = body.from && goodPoint([body.from.lng, body.from.lat]) ? body.from : null;
+  return walks.length ? { ...body, from, walks } : { status: 'unavailable' };
+}
+
+// ── the list of walks ──────────────────────────────────────────────────────
+export const minutes = s => `${fmt(Math.max(1, Math.round(s / 60)))} min`;
+export function distance(m, country) {
+  const km = m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+  return country === 'us' || country === 'uk' ? `${(m / 1609.344).toFixed(1)} mi · ${km}` : km;
+}
+// In the order the answer gives them. Only time and distance here: a figure
+// for every walk side by side would be read as a ranking.
+export function walkListHtml(a, selected) {
+  const rows = a.walks.map((w, i) => `<label class="walk"><input type="radio" name="walk" value="${i}"${i === selected ? ' checked' : ''}>`
+    + `<span class="wn">Walk ${i + 1}</span> <span class="wt">${minutes(w.duration)}</span> <span class="wd">${distance(w.distance, a.country)}</span></label>`).join('');
+  const n = a.walks.length;
+  return `<fieldset class="walks"><legend>${n === 1 ? 'One walk found' : `${n} walks found`}</legend>${rows}</fieldset>`
+    + (n > 1 ? '<p class="tiny">SafeRoute doesn’t score or rank these. Choose one to see its details.</p>' : '');
+}
+
+// ── lighting ───────────────────────────────────────────────────────────────
+export const KINDS = ['lit', 'unlit', 'noRecord'];
+export const KIND_LABEL = { lit: 'Mapped as lit', unlit: 'Mapped as unlit', noRecord: 'No lighting record' };
+// How each kind is drawn: also told apart without colour (a solid line, a
+// hollow one, a dashed one). No green and no red. No record is the neutral
+// grey, and lighter than mapped unlit, so a gap in the data never looks like
+// the worst stretch. index.html's --lit, --unlit and --norec are these.
+export const LINE = { lit: '#F2CF7A', unlit: '#8F9BFF', noRecord: '#A8B6C4' };
+
+// Stretches in order, covering the walk without a gap. A hole or an unknown
+// kind becomes "no record": it must not vanish or pass for lit. null when there
+// is nothing usable.
+export function readRuns(runs) {
+  if (!Array.isArray(runs)) return null;
+  const out = [];
+  let at = 0;
+  const add = (kind, start, end) => {
+    const last = out[out.length - 1];
+    if (last && last.kind === kind) last.end = end; else out.push({ kind, start, end });
+  };
+  for (const r of runs) {
+    if (!r || !isNum(r.start) || !isNum(r.end) || r.end <= at || r.end <= r.start) continue;
+    if (r.start > at) add('noRecord', at, r.start);
+    add(KINDS.includes(r.kind) ? r.kind : 'noRecord', at = Math.max(at, r.start), r.end);
+    at = r.end;
+  }
+  return out.length ? out : null;
+}
+export function readLighting(l) {
+  const state = l && l.state;
+  if (state === 'notCovered') return { state };
+  if (state !== 'ok' && state !== 'none') return { state: 'unavailable' };
+  const runs = readRuns(l.runs);
+  if (!runs || ![l.lit, l.unlit, l.noRecord, l.recorded].every(x => isNum(x) && x >= 0 && x <= 1)) return { state: 'unavailable' };
+  return { ...l, runs };
+}
+// A share in words. A part that exists is never rounded away to 0%, and a part
+// that isn't the whole walk is never rounded up to 100%.
+export function share(fraction, there, whole) {
+  const p = Math.round(fraction * 100);
+  if (there && p === 0) return 'Under 1%';
+  if (!whole && p === 100) return 'Over 99%';
+  return `${p}%`;
+}
+const kindMetres = runs => Object.fromEntries(KINDS.map(k => [k, Math.round(runs.filter(r => r.kind === k).reduce((s, r) => s + r.end - r.start, 0))]));
+const NO_LIGHTING = 'Couldn’t load lighting for this walk.';
+
+export function lightingBar(runs) {
+  const total = runs[runs.length - 1].end, m = kindMetres(runs);
+  const name = KINDS.map(k => `${KIND_LABEL[k]}: ${m[k] ? `${fmt(m[k])} m` : 'none'}`).join('. ');
+  return `<div class="lbar" role="img" aria-label="${esc(`The walk from start to end. ${name}.`)}">`
+    + runs.map(r => `<i class="k-${r.kind}" style="flex-grow:${((r.end - r.start) / total * 1000).toFixed(1)}"></i>`).join('') + '</div>'
+    + `<ul class="lkey" aria-hidden="true">${KINDS.map(k => `<li><i class="k-${k}"></i><span>${KIND_LABEL[k]}</span><b>${m[k] ? `${fmt(m[k])} m` : 'none'}</b></li>`).join('')}</ul>`;
+}
+
+export function lightingHtml(raw) {
+  const l = readLighting(raw);
+  if (l.state === 'notCovered') return '<p class="say">Lighting isn’t available here.</p>';
+  if (l.state === 'unavailable') return `<p class="say">${NO_LIGHTING}</p>`;
+  const has = k => l.runs.some(r => r.kind === k);
+  const out = [];
+  if (l.state === 'none' || l.runs.every(r => r.kind === 'noRecord')) {
+    out.push('<p class="say">There’s no lighting record for this walk.</p>');
+  } else if (l.headline === true) {
+    const only = k => l.runs.every(r => r.kind === k);
+    out.push(`<p class="big">${share(l.lit, has('lit'), only('lit'))} of this walk is mapped as lit</p>`
+      + `<p class="say">${share(l.noRecord, has('noRecord'), only('noRecord'))} has no lighting record.${has('unlit') ? ` ${share(l.unlit, true, only('unlit'))} is mapped as unlit.` : ''}</p>`);
+  } else {
+    out.push(`<p class="say">Lighting is mapped on ${share(l.recorded, true, !has('noRecord')).replace(/^[UO]/, c => c.toLowerCase())} of this walk.</p>`);
+  }
+  out.push(lightingBar(l.runs));
+  const u = l.longestUnlit;
+  if (u && isNum(u.metres) && isNum(u.start)) {
+    out.push(`<p class="say">Longest stretch beside a way mapped as unlit: ${fmt(Math.round(u.metres))} m, ${u.start < 1 ? 'from the start' : `starting ${fmt(Math.round(u.start))} m in`}.</p>`);
+  }
+  // Only where most of the walk is recorded. Elsewhere this would name ordinary,
+  // often main, streets for a gap in the map.
+  const g = l.headline === true && l.longestNoRecord;
+  if (g && isNum(g.metres)) {
+    out.push(`<p class="say">Longest stretch with no lighting record: ${fmt(Math.round(g.metres))} m${typeof g.street === 'string' && g.street ? ` on ${esc(g.street)}` : isNum(g.start) ? `, ${g.start < 1 ? 'from the start' : `starting ${fmt(Math.round(g.start))} m in`}` : ''}.</p>`);
+  }
+  return out.join('');
+}
+
+// ── reports ────────────────────────────────────────────────────────────────
+const NOUN = {
+  reports: ['report', 'reports'],
+  majorCrimeReports: ['major-crime report', 'major-crime reports'],
+  prosecutorReports: ['report to the city prosecutor (FGJ)', 'reports to the city prosecutor (FGJ)'],
+};
+const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function dateText(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return m && MONTH[+m[2] - 1] ? `${+m[3]} ${MONTH[+m[2] - 1]} ${m[1]}` : null;
+}
+const NO_REPORTS = 'Couldn’t load reports for this walk.';
+const NO_COUNT = 'so this walk has no late-hour count.';
+export const HIDDEN_REASONS = ['monthOnly', 'dateOnly', 'filedTime', 'withheld', 'callTime', 'notUsed', 'shortWindow'];
+export function hiddenLine(reason, region, days) {
+  switch (reason) {
+    case 'monthOnly': return `Police in England, Wales and Northern Ireland publish only the month of each report, ${NO_COUNT}`;
+    case 'dateOnly': return `${agency(region)} publishes the date of each report, not the time, ${NO_COUNT}`;
+    case 'filedTime': return `${agency(region)} publishes when a report was filed, not when it happened, ${NO_COUNT}`;
+    case 'withheld': return `Vancouver Police withhold the time of offences against a person, so a late-hour count here would leave out assaults. This walk has no late-hour count.`;
+    case 'callTime': return `${cap(cityName(region))} publishes when police were called or sent, not when incidents happened, ${NO_COUNT}`;
+    case 'notUsed': return `SafeRoute doesn’t use this city’s incident times yet, ${NO_COUNT}`;
+    case 'shortWindow': {
+      const weeks = isNum(days) ? Math.floor(days / 7) : null;
+      const old = weeks == null ? 'less than three months old' : weeks < 1 ? 'less than a week old' : `only ${weeks} week${weeks === 1 ? '' : 's'} old`;
+      return `${cap(cityName(region))} publishes its reports one year at a time, and this year’s are ${old}, so this walk has no late-hour count yet.`;
+    }
+    default: return 'This walk has no late-hour count.';
+  }
+}
+
+// shown | hidden | unavailable. A count that is missing, or that doesn't add
+// up, makes the whole block unavailable: it is never printed as 0.
+export function readReports(r) {
+  if (r && r.state === 'hidden') return r;
+  if (!r || r.state !== 'shown') return { state: 'unavailable' };
+  const { total, late, evening, timed, untimed } = r;
+  if (![total, late, evening, timed, untimed].every(isCount) || timed + untimed !== total || late + evening > timed) return { state: 'unavailable' };
+  if (!r.window || !dateText(r.window.from) || !dateText(r.window.to)) return { state: 'unavailable' };
+  return r;
+}
+
+export function reportsHtml(raw, region, when) {
+  const r = readReports(raw);
+  if (r.state === 'unavailable') return `<p class="say">${NO_REPORTS}</p>`;
+  if (r.state === 'hidden') return `<p class="say">${esc(hiddenLine(r.reason, region, r.days))}</p>`;
+  const [one, many] = Object.hasOwn(NOUN, r.noun) ? NOUN[r.noun] : NOUN.reports;
+  const dates = `${dateText(r.window.from)} to ${dateText(r.window.to)}`;
+  const near = 'within 150 m of this walk';
+  const out = [], more = [], p = t => out.push(`<p class="say">${t}</p>`), small = t => out.push(`<p class="tiny">${t}</p>`);
+  if (r.total === 0) {
+    p(`No ${many} ${near}, ${dates}. That doesn’t mean it’s safe.`);
+  } else {
+    const evening = when.window === 'evening';
+    const n = evening ? r.evening : r.late;
+    const span = evening ? 'between sunset and 10 p.m.' : 'between 10 p.m. and 5 a.m.';
+    const dispatch = r.kind === 'dispatch';
+    const of = r.total === 1 ? `the 1 ${one}` : `the ${fmt(r.total)} ${many}`;
+    if (r.timed === 0) {
+      // "None were recorded at night" would be true and misleading: none has
+      // a time at all.
+      p(`${cap(of)} ${near} ${r.total === 1 ? 'has' : 'have'} no recorded time, so there is no count for ${evening ? 'the evening' : 'late hours'}, ${dates}.`);
+    } else if (n === 0) {
+      p(`None of ${of} ${near} ${dispatch ? `were ones where police were dispatched ${span}` : `were recorded ${span}`}, ${dates}. That doesn’t mean nothing happens here.`);
+    } else {
+      const was = n === 1 ? 'was' : 'were';
+      p(`<b class="n">${fmt(n)}</b> of ${of} ${near} ${dispatch ? `${was} ${n === 1 ? 'one' : 'ones'} where police were dispatched ${span}` : `${was} recorded as happening ${span}`}, ${dates}.`);
+      if (r.timed >= 20) more.push(`That is ${share(n / r.timed, true, n === r.timed).toLowerCase()} of the ${fmt(r.timed)} with a recorded time.`);
+    }
+    if (dispatch) p('Philadelphia publishes when police were sent, not when it happened.');
+    if (when.window === 'other' && r.timed > 0) p(`This count covers 10 p.m. to 5 a.m., not ${when.time}`);   // "p.m." ends the sentence
+    if (r.untimed > 0 && r.timed > 0) more.push(`${fmt(r.untimed)} ${r.untimed === 1 ? 'has' : 'have'} no recorded time.`);
+    if (more.length) p(more.join(' '));
+    if (evening && r.timed) small('Sunset here means sunset on the day of each report.');
+    if (r.startOfWindow) small('Where the exact time isn’t known, this city gives the start of the period it could have happened in, so some may have happened later than counted here.');
+  }
+  small(`Busy streets report more; this counts reports, not risk. A low count isn’t reassurance.${Object.hasOwn(MISSING, region) ? ` ${MISSING[region]}` : ''}`);
+  return out.join('');
+}
+
+// ── credits ────────────────────────────────────────────────────────────────
+const link = (url, text) => (/^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text));
+export const LIGHTING_CREDIT = 'Lighting: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>)';
+// The source as the backend words it, its licence linked. A licence written
+// into the credit as a bare address is dropped, because the link replaces it.
+export function reportsCredit(r) {
+  if (!r || typeof r.source !== 'string' || !r.source) return '';
+  const lic = r.licence && typeof r.licence === 'object' && r.licence.name && r.licence.url ? r.licence : null;
+  if (!lic) return `Reports: ${esc(r.source)}`;
+  const at = lic.attribution && lic.attribution.name && lic.attribution.url ? lic.attribution : null;
+  const text = r.source.replace(/:\s*(https?:\/\/)?creativecommons\.org\/\S*$/i, '').replace(/[.\s]+$/, '');
+  if (at) return `Reports: ${link(at.url, at.name)}, licence ${link(lic.url, lic.name)}`;
+  return `Reports: ${esc(text)}${text.includes(lic.name) ? '. Licence: ' : ', licence '}${link(lic.url, lic.name)}`;
+}
+
+export const FOOTNOTES = [
+  '“Mapped as lit” means OpenStreetMap records street lighting there. No record means nobody has mapped it, not that it is dark. A mapped light can be out tonight.',
+  'This is information, not a guarantee. The way itself can differ from the map.',
+];
+
+// ── the selected walk, whole ───────────────────────────────────────────────
+// Each block is built on its own, so one that throws says so and the others
+// still show.
+const block = (build, failed) => { try { return build(); } catch { return `<p class="say">${failed}</p>`; } };
+export function sunsetHtml(a, when) {
+  const line = when.sunset == null ? 'Today’s sunset couldn’t be worked out for this walk.' : `Sunset today: <b>${clock(when.sunset)}</b>`;
+  const zone = when.differs ? `<p class="tiny">Times on this page are the walk’s local time (${esc(cityName(a.region))}), not yours.</p>`
+    : when.zoned ? '' : '<p class="tiny">Times on this page are your device’s, because the walk’s time zone couldn’t be read.</p>';
+  return `<p class="say">${line}</p>${zone}`;
+}
+// Only `selected` is ever read for its reports: the other walks' counts are
+// not shown anywhere.
+export function detailHtml(a, selected, when) {
+  const w = a.walks[selected];
+  const lit = block(() => readLighting(w.lighting).state, 'unavailable'), rep = block(() => readReports(w.reports).state, 'unavailable');
+  const lighting = block(() => lightingHtml(w.lighting), NO_LIGHTING);
+  const reports = block(() => reportsHtml(w.reports, a.region, when), NO_REPORTS);
+  const nothing = lit !== 'ok' && rep !== 'shown';
+  const h = t => `<h3 class="h3">${t}</h3>`;
+  const out = [];
+  // Nothing to show: say what a preview here can do and why there's no count.
+  // The reason is not then repeated in a block of its own.
+  if (nothing) {
+    out.push(`<section class="opener"><p class="say">In ${esc(cityName(a.region))}, a walk preview can show the walk’s time, today’s sunset and lighting where OpenStreetMap maps it.</p>${reports}</section>`);
+  }
+  const lightSec = `<section>${h('Lighting on this walk')}${lighting}</section>`;
+  const repSec = nothing ? '' : `<section>${h('Reports near this walk')}${reports}</section>`;
+  // Lighting leads only where most of this walk is recorded.
+  const lead = block(() => { const l = readLighting(w.lighting); return l.state === 'ok' && l.headline === true; }, '') === true;
+  out.push(lead || nothing || rep !== 'shown' ? lightSec + repSec : repSec + lightSec);
+  out.push(`<section>${h('Sunset')}${block(() => sunsetHtml(a, when), 'Today’s sunset couldn’t be worked out for this walk.')}</section>`);
+  const credits = [lit === 'ok' || lit === 'none' ? LIGHTING_CREDIT : '', block(() => reportsCredit(w.reports), '')].filter(Boolean);
+  out.push(`<section class="notes">${FOOTNOTES.map(t => `<p>${t}</p>`).join('')}${credits.map(c => `<p>${c}</p>`).join('')}</section>`);
+  return out.join('');
+}
+export function sayWalk(a, i) {
+  const w = a.walks[i];
+  return `Walk ${i + 1} of ${a.walks.length}: ${minutes(w.duration)}, ${distance(w.distance, a.country)}.`;
+}
+
+// ── the line on the map ────────────────────────────────────────────────────
+const R = 6371000, rad = Math.PI / 180;
+const gap = (a, b) => {
+  const s = Math.sin((b[1] - a[1]) * rad / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin((b[0] - a[0]) * rad / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+};
+// The walk cut into its stretches: [{ kind, points: [[lat, lng], …] }], in
+// Leaflet's order. Positions are shares of the whole, because the server's
+// metres and this line's own length differ slightly. Without usable lighting:
+// one piece of kind null, drawn plain rather than as "no record".
+export function stretches(coords, rawLighting) {
+  const l = readLighting(rawLighting);
+  if (!l.runs) return [{ kind: null, points: coords.map(c => [c[1], c[0]]) }];
+  const at = [0];
+  for (let i = 1; i < coords.length; i++) at.push(at[i - 1] + gap(coords[i - 1], coords[i]));
+  const len = at[at.length - 1], total = l.runs[l.runs.length - 1].end;
+  const pointAt = d => {
+    let i = 1;
+    while (i < at.length - 1 && at[i] < d) i++;
+    const seg = at[i] - at[i - 1], t = seg ? Math.min(1, Math.max(0, (d - at[i - 1]) / seg)) : 0;
+    return [coords[i - 1][1] + (coords[i][1] - coords[i - 1][1]) * t, coords[i - 1][0] + (coords[i][0] - coords[i - 1][0]) * t];
+  };
+  return l.runs.map(r => {
+    const s = r.start / total * len, e = r.end / total * len;
+    const mid = coords.filter((_, i) => at[i] > s && at[i] < e).map(c => [c[1], c[0]]);
+    return { kind: r.kind, points: [pointAt(s), ...mid, pointAt(e)] };
+  });
+}

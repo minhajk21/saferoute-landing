@@ -149,6 +149,9 @@
 //                                                 an unlisted /check/ URL (e.g.
 //                                                 '/check/#schools') gets the
 //                                                 /check/ or ?schools contract
+//   node tools/audit-viewports.mjs --offline      Chrome can reach nothing but this
+//                                                 machine (no map tiles; layout is
+//                                                 the same without them)
 //   node tools/audit-viewports.mjs --site <dir>   serve <dir> instead of this repo
 //   node tools/audit-viewports.mjs --root <dir>   overlay: a file under <dir> wins
 //                                                 over the same path in --site,
@@ -162,13 +165,14 @@ import { existsSync } from 'node:fs';
 import { join, dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+import { answerFor, placeOf, startOf } from './dev/mock-walk-api.mjs';
 
 // ── arguments ──────────────────────────────────────────────────────────────
 let SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
-let OVERLAY = null, FILTER = null;
+let OVERLAY = null, FILTER = null, OFFLINE = false;
 {
   const argv = process.argv.slice(2);
-  const usage = m => { console.error(`audit-viewports: ${m}\nusage: node tools/audit-viewports.mjs [--site <dir>] [--root <dir>] [/page/]`); process.exit(2); };
+  const usage = m => { console.error(`audit-viewports: ${m}\nusage: node tools/audit-viewports.mjs [--offline] [--site <dir>] [--root <dir>] [/page/]`); process.exit(2); };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--site' || a === '--root') {
@@ -176,7 +180,8 @@ let OVERLAY = null, FILTER = null;
       if (!v) usage(`${a} needs a directory`);
       if (!existsSync(v)) usage(`${a} ${v}: no such directory`);
       if (a === '--site') SITE = resolve(v); else OVERLAY = resolve(v);
-    } else if (a.startsWith('--')) usage(`unknown option ${a}`);
+    } else if (a === '--offline') OFFLINE = true;
+    else if (a.startsWith('--')) usage(`unknown option ${a}`);
     else if (FILTER) usage('only one page filter');
     else FILTER = a;
   }
@@ -216,7 +221,7 @@ const VIEWPORTS = [
 // phone sideways by up to 264px while Peckham, the other area page here, was
 // fine. /404.html is what Pages serves for every missing path, so it is a
 // page type of its own with the same header and footer.
-const ALL_PAGES = ['/', '/check/', '/check/?schools', '/check/?prices', '/tonight/#seattle', '/safety/', '/safety/london/', '/safety/london/peckham/',
+const ALL_PAGES = ['/', '/check/', '/check/?schools', '/check/?prices', '/walk-preview/', '/walk-preview/?result', '/tonight/#seattle', '/safety/', '/safety/london/', '/safety/london/peckham/',
   '/safety/baltimore/medfield-hampden-woodberry-remington/', '/transparency/', '/404.html'];
 // The tab each page type is ON, by its nav link's href (null: none — the
 // homepage and the 404 page are not one of the tabs).
@@ -226,6 +231,38 @@ const CURRENT_TAB = p => p.startsWith('/check/') ? '/check/' : p.startsWith('/to
 const PAGES = !FILTER ? ALL_PAGES
   : ALL_PAGES.includes(FILTER) ? ALL_PAGES.filter(p => p === FILTER || p.startsWith(FILTER + '?'))
   : [FILTER];
+
+// /walk-preview/ with a result on screen. The page is driven as a person would
+// (type, choose, press Preview) with fetch answered from the dev mock, so
+// nothing leaves the machine. The mock's London scenario: three walks, every
+// kind of stretch, and the longest lines.
+const walkResult = id => `(async () => {
+  const S = ${JSON.stringify({ from: startOf(id), to: placeOf(id), raw: answerFor(id, startOf(id), placeOf(id)).raw })};
+  let asked = 0;
+  window.fetch = async u => {
+    const url = new URL(u, location.href);
+    if (url.pathname === '/public/walk') { asked++; return new Response(S.raw, { status: 200 }); }
+    if (url.pathname === '/public/search') return new Response(JSON.stringify({ results: [url.searchParams.get('q') === 'from' ? S.from : S.to] }), { status: 200 });
+    throw new Error('blocked by the audit');
+  };
+  const until = async f => { for (let i = 0; i < 60; i++) { const v = f(); if (v) return v; await new Promise(r => setTimeout(r, 50)); } return null; };
+  for (const k of ['from', 'to']) {
+    const q = document.getElementById(k + '-q');
+    if (!q) return 'no form';
+    q.focus(); q.value = k; q.dispatchEvent(new Event('input', { bubbles: true }));
+    const o = await until(() => document.querySelector('#' + k + '-ac [role="option"]'));
+    if (!o) return 'no places listed for ' + k;
+    o.click();
+  }
+  // A walk is worked out only on a press of Preview, and once for each press.
+  await new Promise(r => setTimeout(r, 100));
+  if (asked) return 'a walk was asked for before Preview was pressed';
+  document.getElementById('go').click();
+  if (!await until(() => document.querySelector('#detail section'))) return 'no result';
+  if (asked !== 1) return asked + ' walk requests for one press';
+  window.scrollTo(0, 0);
+  return 'ok';
+})()`;
 
 // Map pages, with targets that match what each map is FOR. The others are
 // reading pages, where a constrained line length is correct and is not flagged.
@@ -284,6 +321,11 @@ const MAPS = {
       }
       return drawn() ? 'ok' : 'timeout';
     })()` },
+  // The map stays put beside a column that scrolls, and gives up one line to its
+  // legend once there is a walk on it. On a phone it sits at the band's lower
+  // end on purpose: the walks and their figures should show under it.
+  '/walk-preview/':        { sel: '#map', desktopMin: 0.85, desktopWidthMin: 0.55, strict: true },
+  '/walk-preview/?result': { sel: '#map', desktopMin: 0.80, desktopWidthMin: 0.55, strict: true, mustPrepare: true, prepare: walkResult('london') },
   // Tonight's Leaflet map is built only once LIVE data arrives, and the backend
   // answers only safe-route.app — so offline it never builds. What the audit
   // measures is the container, whose size does not depend on the data: the
@@ -741,7 +783,8 @@ async function main() {
   // and the audit would then drive THAT run's browser.
   const chrome = spawn(CHROME, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars', 'about:blank',
+    '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
+    ...(OFFLINE ? ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] : []), 'about:blank',
   ], { stdio: 'ignore' });
   const cleanup = () => { try { chrome.kill(); } catch {} };
   process.on('exit', cleanup);
@@ -857,6 +900,7 @@ async function main() {
         flag('FAIL', 'map element not found');
       }
       if (a.paneOk === false) flag('FAIL', 'pane outside layout');
+      if (mapCfg?.mustPrepare && prepared !== 'ok') flag('FAIL', `could not reach the state to measure (${prepared})`);
       if (prepared === 'built') issues.push('(container built offline — no live data)');
 
       if (isCheck) {
