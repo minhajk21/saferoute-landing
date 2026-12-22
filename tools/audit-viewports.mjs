@@ -377,6 +377,18 @@ const WALK_FORM = async S => {
   ok = true; const before = asked.length; to.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
   await until(toList);
   if (asked.length !== before + 1 || !toList()) bad.push('a search that failed is not tried again on the down arrow');
+  // A location on its way: To can be typed meanwhile; a place chosen since wins;
+  // an old list closes when it arrives.
+  let arrive = null;
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: f => { arrive = () => f({ coords: { latitude: 51.5, longitude: -0.1 } }); } } });
+  type(q, ''); $('geo').click(); type(to, 'xyz'); await until(toList); document.querySelector('#to-ac [role="option"]')?.click();
+  arrive(); if (q.value !== 'Your location') bad.push('typing in To drops the location asked for in From');
+  type(q, 'here'); await until(listed); $('geo').click(); q.focus(); q.click(); await until(listed); arrive();
+  if (q.value !== 'Your location' || listed()) bad.push('an old list stays open over the location');
+  type(q, 'here'); await until(listed); $('geo').click(); q.focus(); q.click(); await until(listed);
+  document.querySelector('#from-ac [role="option"]')?.click(); arrive();
+  if (q.value === 'Your location') bad.push('a location that arrives late replaces the place chosen since');
+  type(q, 'a'); $('go').click(); if (!/^Add a place for From/.test($('msg').textContent)) bad.push('one letter is told to choose from a list that is not there');
   return bad;
 };
 const WHEN_TEXT = scale => {

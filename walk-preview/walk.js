@@ -323,8 +323,9 @@ export function hiddenLine(reason, region, days) {
     case 'notUsed': return `SafeRoute doesn’t use this city’s incident times yet, ${NO_COUNT}`;
     case 'shortWindow': {
       const weeks = isNum(days) ? Math.floor(days / 7) : null;
-      const old = weeks == null ? 'less than three months old' : weeks < 1 ? 'less than a week old' : `only ${weeks} week${weeks === 1 ? '' : 's'} old`;
-      return `${cap(cityName(region))} publishes its reports one year at a time, and this year’s are ${old}, so this walk has no late-hour count yet.`;
+      // Why it is short isn't known here: a new year's set, or a feed that lost rows.
+      const held = weeks == null ? 'less than three months' : weeks < 1 ? 'less than a week' : `only ${weeks} week${weeks === 1 ? '' : 's'}`;
+      return `SafeRoute has ${held} of reports for ${cityName(region)} so far, so this walk has no late-hour count yet.`;
     }
     default: return 'This walk has no late-hour count.';
   }
@@ -430,7 +431,7 @@ export function detailHtml(a, selected, when) {
   // preview here can do and why there's no count. The reason is not then
   // repeated in a block of its own. Reports that failed to load are not this: a
   // failure must not read as a limit of the city.
-  // Nor is a city that has counts but whose new year is too young for one.
+  // Nor is a city that has counts but too few weeks of reports for one yet.
   const opener = rep === 'hidden' && w.reports.reason !== 'shortWindow' && !lead;
   const h = t => `<h3 class="h3">${t}</h3>`;
   const out = [];

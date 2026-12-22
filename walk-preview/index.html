@@ -230,7 +230,7 @@
 // ?v is a hash of walk.js, so a page cached just before a release never runs
 // with the other release's file. tools/test/walk-preview.test.mjs says what it
 // should be whenever walk.js changes.
-import * as W from './walk.js?v=3e6e0af9';
+import * as W from './walk.js?v=f01acdb8';
 
 const $ = id => document.getElementById(id);
 const API = W.apiBase(location);
@@ -327,6 +327,7 @@ function box(key) {
   };
   const pick = r => {
     drop(); say('');
+    if (key === 'from') { geoSeq++; geoBusy(false); }     // the later choice wins over a location still on its way
     setEnd(key, { ...W.roundPoint(r), src: 'search', name: String(r.name || '') });
     // Off with the phone's keyboard, unless the other end is still wanted.
     if (key === 'from' && !ends.to) boxes.to.q.focus();
@@ -375,7 +376,7 @@ function box(key) {
   q.addEventListener('input', () => {
     drop(); say('');
     if (ends[key] || answer || asking) setEnd(key, null, true);
-    geoSeq++; geoBusy(false);
+    if (key === 'from') { geoSeq++; geoBusy(false); }     // To can be filled in while From waits for a location
     if (text().length >= 2) timer = setTimeout(() => search(text()), 250);
   });
   q.addEventListener('keydown', e => {
@@ -424,6 +425,7 @@ $('geo').addEventListener('click', () => {
   navigator.geolocation.getCurrentPosition(p => {
     if (mine !== geoSeq) return;
     geoBusy(false);
+    boxes.from.drop();
     setEnd('from', { ...W.roundPoint({ lat: p.coords.latitude, lng: p.coords.longitude }), src: 'location', name: 'Your location' });
     say('From is your location.');
   }, fail, { enableHighAccuracy: false, timeout: 8000 });
@@ -524,10 +526,11 @@ function showWalks(a) {
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   if (asking) return;
+  if (ends.from) { geoSeq++; geoBusy(false); }     // asked for as the boxes read now
   const missing = ['from', 'to'].find(k => !ends[k]);
   if (missing) {
     const typed = boxes[missing].q.value.trim();
-    msg(typed ? `Choose a place from the list for ${missing === 'from' ? 'From' : 'To'}.` : `Add a place for ${missing === 'from' ? 'From' : 'To'}.`);
+    msg(typed.length >= 2 ? `Choose a place from the list for ${missing === 'from' ? 'From' : 'To'}.` : `Add a place for ${missing === 'from' ? 'From' : 'To'}.`);
     boxes[missing].q.focus();
     boxes[missing].bring();                // it may have had the focus already
     return;

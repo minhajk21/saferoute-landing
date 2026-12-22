@@ -279,11 +279,11 @@ test('reports: every hidden reason has its line', () => {
     'Vancouver Police withhold the time of offences against a person, so a late-hour count here would leave out assaults. This walk has no late-hour count.',
     'New Orleans publishes when police were called or sent, not when incidents happened, so this walk has no late-hour count.',
     'SafeRoute doesn’t use this city’s incident times yet, so this walk has no late-hour count.',
-    'New York City publishes its reports one year at a time, and this year’s are only 5 weeks old, so this walk has no late-hour count yet.',
+    'SafeRoute has only 5 weeks of reports for New York City so far, so this walk has no late-hour count yet.',
   ]);
   assert.equal(W.hiddenLine('somethingNew', 'chicago'), 'This walk has no late-hour count.');
-  assert.match(W.hiddenLine('shortWindow', 'nyc', 9), /only 1 week old/);
-  assert.match(W.hiddenLine('shortWindow', 'nyc', 0), /less than a week old/);
+  assert.match(W.hiddenLine('shortWindow', 'nyc', 9), /has only 1 week of reports/);
+  assert.match(W.hiddenLine('shortWindow', 'nyc', 0), /has less than a week of reports/);
   const shown = new Set(OK.flatMap(id => ask(id).walks.map(w => w.reports.reason)).filter(Boolean));
   for (const r of W.HIDDEN_REASONS) assert.ok(shown.has(r), `the mock has no ${r}`);
 });
