@@ -36,16 +36,27 @@ const lightUK = m => ({ state: 'ok', lit: 0.71, unlit: 0.1, noRecord: 0.19, reco
   runs: [run('lit', 0, m * .4), run('unlit', m * .4, m * .5), run('lit', m * .5, m * .81), run('noRecord', m * .81, m)],
   longestUnlit: { metres: Math.round(m * .1), start: Math.round(m * .4) }, longestNoRecord: { metres: Math.round(m * .19), start: Math.round(m * .81), street: 'Lamb’s Conduit Passage' } });
 const lightNone = m => ({ state: 'none', lit: 0, unlit: 0, noRecord: 1, recorded: 0, headline: false, runs: [run('noRecord', 0, m)], longestUnlit: null, longestNoRecord: null });
+// The backend keeps every lit stretch of 15 m or more and every gap between
+// them, so a long walk can have this many. Lit and no record by turns: 22 m lit
+// each time, the end of the walk included.
+const lightMany = n => m => {
+  const lit = 22, bare = (m - n / 2 * lit) / (n / 2), at = i => Math.floor(i / 2) * (lit + bare) + (i % 2 ? bare : 0);
+  const part = n / 2 * lit / m;
+  return { state: 'ok', lit: +part.toFixed(2), unlit: 0, noRecord: +(1 - part).toFixed(2), recorded: +part.toFixed(2), headline: false,
+    runs: Array.from({ length: n }, (_, i) => run(i % 2 ? 'lit' : 'noRecord', Math.round(at(i)), Math.round(at(i + 1)))), longestUnlit: null, longestNoRecord: null };
+};
+// Every lit stretch was too short to keep, so there is a share and no stretch.
+const lightShort = m => ({ ...lightNone(m), state: 'ok', lit: 0.05, noRecord: 0.95, recorded: 0.05 });
 
 // `n` walks between the two ends, each bowed a little further out than the last.
-function walks(from, to, n, lighting, reports) {
+function walks(from, to, n, lighting, reports, metres = 1520) {
   return Array.from({ length: n }, (_, i) => {
     const bow = [0.0004, -0.0022, 0.0034][i], coordinates = [];
     for (let k = 0; k <= 24; k++) {
       const t = k / 24, b = Math.sin(Math.PI * t) * bow, corner = Math.round(t * 6) / 6;
       coordinates.push([+(from.lng + (to.lng - from.lng) * t + b).toFixed(6), +(from.lat + (to.lat - from.lat) * corner + b).toFixed(6)]);
     }
-    const distance = 1520 + i * 180;
+    const distance = metres + i * 180;
     return { distance, duration: 1180 + i * 150, coordinates, lighting: lighting(distance), reports: reports(i) };
   });
 }
@@ -53,7 +64,7 @@ const CHI = { lat: 41.881, lng: -87.633, region: 'chicago', country: 'us', timeZ
 const at = (lat, lng, region, country, timeZone) => ({ lat, lng, region, country, timeZone });
 const LON = at(51.520, -0.119, 'uk', 'uk', 'Europe/London');
 const uk = () => hidden('monthOnly', 'data.police.uk');
-const ok = (place, n, lighting, reports) => ({ place, http: 200, body: (from, to) => ({ status: 'ok', region: place.region, country: place.country, timeZone: place.timeZone, from, to, walks: walks(from, to, n, lighting, reports) }) });
+const ok = (place, n, lighting, reports, metres) => ({ place, http: 200, body: (from, to) => ({ status: 'ok', region: place.region, country: place.country, timeZone: place.timeZone, from, to, walks: walks(from, to, n, lighting, reports, metres) }) });
 const fails = (http, body, headers) => ({ place: CHI, http, headers, body: () => body });
 
 export const SCENARIOS = {
@@ -97,6 +108,9 @@ export const SCENARIOS = {
   unavailable: fails(503, { status: 'unavailable', retryable: true }),
   'not-json': { place: CHI, http: 502, raw: '<h1>Bad gateway</h1>' },
   slow: { ...ok(CHI, 2, lightUS, () => shown()), delay: 5000 },
+  'stretches-60': ok(CHI, 1, lightMany(60), () => shown(), 4000),
+  'stretches-90': ok(CHI, 1, lightMany(90), () => shown(), 4000),
+  'lit-short-only': ok(CHI, 1, lightShort, () => shown()),
 };
 const ids = Object.keys(SCENARIOS);
 // The walk request carries no name, so each scenario's To has a latitude of its

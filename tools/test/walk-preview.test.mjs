@@ -180,6 +180,39 @@ test('lighting: a hole or an unknown kind becomes "no record", never lit', () =>
     [run('lit', 0, 10), run('noRecord', 10, 30), run('unlit', 30, 40), run('noRecord', 40, 50)]);
   assert.equal(W.readRuns([run('lit', 5, 5)]), null);
 });
+test('lighting: a list that stops short of the walk ends in "no record", never in more of the last kind', () => {
+  const cut = { ...ask('london').walks[0].lighting, unlit: 0, runs: [run('noRecord', 0, 200), run('lit', 200, 900)] };
+  assert.deepEqual(W.readRuns(cut.runs, 1520), [run('noRecord', 0, 200), run('lit', 200, 900), run('noRecord', 900, 1520)]);
+  assert.deepEqual(W.readRuns([run('noRecord', 0, 900)], 1520), [run('noRecord', 0, 1520)]);
+  assert.deepEqual(W.readRuns(cut.runs, 902), cut.runs, 'a metre or two is rounding');
+  // As the page is given it, on the bar and on the map.
+  const a = ask('london'), w = a.walks[0];
+  w.lighting = cut;
+  assert.match(plain(W.detailHtml(a, 0, when(a, '23'))), /Mapped as lit700 m\nMapped as unlitnone\nNo lighting record820 m/);
+  const end = W.stretches(w.coordinates, cut, w.distance).at(-1);
+  assert.equal(end.kind, 'noRecord'); assert.deepEqual(end.points.at(-1), w.coordinates.at(-1).toReversed());
+  assert.match(SCRIPT, /W\.stretches\(w\.coordinates, w\.lighting, w\.distance\)/);
+});
+test('lighting: "no lighting record" is never said of a walk the answer says has some', () => {
+  const d = detail('lit-short-only');
+  assert.match(d, /Lighting is mapped on 5% of this walk\.\nMapped as litshort stretches only\nMapped as unlitnone\nNo lighting record1,520 m/);
+  assert.doesNotMatch(d, /There’s no lighting record/);
+  const l = ask('lit-short-only').walks[0].lighting;
+  assert.match(light({ ...l, recorded: 0, lit: 0 }), /^There’s no lighting record for this walk\./);
+  assert.match(light({ ...l, state: 'none', recorded: 0, lit: 0 }), /^There’s no lighting record for this walk\./);
+});
+test('lighting: the bar gives each stretch its share of the walk and nothing more', () => {
+  for (const id of ['stretches-60', 'stretches-90', 'london', 'us']) {
+    const l = W.readLighting(ask(id).walks[0].lighting), total = l.runs.at(-1).end;
+    const drawn = [...W.lightingBar(l).split('</div>')[0].matchAll(/<i class="k-(\w+)" style="flex-grow:([\d.]+)"><\/i>/g)];
+    assert.equal(drawn.length, l.runs.length, id);
+    drawn.forEach((d, i) => { assert.equal(d[1], l.runs[i].kind); assert.ok(Math.abs(d[2] / 1000 - (l.runs[i].end - l.runs[i].start) / total) < 1e-5, `${id} stretch ${i + 1}`); });
+  }
+  assert.equal(ask('stretches-60').walks[0].lighting.runs.length, 60); assert.equal(ask('stretches-90').walks[0].lighting.runs.length, 90);
+  // Measured on the page by the audit; here so that this suite alone catches it.
+  const css = PAGE.match(/\.lbar[^{}]*\{[^}]*\}/g).join(' ');
+  assert.doesNotMatch(css, /gap|margin-(left|right)|padding|border(?!-radius)|min-width:(?!0)/);
+});
 test('lighting: no US scenario names a street with no lighting record', () => {
   for (const id of OK) {
     const a = ask(id);
@@ -278,15 +311,51 @@ test('walks keep the answer’s order, with minutes and distance only', () => {
 test('each block fails on its own', () => {
   assert.match(detail('lighting-unavailable'), /37 of the 212 reports[^]*Couldn’t load lighting for this walk\.[^]*Sunset today: 4:23 p\.m\./);
   assert.match(detail('reports-unavailable'), /Lighting is mapped on 18%[^]*Couldn’t load reports for this walk\.[^]*Sunset today/);
-  assert.match(detail('both-unavailable'), /Couldn’t load reports for this walk\.[^]*Couldn’t load lighting for this walk\.[^]*Sunset today/);
+  assert.match(detail('both-unavailable'), /^Lighting on this walk\nCouldn’t load lighting for this walk\.\nReports near this walk\nCouldn’t load reports for this walk\.\nSunset\n/);
   // One that throws outright must not take the others with it.
   const a = ask('us');
   Object.defineProperty(a.walks[0], 'lighting', { get() { throw new Error('x'); } });
   assert.match(plain(W.detailHtml(a, 0, when(a, '23'))), /37 of the 212 reports[^]*Couldn’t load lighting for this walk\./);
 });
-test('nothing to show: opens with what a preview here can do, and why there is no count', () => {
+test('no count published and lighting not in the lead: opens with what a preview here can do, and why', () => {
   assert.match(detail('hidden-filedtime'), /^In Las Vegas, a walk preview can show the walk’s time, today’s sunset and lighting where OpenStreetMap maps it\.\nThe Las Vegas Metropolitan Police Department publishes when a report was filed, not when it happened, so this walk has no late-hour count\.\nLighting on this walk\nThere’s no lighting record for this walk\./);
-  for (const id of ['us', 'london', 'toronto', 'hidden-calltime', 'lighting-notcovered']) assert.doesNotMatch(detail(id), /a walk preview can show/, id);
+  // Some mapped lighting, but not most of the walk: still the opener, and the
+  // reason once only.
+  const d = detail('hidden-calltime');
+  assert.match(d, /^In New Orleans, a walk preview can show [^\n]*\nNew Orleans publishes when police were called [^\n]*\nLighting on this walk\nLighting is mapped on 18% of this walk\./);
+  assert.equal(d.split('publishes when police were called').length, 2); assert.doesNotMatch(d, /Reports near this walk/);
+  for (const id of OK) {
+    const w = ask(id).walks[0], want = w.reports.state === 'hidden' && w.reports.reason !== 'shortWindow' && w.lighting.headline !== true;
+    assert.equal(/a walk preview can show/.test(detail(id)), want, id);
+  }
+});
+test('reports that failed to load keep their heading, and are never put down to the city', () => {
+  // Whatever the lighting says: Chicago has counts, so a failure there never opens that way.
+  for (const from of ['us', 'toronto', 'london', 'lighting-unavailable', 'lighting-notcovered']) {
+    const a = ask('reports-unavailable');
+    a.walks[0].lighting = ask(from).walks[0].lighting;
+    const d = plain(W.detailHtml(a, 0, when(a, '23')));
+    assert.doesNotMatch(d, /a walk preview can show/, from);
+    assert.match(d, /\nReports near this walk\nCouldn’t load reports for this walk\.\n/, from);
+  }
+});
+test('changing When: the new figures are put into words, with the note a count never goes without', () => {
+  const said = (id, choice, now) => { const a = ask(id); return W.sayReports(a.walks[0].reports, a.region, when(a, choice, now)); };
+  assert.equal(said('us', '21'), '41 of the 212 reports within 150 m of this walk were recorded as happening between sunset and 10 p.m., 15 Dec 2025 to 14 Dec 2026. That is 20% of the 205 with a recorded time. 7 have no recorded time.');
+  assert.match(said('us', '23'), /^37 of the 212 reports [^<]*between 10 p\.m\. and 5 a\.m\./);
+  assert.match(said('us-zero', 'now', NOON), /^None of the 9 [^<]*That doesn’t mean nothing happens here\. This count covers 10 p\.m\. to 5 a\.m\., not 12:30 p\.m\./);
+  assert.match(said('philadelphia', '23'), /police were dispatched[^<]*not when it happened\./);
+  assert.match(said('london', '23'), /^Police in England, Wales and Northern Ireland publish only the month/);
+  assert.equal(said('reports-unavailable', '23'), 'Couldn’t load reports for this walk.');
+  const change = /\$\('opts'\)\.addEventListener\('change'[^]*?\n\}\);/.exec(SCRIPT)[0];
+  assert.match(change, /paintDetail\(\);\s*say\(W\.sayReports\(answer\.walks\[selected\]\.reports/);
+});
+test('late-hour reports are promised only where the city’s times are used, and the 4 km is between the ends', () => {
+  const said = [plain(/<p class="lead" id="lead">.*<\/p>/.exec(PAGE)[0]), ...PAGE.match(/<meta (?:name|property)="(?:og:)?description"[^>]*>/g), /<p><b>Reports late at night.*<\/p>/.exec(PAGE)[0]];
+  assert.equal(said.length, 4);
+  for (const t of said) { assert.match(t, /report/); assert.match(t, /where SafeRoute uses the city['’]s incident times/, t); }
+  assert.match(plain(PAGE), /Walks whose ends are 100 m to 4 km apart, in the areas SafeRoute covers\./);
+  assert.doesNotMatch(PAGE, /Walks from 100 m/);
 });
 test('lighting leads only where most of the walk is recorded', () => {
   const first = id => detail(id).split('\n')[0];

@@ -217,8 +217,10 @@ export const LINE = { lit: '#F2CF7A', unlit: '#8F9BFF', noRecord: '#A8B6C4' };
 
 // Stretches in order, covering the walk without a gap. A hole or an unknown
 // kind becomes "no record": it must not vanish or pass for lit. null when there
-// is nothing usable.
-export function readRuns(runs) {
+// is nothing usable. `metres` is the walk's own length: a list that stops short
+// of it ends in "no record", or its last stretch would be drawn over the part
+// nobody described.
+export function readRuns(runs, metres) {
   if (!Array.isArray(runs)) return null;
   const out = [];
   let at = 0;
@@ -232,13 +234,14 @@ export function readRuns(runs) {
     add(KINDS.includes(r.kind) ? r.kind : 'noRecord', at = Math.max(at, r.start), r.end);
     at = r.end;
   }
+  if (out.length && isNum(metres) && metres - at > 2) add('noRecord', at, metres);
   return out.length ? out : null;
 }
-export function readLighting(l) {
+export function readLighting(l, metres) {
   const state = l && l.state;
   if (state === 'notCovered') return { state };
   if (state !== 'ok' && state !== 'none') return { state: 'unavailable' };
-  const runs = readRuns(l.runs);
+  const runs = readRuns(l.runs, metres);
   if (!runs || ![l.lit, l.unlit, l.noRecord, l.recorded].every(x => isNum(x) && x >= 0 && x <= 1)) return { state: 'unavailable' };
   return { ...l, runs };
 }
@@ -253,21 +256,27 @@ export function share(fraction, there, whole) {
 const kindMetres = runs => Object.fromEntries(KINDS.map(k => [k, Math.round(runs.filter(r => r.kind === k).reduce((s, r) => s + r.end - r.start, 0))]));
 const NO_LIGHTING = 'Couldn’t load lighting for this walk.';
 
-export function lightingBar(runs) {
-  const total = runs[runs.length - 1].end, m = kindMetres(runs);
-  const name = KINDS.map(k => `${KIND_LABEL[k]}: ${m[k] ? `${fmt(m[k])} m` : 'none'}`).join('. ');
+// Each stretch is as wide as its share of the walk and nothing else. A gap or a
+// minimum width here (or in .lbar's CSS) would make many short lit stretches
+// read as far more light than there is; tools/audit-viewports.mjs measures it.
+export function lightingBar(l) {
+  const runs = l.runs, total = runs[runs.length - 1].end, m = kindMetres(runs);
+  // The backend folds stretches under 15 m into their neighbours but still
+  // counts them in the shares, so a kind can have a share and no stretch.
+  const long = Object.fromEntries(KINDS.map(k => [k, m[k] ? `${fmt(m[k])} m` : l[k] > 0 ? 'short stretches only' : 'none']));
+  const name = KINDS.map(k => `${KIND_LABEL[k]}: ${long[k]}`).join('. ');
   return `<div class="lbar" role="img" aria-label="${esc(`The walk from start to end. ${name}.`)}">`
-    + runs.map(r => `<i class="k-${r.kind}" style="flex-grow:${((r.end - r.start) / total * 1000).toFixed(1)}"></i>`).join('') + '</div>'
-    + `<ul class="lkey" aria-hidden="true">${KINDS.map(k => `<li><i class="k-${k}"></i><span>${KIND_LABEL[k]}</span><b>${m[k] ? `${fmt(m[k])} m` : 'none'}</b></li>`).join('')}</ul>`;
+    + runs.map(r => `<i class="k-${r.kind}" style="flex-grow:${((r.end - r.start) / total * 1000).toFixed(3)}"></i>`).join('') + '</div>'
+    + `<ul class="lkey" aria-hidden="true">${KINDS.map(k => `<li><i class="k-${k}"></i><span>${KIND_LABEL[k]}</span><b>${long[k]}</b></li>`).join('')}</ul>`;
 }
 
-export function lightingHtml(raw) {
-  const l = readLighting(raw);
+export function lightingHtml(raw, metres) {
+  const l = readLighting(raw, metres);
   if (l.state === 'notCovered') return '<p class="say">Lighting isn’t available here.</p>';
   if (l.state === 'unavailable') return `<p class="say">${NO_LIGHTING}</p>`;
   const has = k => l.runs.some(r => r.kind === k);
   const out = [];
-  if (l.state === 'none' || l.runs.every(r => r.kind === 'noRecord')) {
+  if (l.state === 'none' || (l.recorded === 0 && l.runs.every(r => r.kind === 'noRecord'))) {
     out.push('<p class="say">There’s no lighting record for this walk.</p>');
   } else if (l.headline === true) {
     const only = k => l.runs.every(r => r.kind === k);
@@ -276,7 +285,7 @@ export function lightingHtml(raw) {
   } else {
     out.push(`<p class="say">Lighting is mapped on ${share(l.recorded, true, !has('noRecord')).replace(/^[UO]/, c => c.toLowerCase())} of this walk.</p>`);
   }
-  out.push(lightingBar(l.runs));
+  out.push(lightingBar(l));
   const u = l.longestUnlit;
   if (u && isNum(u.metres) && isNum(u.start)) {
     out.push(`<p class="say">Longest stretch beside a way mapped as unlit: ${fmt(Math.round(u.metres))} m, ${u.start < 1 ? 'from the start' : `starting ${fmt(Math.round(u.start))} m in`}.</p>`);
@@ -370,6 +379,13 @@ export function reportsHtml(raw, region, when) {
   return out.join('');
 }
 
+// What is read out when the time is changed: the same sentences as on screen,
+// without the small print.
+export function sayReports(raw, region, when) {
+  const html = block(() => reportsHtml(raw, region, when), NO_REPORTS);
+  return [...html.matchAll(/<p class="say">(.*?)<\/p>/g)].map(m => m[1].replace(/<[^>]*>/g, '')).join(' ');
+}
+
 // ── credits ────────────────────────────────────────────────────────────────
 const link = (url, text) => (/^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text));
 export const LIGHTING_CREDIT = 'Lighting: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>)';
@@ -404,22 +420,26 @@ export function sunsetHtml(a, when) {
 // not shown anywhere.
 export function detailHtml(a, selected, when) {
   const w = a.walks[selected];
-  const lit = block(() => readLighting(w.lighting).state, 'unavailable'), rep = block(() => readReports(w.reports).state, 'unavailable');
-  const lighting = block(() => lightingHtml(w.lighting), NO_LIGHTING);
+  const read = (() => { try { return readLighting(w.lighting, w.distance); } catch { return { state: 'unavailable' }; } })();
+  const lit = read.state, rep = (() => { try { return readReports(w.reports).state; } catch { return 'unavailable'; } })();
+  const lighting = block(() => lightingHtml(w.lighting, w.distance), NO_LIGHTING);
   const reports = block(() => reportsHtml(w.reports, a.region, when), NO_REPORTS);
-  const nothing = lit !== 'ok' && rep !== 'shown';
+  // Lighting leads only where most of this walk is recorded.
+  const lead = lit === 'ok' && read.headline === true;
+  // No count is published here, and lighting has little to say: open with what a
+  // preview here can do and why there's no count. The reason is not then
+  // repeated in a block of its own. Reports that failed to load are not this: a
+  // failure must not read as a limit of the city.
+  // Nor is a city that has counts but whose new year is too young for one.
+  const opener = rep === 'hidden' && w.reports.reason !== 'shortWindow' && !lead;
   const h = t => `<h3 class="h3">${t}</h3>`;
   const out = [];
-  // Nothing to show: say what a preview here can do and why there's no count.
-  // The reason is not then repeated in a block of its own.
-  if (nothing) {
+  if (opener) {
     out.push(`<section class="opener"><p class="say">In ${esc(cityName(a.region))}, a walk preview can show the walk’s time, today’s sunset and lighting where OpenStreetMap maps it.</p>${reports}</section>`);
   }
   const lightSec = `<section>${h('Lighting on this walk')}${lighting}</section>`;
-  const repSec = nothing ? '' : `<section>${h('Reports near this walk')}${reports}</section>`;
-  // Lighting leads only where most of this walk is recorded.
-  const lead = block(() => { const l = readLighting(w.lighting); return l.state === 'ok' && l.headline === true; }, '') === true;
-  out.push(lead || nothing || rep !== 'shown' ? lightSec + repSec : repSec + lightSec);
+  const repSec = opener ? '' : `<section>${h('Reports near this walk')}${reports}</section>`;
+  out.push(lead || rep !== 'shown' ? lightSec + repSec : repSec + lightSec);
   out.push(`<section>${h('Sunset')}${block(() => sunsetHtml(a, when), 'Today’s sunset couldn’t be worked out for this walk.')}</section>`);
   const credits = [lit === 'ok' || lit === 'none' ? LIGHTING_CREDIT : '', block(() => reportsCredit(w.reports), '')].filter(Boolean);
   out.push(`<section class="notes">${FOOTNOTES.map(t => `<p>${t}</p>`).join('')}${credits.map(c => `<p>${c}</p>`).join('')}</section>`);
@@ -440,8 +460,8 @@ const gap = (a, b) => {
 // Leaflet's order. Positions are shares of the whole, because the server's
 // metres and this line's own length differ slightly. Without usable lighting:
 // one piece of kind null, drawn plain rather than as "no record".
-export function stretches(coords, rawLighting) {
-  const l = readLighting(rawLighting);
+export function stretches(coords, rawLighting, metres) {
+  const l = readLighting(rawLighting, metres);
   if (!l.runs) return [{ kind: null, points: coords.map(c => [c[1], c[0]]) }];
   const at = [0];
   for (let i = 1; i < coords.length; i++) at.push(at[i - 1] + gap(coords[i - 1], coords[i]));

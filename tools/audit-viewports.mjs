@@ -135,6 +135,20 @@
 //     on the index's first region — areas drawn, and the hint naming it (for
 //     Mexico City, saying there is no open home-value data there).
 //
+// /walk-preview/ (FAIL)
+//   ?result, at every size, for the London walk and for walks of 60 and 90
+//     stretches (STRETCHY):
+//     - the lighting bar's lit pixels are the lit share of the walk, and its
+//       last stretch ends at the bar's end. Minimum widths and gaps once drew
+//       17% lit as half, and pushed the end of the walk off the screen.
+//     - the lit part of the line on the map is that share of the line too.
+//   the form, on a phone and a laptop:
+//     - an unchosen place's list comes back on Preview, on focus, on a click
+//       and on the down arrow, without a second search; no walk is asked for.
+//     - changing When reads out the new count.
+//     - at 200% text the When choices stay inside their buttons, and at 100%
+//       they are one row; with reduced motion the location icon doesn't spin.
+//
 // No npm dependencies: it drives an installed Chrome over the DevTools
 // Protocol using Node's built-in WebSocket, and serves the site itself, so it
 // needs no running preview server. (Leaflet and the fonts are files in this
@@ -165,7 +179,7 @@ import { existsSync } from 'node:fs';
 import { join, dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { answerFor, placeOf, startOf } from './dev/mock-walk-api.mjs';
+import { SCENARIOS, answerFor, placeOf, startOf } from './dev/mock-walk-api.mjs';
 
 // ── arguments ──────────────────────────────────────────────────────────────
 let SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -236,8 +250,9 @@ const PAGES = !FILTER ? ALL_PAGES
 // (type, choose, press Preview) with fetch answered from the dev mock, so
 // nothing leaves the machine. The mock's London scenario: three walks, every
 // kind of stretch, and the longest lines.
+const walkData = id => ({ from: startOf(id), to: placeOf(id), raw: answerFor(id, startOf(id), placeOf(id)).raw });
 const walkResult = id => `(async () => {
-  const S = ${JSON.stringify({ from: startOf(id), to: placeOf(id), raw: answerFor(id, startOf(id), placeOf(id)).raw })};
+  const S = window.__walk = ${JSON.stringify(walkData(id))};
   let asked = 0;
   window.fetch = async u => {
     const url = new URL(u, location.href);
@@ -263,6 +278,114 @@ const walkResult = id => `(async () => {
   window.scrollTo(0, 0);
   return 'ok';
 })()`;
+
+// Walks whose drawing is measured. The answer is swapped under the same page
+// and Preview pressed again.
+const STRETCHY = ['london', 'stretches-60', 'stretches-90'];
+const litShare = id => {
+  const { runs } = SCENARIOS[id].body(startOf(id), placeOf(id)).walks[0].lighting;
+  return runs.filter(r => r.kind === 'lit').reduce((s, r) => s + r.end - r.start, 0) / runs.at(-1).end;
+};
+const WALK_BAR = async raw => {
+  window.__walk.raw = raw;
+  document.getElementById('go').click();
+  for (let i = 0; i < 60 && !document.querySelector('#detail .lbar'); i++) await new Promise(r => setTimeout(r, 50));
+  const bar = document.querySelector('#detail .lbar');
+  if (!bar) return null;
+  await new Promise(r => setTimeout(r, 50));
+  bar.scrollIntoView({ block: 'center', behavior: 'instant' });
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const b = bar.getBoundingClientRect(), last = bar.lastElementChild.getBoundingClientRect(), css = getComputedStyle(document.documentElement);
+  const line = v => [...document.querySelectorAll('#map path')].filter(p => p.getAttribute('stroke')?.toLowerCase() === css.getPropertyValue(v).trim().toLowerCase())
+    .reduce((s, p) => s + p.getTotalLength(), 0);
+  const lit = line('--lit');
+  return { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height, endsAt: last.right - b.left, right: b.right, vw: innerWidth,
+    n: bar.children.length, mapLit: lit / (lit + line('--unlit') + line('--norec')) };
+};
+// Lit pixels across the middle of a picture of the bar, as a share of it.
+const LIT_PIXELS = async png => {
+  const img = new Image();
+  img.src = 'data:image/png;base64,' + png;
+  await img.decode();
+  const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }), g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const lit = getComputedStyle(document.documentElement).getPropertyValue('--lit').trim().match(/\w\w/g).map(h => parseInt(h, 16));
+  const row = g.getImageData(0, img.height >> 1, img.width, 1).data;
+  let n = 0;
+  for (let i = 0; i < row.length; i += 4) if (lit.every((v, k) => Math.abs(row[i + k] - v) < 24)) n++;
+  return n / img.width;
+};
+// The form used as a person would. Returns what went wrong, in words.
+const WALK_FORM = async S => {
+  const bad = [], $ = id => document.getElementById(id), nap = ms => new Promise(r => setTimeout(r, ms));
+  let searches = 0, walks = 0, hold = 0;
+  window.fetch = async u => {
+    const url = new URL(u, location.href);
+    if (url.pathname === '/public/walk') { walks++; return new Response(S.raw, { status: 200 }); }
+    searches++;
+    await nap(hold);
+    return new Response(JSON.stringify({ results: [url.searchParams.get('q').startsWith('fr') ? S.from : S.to] }), { status: 200 });
+  };
+  const q = $('from-q'), listed = () => document.querySelectorAll('#from-ac [role="option"]').length;
+  const until = async f => { for (let i = 0; i < 40; i++) { if (f()) return true; await nap(50); } return false; };
+  const type = (el, t) => { el.focus(); el.value = t; el.dispatchEvent(new Event('input', { bubbles: true })); };
+  const key = k => q.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  const leave = async () => { $('go').focus(); await nap(60); if (listed()) bad.push('the list stays open after the box is left'); };
+  const back = async (what, n = 1) => { if (!await until(listed)) bad.push(`the list does not come back on ${what}`); await nap(320); if (searches !== n) bad.push(`${searches} searches after ${what} (want ${n})`); };
+  type(q, 'from');
+  await back('typing');
+  await leave(); $('go').click();
+  if (!/^Choose a place from the list for From/.test($('msg').textContent) || document.activeElement !== q) bad.push('Preview does not ask for the missing place');
+  await back('Preview');
+  $('go').click(); await back('Preview with the box already in use');
+  await leave(); q.focus(); await back('focus');
+  key('Escape'); if (listed()) bad.push('Escape does not close the list');
+  q.click(); await back('a click');
+  key('Escape'); key('ArrowDown'); await back('the down arrow');
+  // Left while the first reply was still on its way.
+  hold = 300; type(q, 'fro'); await nap(270); await leave(); q.focus(); await back('focus, with the reply on its way', 2);
+  hold = 0;
+  if (walks) bad.push(`${walks} walk request(s) before both places were chosen`);
+  document.querySelector('#from-ac [role="option"]')?.click();
+  await nap(60); q.focus(); q.click(); await nap(60);
+  if (listed()) bad.push('the list comes back for a place already chosen');
+  type($('to-q'), 'to'); await until(() => document.querySelector('#to-ac [role="option"]'));
+  document.querySelector('#to-ac [role="option"]')?.click();
+  await nap(60);
+  if (walks) bad.push('a walk was asked for before Preview was pressed');
+  $('go').click();
+  if (!await until(() => document.querySelector('#detail section'))) return [...bad, 'no result'];
+  for (const [id, want] of [['21', /between sunset and 10 p\.m\./], ['23', /between 10 p\.m\. and 5 a\.m\./]]) {
+    $('say').textContent = '';
+    document.querySelector(`input[name="when"][value="${id}"]`).click();
+    await nap(30);
+    if (!want.test($('say').textContent)) bad.push(`changing When to ${id}:00 reads out "${$('say').textContent}"`);
+  }
+  if (walks !== 1) bad.push(`${walks} walk requests for one press`);
+  // To typed first, From chosen after: the old list was ranked around somewhere
+  // else, so To is searched again near From. A search that failed is tried again.
+  const asked = []; let ok = true;
+  window.fetch = async u => { asked.push(new URL(u, location.href).searchParams); return ok ? new Response(JSON.stringify({ results: [S.from] }), { status: 200 }) : new Response('', { status: 503 }); };
+  const to = $('to-q'), toList = () => document.querySelectorAll('#to-ac [role="option"]').length;
+  type(q, ''); type(to, 'high street'); await until(toList);
+  type(q, 'here'); await until(listed); document.querySelector('#from-ac [role="option"]')?.click();
+  await until(toList); await nap(60);
+  const tos = asked.filter(p => p.get('q') === 'high street');
+  if (tos.length !== 2) bad.push(`${tos.length} searches for To typed before From was chosen (want 2)`);
+  else if (tos[1].get('lat') !== S.from.lat.toFixed(2) || tos[1].get('lng') !== S.from.lng.toFixed(2)) bad.push('To typed first is not searched again near From');
+  ok = false; type(to, 'mill lane'); await until(() => document.querySelector('#to-ac .acnote'));
+  ok = true; const before = asked.length; to.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+  await until(toList);
+  if (asked.length !== before + 1 || !toList()) bad.push('a search that failed is not tried again on the down arrow');
+  return bad;
+};
+const WHEN_TEXT = scale => {
+  document.querySelector('#opts small').textContent = '12:59 p.m.';      // the widest "Now" can be
+  if (scale !== 1) for (const [el, s] of [...document.querySelectorAll('main *')].map(el => [el, parseFloat(getComputedStyle(el).fontSize)])) el.style.fontSize = s * scale + 'px';
+  const labels = [...document.querySelectorAll('#opts label')];
+  return { rows: new Set(labels.map(l => Math.round(l.getBoundingClientRect().top))).size,
+    spill: labels.filter(l => l.scrollWidth > l.clientWidth).map(l => `${l.innerText.replace(/\s+/g, ' ')} needs ${l.scrollWidth}px, has ${l.clientWidth}`) };
+};
 
 // Map pages, with targets that match what each map is FOR. The others are
 // reading pages, where a constrained line length is correct and is not flagged.
@@ -1169,8 +1292,21 @@ async function main() {
           flag('FAIL', 'no revealTool() — the after-search state could not be measured');
         }
       }
+      let drawn = '';
+      if (page === '/walk-preview/?result' && prepared === 'ok') {
+        for (const id of STRETCHY) {
+          const want = litShare(id), m = await ev(`(${WALK_BAR.toString()})(${JSON.stringify(walkData(id).raw)})`, true);
+          if (!m) { flag('FAIL', `${id}: no lighting bar`); continue; }
+          const shot = await c.send('Page.captureScreenshot', { format: 'png', clip: { x: m.x, y: m.y, width: m.w, height: m.h, scale: 1 } });
+          const lit = await ev(`(${LIT_PIXELS.toString()})(${JSON.stringify(shot.result?.data || '')})`, true);
+          if (lit == null || Math.abs(lit - want) > 0.02) flag('FAIL', `${id}: the bar draws ${lit == null ? '?' : pct1(lit)} as lit (the data has ${pct1(want)})`);
+          if (Math.abs(m.endsAt - m.w) > 0.5 || m.right > m.vw + 0.5) flag('FAIL', `${id}: the last stretch ends at ${px(m.endsAt)} of a ${px(m.w)} bar`);
+          if (!(Math.abs(m.mapLit - want) <= 0.03)) flag('FAIL', `${id}: the map draws ${pct1(m.mapLit)} as lit (the data has ${pct1(want)})`);
+          drawn += `${drawn ? '; ' : ' · lit drawn, bar/map (data): '}${pct1(lit ?? NaN)}/${pct1(m.mapLit)} (${pct1(want)})`;
+        }
+      }
       const mapCol = mapSel && a.mapH
-        ? `${a.mapW}x${a.mapH} (${pctOf(a.mapFill)}% h, ${pctOf(a.mapW / vp.w)}% w, area ${pctOf(a.area)}% on load${a.after ? `, ${pctOf(a.after.area)}% after search` : ''})`
+        ? `${a.mapW}x${a.mapH} (${pctOf(a.mapFill)}% h, ${pctOf(a.mapW / vp.w)}% w, area ${pctOf(a.area)}% on load${a.after ? `, ${pctOf(a.after.area)}% after search` : ''})${drawn}`
         : '';
       rows.push({ vp: `${vp.name} ${vp.w}x${vp.h}`, page, map: mapCol, issues });
     }
@@ -1186,6 +1322,30 @@ async function main() {
         issues: [`FAIL header height differs by page type: ${Object.entries(byH).map(([h, ps]) => `${h}px ${ps.join(' ')}`).join(' | ')}`] });
     }
     headerHeights.push(`${vp.w}x${vp.h} ${[...new Set(hs)].join('/')}px`);
+  }
+
+  // ── /walk-preview/: the form in use ──
+  if (PAGES.includes('/walk-preview/')) {
+    const url = base + '/walk-preview/';
+    for (const [w, h] of [[390, 844], [1280, 720], [320, 568], [844, 390]]) {
+      const issues = [], flag = msg => { issues.push(`FAIL ${msg}`); fails++; };
+      await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 861 });
+      if (w === 390 || w === 1280) {
+        await c.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+        await load(url);
+        for (const m of (await ev(`(${WALK_FORM.toString()})(${JSON.stringify(walkData('us'))})`, true)) || ['the form could not be driven']) flag(m);
+        await c.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+      }
+      await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await load(url);
+      const spin = await ev(`(() => { const g = document.getElementById('geo'); g.setAttribute('aria-busy', 'true'); const a = getComputedStyle(g.firstElementChild).animationName; g.removeAttribute('aria-busy'); return a; })()`);
+      if (spin !== 'none') flag(`the location icon still moves with reduced motion (${spin})`);
+      await c.send('Emulation.setEmulatedMedia', { features: [] });
+      const one = await ev(`(${WHEN_TEXT.toString()})(1)`), two = await ev(`(${WHEN_TEXT.toString()})(2)`);
+      if (!one || one.rows !== 1 || one.spill.length) flag(`When at 100% text: ${one?.rows} rows${one?.spill.length ? `, ${one.spill.join('; ')}` : ''}`);
+      if (!two || two.spill.length) flag(`When at 200% text spills out of its buttons: ${two?.spill.join('; ')}`);
+      rows.push({ vp: `form ${w}x${h}`, page: '/walk-preview/', map: `When: ${one?.rows} row at 100% text, ${two?.rows} at 200%`, issues });
+    }
   }
 
   // ── default view by time zone ──
