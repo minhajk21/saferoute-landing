@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-01",
+ "generatedAt": "2026-12-22",
  "method": {
   "probe": "2000m box at each city's central coordinate, halved (not below 500m) where a provider refuses the pull at its row cap; that city's row carries probeMetres",
   "weights": {
@@ -14,268 +14,27 @@
  },
  "regions": [
   {
-   "id": "la",
-   "name": "Los Angeles",
+   "id": "sf",
+   "name": "San Francisco",
    "country": "US",
-   "dataSource": "LA City Open Data",
-   "incidentsInProbe": 41020,
-   "windowDays": 897,
+   "dataSource": "DataSF",
+   "incidentsInProbe": 29128,
+   "windowDays": 345,
    "publishes": true,
    "categoryCount": 13,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10-17",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 15,
-   "latestIncidentMonth": null,
-   "total": 98,
-   "parts": {
-    "freshness": 23,
-    "detail": 25,
-    "breadth": 25,
-    "history": 25
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "seattle",
-   "name": "Seattle",
-   "country": "US",
-   "dataSource": "Seattle Open Data",
-   "incidentsInProbe": 15551,
-   "windowDays": 287,
-   "publishes": true,
-   "categoryCount": 13,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-30",
+   "latestIncident": "2026-12-20",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
    "lagDays": 2,
    "latestIncidentMonth": null,
-   "total": 95,
+   "total": 99,
    "parts": {
     "freshness": 25,
     "detail": 25,
     "breadth": 25,
-    "history": 20
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "nashville",
-   "name": "Nashville",
-   "country": "US",
-   "dataSource": "Metro Nashville Police Department Incidents (data.nashville.gov)",
-   "incidentsInProbe": 12467,
-   "windowDays": 290,
-   "publishes": true,
-   "categoryCount": 13,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-31",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 1,
-   "latestIncidentMonth": null,
-   "total": 95,
-   "parts": {
-    "freshness": 25,
-    "detail": 25,
-    "breadth": 25,
-    "history": 20
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "cleveland",
-   "name": "Cleveland",
-   "country": "US",
-   "dataSource": "City of Cleveland Open Data",
-   "incidentsInProbe": 4789,
-   "windowDays": 286,
-   "publishes": true,
-   "categoryCount": 13,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-31",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 1,
-   "latestIncidentMonth": null,
-   "total": 95,
-   "parts": {
-    "freshness": 25,
-    "detail": 25,
-    "breadth": 25,
-    "history": 20
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "kansascity",
-   "name": "Kansas City",
-   "country": "US",
-   "dataSource": "Kansas City Open Data",
-   "incidentsInProbe": 5241,
-   "windowDays": 282,
-   "publishes": true,
-   "categoryCount": 13,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-26",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 6,
-   "latestIncidentMonth": null,
-   "total": 94,
-   "parts": {
-    "freshness": 25,
-    "detail": 25,
-    "breadth": 25,
-    "history": 19
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "chicago",
-   "name": "Chicago",
-   "country": "US",
-   "dataSource": "Chicago Police Department (CLEARMAP)",
-   "incidentsInProbe": 15791,
-   "windowDays": 280,
-   "publishes": true,
-   "categoryCount": 13,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-23",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 9,
-   "latestIncidentMonth": null,
-   "total": 93,
-   "parts": {
-    "freshness": 24,
-    "detail": 25,
-    "breadth": 25,
-    "history": 19
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "minneapolis",
-   "name": "Minneapolis",
-   "country": "US",
-   "dataSource": "City of Minneapolis Open Data",
-   "incidentsInProbe": 5325,
-   "windowDays": 286,
-   "publishes": true,
-   "categoryCount": 11,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-30",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 2,
-   "latestIncidentMonth": null,
-   "total": 93,
-   "parts": {
-    "freshness": 25,
-    "detail": 25,
-    "breadth": 23,
-    "history": 20
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "hartford",
-   "name": "Hartford",
-   "country": "US",
-   "dataSource": "City of Hartford",
-   "incidentsInProbe": 15598,
-   "windowDays": 281,
-   "publishes": true,
-   "categoryCount": 13,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-22",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 10,
-   "latestIncidentMonth": null,
-   "total": 93,
-   "parts": {
-    "freshness": 24,
-    "detail": 25,
-    "breadth": 25,
-    "history": 19
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "neworleans",
-   "name": "New Orleans",
-   "country": "US",
-   "dataSource": "City of New Orleans / OPCD",
-   "probeMetres": 1000,
-   "incidentsInProbe": 5240,
-   "windowDays": 288,
-   "publishes": true,
-   "categoryCount": 11,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-31",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 1,
-   "latestIncidentMonth": null,
-   "total": 93,
-   "parts": {
-    "freshness": 25,
-    "detail": 25,
-    "breadth": 23,
-    "history": 20
+    "history": 24
    },
    "scoredOn": [
     "freshness",
@@ -289,8 +48,8 @@
    "name": "Boston",
    "country": "US",
    "dataSource": "Analyze Boston",
-   "incidentsInProbe": 5112,
-   "windowDays": 284,
+   "incidentsInProbe": 6069,
+   "windowDays": 347,
    "publishes": true,
    "categoryCount": 13,
    "hasCoordinates": true,
@@ -300,11 +59,11 @@
    "freshnessMeasured": false,
    "lagDays": null,
    "latestIncidentMonth": "2026-10",
-   "total": 92,
+   "total": 99,
    "parts": {
     "detail": 25,
     "breadth": 25,
-    "history": 19
+    "history": 24
    },
    "scoredOn": [
     "detail",
@@ -313,27 +72,117 @@
    ]
   },
   {
-   "id": "memphis",
-   "name": "Memphis",
+   "id": "seattle",
+   "name": "Seattle",
    "country": "US",
-   "dataSource": "City of Memphis Open Data",
-   "incidentsInProbe": 3333,
-   "windowDays": 283,
+   "dataSource": "Seattle Open Data",
+   "incidentsInProbe": 19170,
+   "windowDays": 345,
    "publishes": true,
-   "categoryCount": 11,
+   "categoryCount": 13,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10-30",
+   "latestIncident": "2026-12-20",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
    "lagDays": 2,
    "latestIncidentMonth": null,
-   "total": 92,
+   "total": 99,
    "parts": {
     "freshness": 25,
     "detail": 25,
-    "breadth": 23,
-    "history": 19
+    "breadth": 25,
+    "history": 24
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "dallas",
+   "name": "Dallas",
+   "country": "US",
+   "dataSource": "Dallas Open Data",
+   "incidentsInProbe": 13270,
+   "windowDays": 347,
+   "publishes": true,
+   "categoryCount": 12,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-21",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 1,
+   "latestIncidentMonth": null,
+   "total": 99,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 25,
+    "history": 24
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "nashville",
+   "name": "Nashville",
+   "country": "US",
+   "dataSource": "Metro Nashville Police Department Incidents (data.nashville.gov)",
+   "incidentsInProbe": 14802,
+   "windowDays": 346,
+   "publishes": true,
+   "categoryCount": 13,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-22",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 0,
+   "latestIncidentMonth": null,
+   "total": 99,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 25,
+    "history": 24
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "cleveland",
+   "name": "Cleveland",
+   "country": "US",
+   "dataSource": "City of Cleveland Open Data",
+   "incidentsInProbe": 4509,
+   "windowDays": 350,
+   "publishes": true,
+   "categoryCount": 13,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-22",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 0,
+   "latestIncidentMonth": null,
+   "total": 99,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 25,
+    "history": 24
    },
    "scoredOn": [
     "freshness",
@@ -347,24 +196,144 @@
    "name": "Fort Worth",
    "country": "US",
    "dataSource": "City of Fort Worth Open Data",
-   "incidentsInProbe": 3217,
-   "windowDays": 283,
+   "incidentsInProbe": 3836,
+   "windowDays": 346,
    "publishes": true,
    "categoryCount": 13,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10",
+   "latestIncident": "2026-12",
    "latestIncidentPrecision": "month",
    "freshnessMeasured": false,
    "lagDays": null,
-   "latestIncidentMonth": "2026-10",
-   "total": 92,
+   "latestIncidentMonth": "2026-12",
+   "total": 99,
    "parts": {
     "detail": 25,
     "breadth": 25,
-    "history": 19
+    "history": 24
    },
    "scoredOn": [
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "chicago",
+   "name": "Chicago",
+   "country": "US",
+   "dataSource": "Chicago Police Department (CLEARMAP)",
+   "incidentsInProbe": 18967,
+   "windowDays": 338,
+   "publishes": true,
+   "categoryCount": 13,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-14",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 8,
+   "latestIncidentMonth": null,
+   "total": 98,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 25,
+    "history": 23
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "kansascity",
+   "name": "Kansas City",
+   "country": "US",
+   "dataSource": "Kansas City Open Data",
+   "incidentsInProbe": 6212,
+   "windowDays": 334,
+   "publishes": true,
+   "categoryCount": 13,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-21",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 1,
+   "latestIncidentMonth": null,
+   "total": 98,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 25,
+    "history": 23
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "minneapolis",
+   "name": "Minneapolis",
+   "country": "US",
+   "dataSource": "City of Minneapolis Open Data",
+   "incidentsInProbe": 6201,
+   "windowDays": 345,
+   "publishes": true,
+   "categoryCount": 11,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-20",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 2,
+   "latestIncidentMonth": null,
+   "total": 97,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 23,
+    "history": 24
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "hartford",
+   "name": "Hartford",
+   "country": "US",
+   "dataSource": "City of Hartford",
+   "incidentsInProbe": 18627,
+   "windowDays": 337,
+   "publishes": true,
+   "categoryCount": 13,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-12",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 10,
+   "latestIncidentMonth": null,
+   "total": 97,
+   "parts": {
+    "freshness": 24,
+    "detail": 25,
+    "breadth": 25,
+    "history": 23
+   },
+   "scoredOn": [
+    "freshness",
     "detail",
     "breadth",
     "history"
@@ -375,24 +344,144 @@
    "name": "Philadelphia",
    "country": "US",
    "dataSource": "OpenDataPhilly",
-   "incidentsInProbe": 14086,
-   "windowDays": 287,
+   "incidentsInProbe": 16823,
+   "windowDays": 345,
    "publishes": true,
    "categoryCount": 11,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10",
+   "latestIncident": "2026-12",
    "latestIncidentPrecision": "month",
    "freshnessMeasured": false,
    "lagDays": null,
-   "latestIncidentMonth": "2026-10",
-   "total": 91,
+   "latestIncidentMonth": "2026-12",
+   "total": 96,
    "parts": {
     "detail": 25,
     "breadth": 23,
-    "history": 20
+    "history": 24
    },
    "scoredOn": [
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "detroit",
+   "name": "Detroit",
+   "country": "US",
+   "dataSource": "City of Detroit Open Data",
+   "incidentsInProbe": 6621,
+   "windowDays": 341,
+   "publishes": true,
+   "categoryCount": 11,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-22",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 0,
+   "latestIncidentMonth": null,
+   "total": 96,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 23,
+    "history": 23
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "memphis",
+   "name": "Memphis",
+   "country": "US",
+   "dataSource": "City of Memphis Open Data",
+   "incidentsInProbe": 3949,
+   "windowDays": 343,
+   "publishes": true,
+   "categoryCount": 11,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-20",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 2,
+   "latestIncidentMonth": null,
+   "total": 96,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 23,
+    "history": 23
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "neworleans",
+   "name": "New Orleans",
+   "country": "US",
+   "dataSource": "City of New Orleans / OPCD",
+   "incidentsInProbe": 11654,
+   "windowDays": 333,
+   "publishes": true,
+   "categoryCount": 11,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-12-17",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 5,
+   "latestIncidentMonth": null,
+   "total": 96,
+   "parts": {
+    "freshness": 25,
+    "detail": 25,
+    "breadth": 23,
+    "history": 23
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "la",
+   "name": "Los Angeles",
+   "country": "US",
+   "dataSource": "LA City Open Data",
+   "incidentsInProbe": 43225,
+   "windowDays": 936,
+   "publishes": true,
+   "categoryCount": 13,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-11-28",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 24,
+   "latestIncidentMonth": null,
+   "total": 95,
+   "parts": {
+    "freshness": 20,
+    "detail": 25,
+    "breadth": 25,
+    "history": 25
+   },
+   "scoredOn": [
+    "freshness",
     "detail",
     "breadth",
     "history"
@@ -403,23 +492,23 @@
    "name": "Baltimore",
    "country": "US",
    "dataSource": "Open Baltimore",
-   "incidentsInProbe": 9354,
-   "windowDays": 282,
+   "incidentsInProbe": 11081,
+   "windowDays": 336,
    "publishes": true,
    "categoryCount": 10,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10-27",
+   "latestIncident": "2026-12-15",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
-   "lagDays": 5,
+   "lagDays": 7,
    "latestIncidentMonth": null,
-   "total": 90,
+   "total": 94,
    "parts": {
     "freshness": 25,
     "detail": 25,
     "breadth": 21,
-    "history": 19
+    "history": 23
    },
    "scoredOn": [
     "freshness",
@@ -433,23 +522,23 @@
    "name": "Denver",
    "country": "US",
    "dataSource": "City of Denver Open Data Catalog (CC BY 3.0)",
-   "incidentsInProbe": 13925,
-   "windowDays": 287,
+   "incidentsInProbe": 16236,
+   "windowDays": 343,
    "publishes": true,
    "categoryCount": 9,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10-29",
+   "latestIncident": "2026-12-20",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
-   "lagDays": 3,
+   "lagDays": 2,
    "latestIncidentMonth": null,
-   "total": 89,
+   "total": 92,
    "parts": {
     "freshness": 25,
     "detail": 25,
     "breadth": 19,
-    "history": 20
+    "history": 23
    },
    "scoredOn": [
     "freshness",
@@ -463,16 +552,16 @@
    "name": "Vancouver",
    "country": "CA",
    "dataSource": "Vancouver Police Department",
-   "incidentsInProbe": 16776,
-   "windowDays": 347,
+   "incidentsInProbe": 16615,
+   "windowDays": 346,
    "publishes": true,
    "categoryCount": 7,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10-30",
+   "latestIncident": "2026-12-21",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
-   "lagDays": 2,
+   "lagDays": 1,
    "latestIncidentMonth": null,
    "total": 89,
    "parts": {
@@ -489,27 +578,27 @@
    ]
   },
   {
-   "id": "detroit",
-   "name": "Detroit",
+   "id": "dc",
+   "name": "Washington DC",
    "country": "US",
-   "dataSource": "City of Detroit Open Data",
-   "incidentsInProbe": 4164,
-   "windowDays": 211,
+   "dataSource": "Open Data DC",
+   "incidentsInProbe": 5406,
+   "windowDays": 334,
    "publishes": true,
-   "categoryCount": 11,
+   "categoryCount": 6,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-11-01",
+   "latestIncident": "2026-12-21",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
-   "lagDays": 0,
+   "lagDays": 1,
    "latestIncidentMonth": null,
-   "total": 87,
+   "total": 86,
    "parts": {
     "freshness": 25,
     "detail": 25,
-    "breadth": 23,
-    "history": 14
+    "breadth": 13,
+    "history": 23
    },
    "scoredOn": [
     "freshness",
@@ -523,17 +612,17 @@
    "name": "Mexico City",
    "country": "MX",
    "dataSource": "Hoyo de Crimen (api.hoyodecrimen.com) · CDMX FGJ",
-   "incidentsInProbe": 1380,
-   "windowDays": 350,
+   "incidentsInProbe": 1375,
+   "windowDays": 348,
    "publishes": true,
    "categoryCount": 7,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-09",
+   "latestIncident": "2026-10",
    "latestIncidentPrecision": "month",
    "freshnessMeasured": false,
    "lagDays": null,
-   "latestIncidentMonth": "2026-09",
+   "latestIncidentMonth": "2026-10",
    "total": 85,
    "parts": {
     "detail": 25,
@@ -547,27 +636,27 @@
    ]
   },
   {
-   "id": "dc",
-   "name": "Washington DC",
+   "id": "charlotte",
+   "name": "Charlotte",
    "country": "US",
-   "dataSource": "Open Data DC",
-   "incidentsInProbe": 4557,
-   "windowDays": 285,
+   "dataSource": "Charlotte-Mecklenburg Police Department, via City of Charlotte Open Data",
+   "incidentsInProbe": 7332,
+   "windowDays": 346,
    "publishes": true,
-   "categoryCount": 6,
+   "categoryCount": 13,
    "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-10-31",
+   "hasIncidentTime": false,
+   "latestIncident": "2026-12-20",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
-   "lagDays": 1,
+   "lagDays": 2,
    "latestIncidentMonth": null,
-   "total": 83,
+   "total": 84,
    "parts": {
     "freshness": 25,
-    "detail": 25,
-    "breadth": 13,
-    "history": 20
+    "detail": 10,
+    "breadth": 25,
+    "history": 24
    },
    "scoredOn": [
     "freshness",
@@ -581,53 +670,23 @@
    "name": "Las Vegas",
    "country": "US",
    "dataSource": "LVMPD Open Data",
-   "incidentsInProbe": 14194,
-   "windowDays": 343,
+   "incidentsInProbe": 14274,
+   "windowDays": 346,
    "publishes": true,
    "categoryCount": 13,
    "hasCoordinates": true,
    "hasIncidentTime": false,
-   "latestIncident": "2026-10-25",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 7,
-   "latestIncidentMonth": null,
-   "total": 83,
-   "parts": {
-    "freshness": 25,
-    "detail": 10,
-    "breadth": 25,
-    "history": 23
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "charlotte",
-   "name": "Charlotte",
-   "country": "US",
-   "dataSource": "Charlotte-Mecklenburg Police Department, via City of Charlotte Open Data",
-   "incidentsInProbe": 6439,
-   "windowDays": 296,
-   "publishes": true,
-   "categoryCount": 13,
-   "hasCoordinates": true,
-   "hasIncidentTime": false,
-   "latestIncident": "2026-10-30",
+   "latestIncident": "2026-12-20",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
    "lagDays": 2,
    "latestIncidentMonth": null,
-   "total": 80,
+   "total": 84,
    "parts": {
     "freshness": 25,
     "detail": 10,
     "breadth": 25,
-    "history": 20
+    "history": 24
    },
    "scoredOn": [
     "freshness",
@@ -641,16 +700,16 @@
    "name": "Tucson",
    "country": "US",
    "dataSource": "City of Tucson",
-   "incidentsInProbe": 634,
-   "windowDays": 43,
+   "incidentsInProbe": 569,
+   "windowDays": 41,
    "publishes": true,
    "categoryCount": 14,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10-30",
+   "latestIncident": "2026-12-19",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
-   "lagDays": 2,
+   "lagDays": 3,
    "latestIncidentMonth": null,
    "total": 78,
    "parts": {
@@ -667,56 +726,26 @@
    ]
   },
   {
-   "id": "toronto",
-   "name": "Toronto",
-   "country": "CA",
-   "dataSource": "Toronto Police Service",
-   "incidentsInProbe": 5560,
-   "windowDays": 315,
-   "publishes": true,
-   "categoryCount": 5,
-   "hasCoordinates": true,
-   "hasIncidentTime": true,
-   "latestIncident": "2026-09-30",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 32,
-   "latestIncidentMonth": null,
-   "total": 74,
-   "parts": {
-    "freshness": 17,
-    "detail": 25,
-    "breadth": 10,
-    "history": 22
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
    "id": "sandiego",
    "name": "San Diego",
    "country": "US",
    "dataSource": "City of San Diego",
-   "incidentsInProbe": 12996,
-   "windowDays": 286,
+   "incidentsInProbe": 15336,
+   "windowDays": 335,
    "publishes": true,
    "categoryCount": 11,
    "hasCoordinates": true,
    "hasIncidentTime": false,
-   "latestIncident": "2026-10",
+   "latestIncident": "2026-12",
    "latestIncidentPrecision": "month",
    "freshnessMeasured": false,
    "lagDays": null,
-   "latestIncidentMonth": "2026-10",
-   "total": 71,
+   "latestIncidentMonth": "2026-12",
+   "total": 75,
    "parts": {
     "detail": 10,
     "breadth": 23,
-    "history": 20
+    "history": 23
    },
    "scoredOn": [
     "detail",
@@ -729,53 +758,23 @@
    "name": "Houston",
    "country": "US",
    "dataSource": "City of Houston / HPD",
-   "incidentsInProbe": 287,
-   "windowDays": 14,
+   "incidentsInProbe": 877,
+   "windowDays": 30,
    "publishes": true,
    "categoryCount": 11,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-10-15",
+   "latestIncident": "2026-12-21",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
-   "lagDays": 17,
+   "lagDays": 1,
    "latestIncidentMonth": null,
-   "total": 71,
+   "total": 75,
    "parts": {
-    "freshness": 22,
+    "freshness": 25,
     "detail": 25,
     "breadth": 23,
-    "history": 1
-   },
-   "scoredOn": [
-    "freshness",
-    "detail",
-    "breadth",
-    "history"
-   ]
-  },
-  {
-   "id": "longbeach",
-   "name": "Long Beach",
-   "country": "US",
-   "dataSource": "City of Long Beach",
-   "incidentsInProbe": 3482,
-   "windowDays": 174,
-   "publishes": true,
-   "categoryCount": 10,
-   "hasCoordinates": true,
-   "hasIncidentTime": false,
-   "latestIncident": "2026-10-07",
-   "latestIncidentPrecision": "day",
-   "freshnessMeasured": true,
-   "lagDays": 25,
-   "latestIncidentMonth": null,
-   "total": 63,
-   "parts": {
-    "freshness": 20,
-    "detail": 10,
-    "breadth": 21,
-    "history": 12
+    "history": 2
    },
    "scoredOn": [
     "freshness",
@@ -789,23 +788,83 @@
    "name": "New York",
    "country": "US",
    "dataSource": "NYC Open Data",
-   "incidentsInProbe": 18668,
-   "windowDays": 178,
+   "incidentsInProbe": 28643,
+   "windowDays": 266,
    "publishes": true,
    "categoryCount": 12,
    "hasCoordinates": true,
    "hasIncidentTime": true,
-   "latestIncident": "2026-06-30",
+   "latestIncident": "2026-09-30",
    "latestIncidentPrecision": "day",
    "freshnessMeasured": true,
-   "lagDays": 124,
+   "lagDays": 83,
    "latestIncidentMonth": null,
-   "total": 62,
+   "total": 70,
    "parts": {
-    "freshness": 0,
+    "freshness": 2,
     "detail": 25,
     "breadth": 25,
+    "history": 18
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "longbeach",
+   "name": "Long Beach",
+   "country": "US",
+   "dataSource": "City of Long Beach",
+   "incidentsInProbe": 3476,
+   "windowDays": 175,
+   "publishes": true,
+   "categoryCount": 10,
+   "hasCoordinates": true,
+   "hasIncidentTime": false,
+   "latestIncident": "2026-12-16",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 6,
+   "latestIncidentMonth": null,
+   "total": 68,
+   "parts": {
+    "freshness": 25,
+    "detail": 10,
+    "breadth": 21,
     "history": 12
+   },
+   "scoredOn": [
+    "freshness",
+    "detail",
+    "breadth",
+    "history"
+   ]
+  },
+  {
+   "id": "toronto",
+   "name": "Toronto",
+   "country": "CA",
+   "dataSource": "Toronto Police Service",
+   "incidentsInProbe": 4812,
+   "windowDays": 266,
+   "publishes": true,
+   "categoryCount": 5,
+   "hasCoordinates": true,
+   "hasIncidentTime": true,
+   "latestIncident": "2026-09-30",
+   "latestIncidentPrecision": "day",
+   "freshnessMeasured": true,
+   "lagDays": 83,
+   "latestIncidentMonth": null,
+   "total": 55,
+   "parts": {
+    "freshness": 2,
+    "detail": 25,
+    "breadth": 10,
+    "history": 18
    },
    "scoredOn": [
     "freshness",
@@ -819,17 +878,17 @@
    "name": "London",
    "country": "GB",
    "dataSource": "data.police.uk",
-   "incidentsInProbe": 12060,
+   "incidentsInProbe": 9177,
    "windowDays": 31,
    "publishes": true,
    "categoryCount": 14,
    "hasCoordinates": true,
    "hasIncidentTime": false,
-   "latestIncident": "2026-08",
+   "latestIncident": "2026-10",
    "latestIncidentPrecision": "month",
    "freshnessMeasured": false,
    "lagDays": null,
-   "latestIncidentMonth": "2026-08",
+   "latestIncidentMonth": "2026-10",
    "total": 49,
    "parts": {
     "detail": 10,
@@ -844,24 +903,12 @@
   }
  ],
  "notPublishing": [],
- "unmeasurable": [
-  {
-   "id": "sf",
-   "name": "San Francisco",
-   "error": "probe fetch failed (HTTP error, timeout or incomplete pages) — unreachable from this runner, not a non-publisher"
-  },
-  {
-   "id": "dallas",
-   "name": "Dallas",
-   "error": "probe fetch failed (HTTP error, timeout or incomplete pages) — unreachable from this runner, not a non-publisher"
-  }
- ],
+ "unmeasurable": [],
  "ukForces": {
-  "generatedFrom": "2026-08",
-  "method": "max crime count across 25 sampled neighbourhood centres; supplies if max >= 40, not-supplying if max <= 12, else unknown (left alone)",
+  "generatedFrom": "2026-10",
+  "method": "max crime count across 25 sampled neighbourhoods, inside their boundaries; supplies if max >= 25, not-supplying if max <= 12, else unknown (left alone); in-part if those have under 0.6 of the month before or the same month a year before, unknown if neither has 25 anywhere; behind: not whole this month, and whole in one of the 2 before",
   "total": 44,
   "notSupplying": [
-   "gloucestershire",
    "greater-manchester"
   ],
   "detail": [
@@ -869,85 +916,85 @@
     "force": "avon-and-somerset",
     "name": "Avon and Somerset Constabulary",
     "verdict": "supplies",
-    "maxInSample": 1771
+    "maxInSample": 209
    },
    {
     "force": "bedfordshire",
     "name": "Bedfordshire Police",
     "verdict": "supplies",
-    "maxInSample": 942
+    "maxInSample": 642
    },
    {
     "force": "cambridgeshire",
     "name": "Cambridgeshire Constabulary",
     "verdict": "supplies",
-    "maxInSample": 902
+    "maxInSample": 1001
    },
    {
     "force": "cheshire",
     "name": "Cheshire Constabulary",
     "verdict": "supplies",
-    "maxInSample": 482
+    "maxInSample": 243
    },
    {
     "force": "city-of-london",
     "name": "City of London Police",
     "verdict": "supplies",
-    "maxInSample": 3046
+    "maxInSample": 183
    },
    {
     "force": "cleveland",
     "name": "Cleveland Police",
     "verdict": "supplies",
-    "maxInSample": 715
+    "maxInSample": 280
    },
    {
     "force": "cumbria",
     "name": "Cumbria Constabulary",
     "verdict": "supplies",
-    "maxInSample": 360
+    "maxInSample": 291
    },
    {
     "force": "derbyshire",
     "name": "Derbyshire Constabulary",
     "verdict": "supplies",
-    "maxInSample": 468
+    "maxInSample": 313
    },
    {
     "force": "devon-and-cornwall",
     "name": "Devon & Cornwall Police",
     "verdict": "supplies",
-    "maxInSample": 321
+    "maxInSample": 210
    },
    {
     "force": "dorset",
     "name": "Dorset Police",
     "verdict": "supplies",
-    "maxInSample": 758
+    "maxInSample": 603
    },
    {
     "force": "durham",
     "name": "Durham Constabulary",
     "verdict": "supplies",
-    "maxInSample": 262
+    "maxInSample": 346
    },
    {
     "force": "dyfed-powys",
     "name": "Dyfed-Powys Police",
     "verdict": "supplies",
-    "maxInSample": 269
+    "maxInSample": 79
    },
    {
     "force": "essex",
     "name": "Essex Police",
     "verdict": "supplies",
-    "maxInSample": 557
+    "maxInSample": 852
    },
    {
     "force": "gloucestershire",
     "name": "Gloucestershire Constabulary",
-    "verdict": "not-supplying",
-    "maxInSample": 6
+    "verdict": "supplies",
+    "maxInSample": 259
    },
    {
     "force": "greater-manchester",
@@ -959,175 +1006,177 @@
     "force": "gwent",
     "name": "Gwent Police",
     "verdict": "supplies",
-    "maxInSample": 652
+    "maxInSample": 100
    },
    {
     "force": "hampshire",
     "name": "Hampshire Constabulary",
     "verdict": "supplies",
-    "maxInSample": 1097
+    "maxInSample": 379
    },
    {
     "force": "hertfordshire",
     "name": "Hertfordshire Constabulary",
     "verdict": "supplies",
-    "maxInSample": 694
+    "maxInSample": 458
    },
    {
     "force": "humberside",
     "name": "Humberside Police",
     "verdict": "supplies",
-    "maxInSample": 626
+    "maxInSample": 326
    },
    {
     "force": "kent",
     "name": "Kent Police",
     "verdict": "supplies",
-    "maxInSample": 929
+    "maxInSample": 359
    },
    {
     "force": "lancashire",
     "name": "Lancashire Constabulary",
     "verdict": "supplies",
-    "maxInSample": 525
+    "maxInSample": 109
    },
    {
     "force": "leicestershire",
     "name": "Leicestershire Police",
     "verdict": "supplies",
-    "maxInSample": 1775
+    "maxInSample": 569
    },
    {
     "force": "lincolnshire",
     "name": "Lincolnshire Police",
     "verdict": "supplies",
-    "maxInSample": 290
+    "maxInSample": 360
    },
    {
     "force": "merseyside",
     "name": "Merseyside Police",
     "verdict": "supplies",
-    "maxInSample": 1703
+    "maxInSample": 247
    },
    {
     "force": "metropolitan",
     "name": "Metropolitan Police Service",
     "verdict": "supplies",
-    "maxInSample": 4221
+    "maxInSample": 2192
    },
    {
     "force": "norfolk",
     "name": "Norfolk Constabulary",
     "verdict": "supplies",
-    "maxInSample": 183
+    "maxInSample": 393
    },
    {
     "force": "north-wales",
     "name": "North Wales Police",
     "verdict": "supplies",
-    "maxInSample": 442
+    "maxInSample": 147
    },
    {
     "force": "north-yorkshire",
     "name": "North Yorkshire Police",
     "verdict": "supplies",
-    "maxInSample": 615
+    "maxInSample": 446
    },
    {
     "force": "northamptonshire",
     "name": "Northamptonshire Police",
     "verdict": "supplies",
-    "maxInSample": 1143
+    "maxInSample": 513
    },
    {
     "force": "northern-ireland",
     "name": "Police Service of Northern Ireland",
     "verdict": "supplies",
-    "maxInSample": 227
+    "maxInSample": 1376
    },
    {
     "force": "northumbria",
     "name": "Northumbria Police",
     "verdict": "supplies",
-    "maxInSample": 1259
+    "maxInSample": 927
    },
    {
     "force": "nottinghamshire",
     "name": "Nottinghamshire Police",
-    "verdict": "supplies",
-    "maxInSample": 1487
+    "verdict": "behind",
+    "month": "2026-09",
+    "maxInSample": 4
    },
    {
     "force": "south-wales",
     "name": "South Wales Police",
-    "verdict": "supplies",
-    "maxInSample": 369
+    "verdict": "behind",
+    "month": "2026-09",
+    "maxInSample": 2
    },
    {
     "force": "south-yorkshire",
     "name": "South Yorkshire Police",
     "verdict": "supplies",
-    "maxInSample": 1323
+    "maxInSample": 1704
    },
    {
     "force": "staffordshire",
     "name": "Staffordshire Police",
     "verdict": "supplies",
-    "maxInSample": 641
+    "maxInSample": 228
    },
    {
     "force": "suffolk",
     "name": "Suffolk Constabulary",
     "verdict": "supplies",
-    "maxInSample": 480
+    "maxInSample": 213
    },
    {
     "force": "surrey",
     "name": "Surrey Police",
     "verdict": "supplies",
-    "maxInSample": 278
+    "maxInSample": 331
    },
    {
     "force": "sussex",
     "name": "Sussex Police",
     "verdict": "supplies",
-    "maxInSample": 837
+    "maxInSample": 249
    },
    {
     "force": "thames-valley",
     "name": "Thames Valley Police",
     "verdict": "supplies",
-    "maxInSample": 684
+    "maxInSample": 434
    },
    {
     "force": "warwickshire",
     "name": "Warwickshire Police",
     "verdict": "supplies",
-    "maxInSample": 475
+    "maxInSample": 339
    },
    {
     "force": "west-mercia",
     "name": "West Mercia Police",
     "verdict": "supplies",
-    "maxInSample": 291
+    "maxInSample": 188
    },
    {
     "force": "west-midlands",
     "name": "West Midlands Police",
     "verdict": "supplies",
-    "maxInSample": 1042
+    "maxInSample": 844
    },
    {
     "force": "west-yorkshire",
     "name": "West Yorkshire Police",
     "verdict": "supplies",
-    "maxInSample": 1525
+    "maxInSample": 1984
    },
    {
     "force": "wiltshire",
     "name": "Wiltshire Police",
     "verdict": "supplies",
-    "maxInSample": 417
+    "maxInSample": 154
    }
   ]
  }
