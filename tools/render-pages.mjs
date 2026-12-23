@@ -28,6 +28,7 @@ import { realTimeOfDay } from './time-of-day.mjs';
 import { mostReported } from './most-reported.mjs';
 import { bannerContent } from './smart-banner.mjs';
 import { GAP_NOTES, dataGap } from './data-gap.mjs';
+import { SLUG_TO_REGION, areaLine, hubBox } from './walk-promotion.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://safe-route.app';
@@ -54,7 +55,9 @@ const APP_ID = '6768244297';
 //
 // The one deliberate exception is /check/, which adds three in-pane
 // placements (web-check-empty, web-check-result, web-check-uncovered) to learn
-// which state converts, accepting that each may sit under the floor. That is
+// which state converts, accepting that each may sit under the floor
+// (web-check-result only where the walk preview is not promoted: there the
+// button is the App Store link, elsewhere it opens /walk-preview/). That is
 // nine tokens in all; `grep -rhoE 'ct=web-[a-z-]*'` over the built pages
 // should list exactly these. Add a tenth only with the same trade-off in mind.
 // (The sister support site, a separate repo, uses its own web-support, so
@@ -1152,14 +1155,9 @@ function writePage(dir, url, html, dataDate) {
 // feed's own transparency score, and which region id the hub maps to. Guarded:
 // a missing dataset just hides the chips, it never fails a 2,700-page build.
 // Every UK city shares the one data.police.uk feed, so all six map to 'uk'.
-// A hub missing here silently loses its chips (eleven did, for months), so the
-// render warns about any city with no row in the dataset.
-const SLUG_TO_REGION = { 'new-york': 'nyc', london: 'uk', birmingham: 'uk', liverpool: 'uk',
-  bristol: 'uk', cardiff: 'uk', leeds: 'uk', chicago: 'chicago', la: 'la', sf: 'sf',
-  seattle: 'seattle', detroit: 'detroit', minneapolis: 'minneapolis', cleveland: 'cleveland',
-  kansascity: 'kansascity', dallas: 'dallas', toronto: 'toronto', dc: 'dc', boston: 'boston',
-  philly: 'philly', denver: 'denver', vancouver: 'vancouver', baltimore: 'baltimore',
-  longbeach: 'longbeach', neworleans: 'neworleans', sandiego: 'sandiego' };
+// A hub missing from SLUG_TO_REGION (tools/walk-promotion.mjs) silently loses
+// its chips (eleven did, for months), so the render warns about any city with
+// no row in the dataset.
 // Hub slug -> its /tonight/ deep link, for every hub city /tonight/ carries
 // (Las Vegas is on /tonight/ but has no hub). Keyed by hub slug so the chip
 // opens that city: bare /tonight/ opens whichever feed is freshest. The two
@@ -2028,7 +2026,7 @@ ${p.when ? `<p>${p.when}</p>` : ''}
 ${mapSVG(a, shape, bm, cfg)}
 <figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 report · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${fmt(a.totalIncidents)} ${cfg.figIncidents ?? 'incidents reported'} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < ym ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : ''}.${clusterNote}</figcaption>
 </figure>
-<a class="checkmap" href="/check/?lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>
+<a class="checkmap" href="/check/?lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>${areaLine(citySlug, a)}
 
 <div class="grid2">
 <section>
@@ -2095,7 +2093,7 @@ ${footer(cfg, through, citySlug, areaDays)}`;
 </div>
 
 <p class="notice">${cfg.hub.notice(median)}</p>
-${nightPage ? `<p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most reported crime after dark →</a></p>` : ''}
+${nightPage ? `<p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most reported crime after dark →</a></p>` : ''}${hubBox(citySlug, cfg.name)}
 ${(() => {
   // D: the city's data, described in chips — feed recency, window, and the
   // transparency score for the city's own feed, linking to the index.
@@ -2423,7 +2421,7 @@ ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg, when.label)}
 <p class="notice">These figures describe <strong>${when.notice}</strong>, not how dangerous a street is. Somewhere with a night-time crowd reports more after dark because more people are there — that is a fact about footfall as much as about risk, and it is why the tables below show the count and the share side by side.</p>
 
 <h2>Most ${noun} after dark</h2>
-<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">6pm–6am</th><th style="text-align:right">Share</th><th style="text-align:right">Index</th></tr></thead><tbody>${volRows}</tbody></table>
+<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">6pm–6am</th><th style="text-align:right">Share</th><th style="text-align:right">Index</th></tr></thead><tbody>${volRows}</tbody></table>${hubBox(citySlug, cfg.name)}
 
 ${cta(cfg.name)}
 

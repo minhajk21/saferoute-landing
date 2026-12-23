@@ -14,7 +14,9 @@
 //   /walk-preview/#from=<lat>,<lng>&src=location|search|centre
 // Plain decimals, exactly these two keys in this order; the comma may be
 // written %2C. src says where the point came from: the visitor's own location,
-// a /check/ search result, or one of our own area centres. A link made from
+// a /check/ search result, or one of our own area centres. /check/ also sends
+// 'search' for a point it can't place (a panned map, an address with a point in
+// it), because that is the one a shared link must leave out. A link made from
 // this walk one day has to treat the three differently, so it is kept with the
 // end. The page reads the fragment once, then clears it with
 // history.replaceState. Anything that does not match exactly is ignored whole.

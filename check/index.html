@@ -3398,7 +3398,7 @@ function pick(r, opts){
   clearTimeout(tmr); acSeq++; clearAc(); acStatus.textContent='';
   q.value=r.name;
   if(matchMedia('(hover: none) and (pointer: coarse)').matches) q.blur();
-  lookup(r.lat, r.lng, r.name, r.address, opts);
+  lookup(r.lat, r.lng, r.name, r.address, { src:'search', ...opts });
 }
 
 // ── my location ──
@@ -3428,7 +3428,7 @@ $('#geo').addEventListener('click', ()=>{
   // Low accuracy, rounded to ~100 m at once: the answer covers 1 km, so a
   // GPS-grade fix (often someone's home) buys nothing and is never sent.
   navigator.geolocation.getCurrentPosition(
-    p=>{ geoBusy(false); lookup(r3(p.coords.latitude), r3(p.coords.longitude), 'Your location', ''); },
+    p=>{ geoBusy(false); lookup(r3(p.coords.latitude), r3(p.coords.longitude), 'Your location', '', { src:'location' }); },
     geoFail,
     { enableHighAccuracy:false, timeout:8000 }
   );
@@ -3514,8 +3514,11 @@ const checkingHtml = name => `<div style="display:flex;align-items:center;gap:12
 // on its reverse geocode never overrides a later search, location or deep
 // link; and it ends any pan refetch, so that refetch's "Updating area…" pill
 // (which only the latest refetch may clear) goes too.
+// opts.src: where the point came from, for the walk preview's link (walkPreview
+// below). Without one (?lat=&lng=) nobody can say, so it is UNKNOWN_SRC.
 async function lookup(lat, lng, name, address, opts = {}){
   lat = r3(lat); lng = r3(lng);   // before any use: see r3
+  const from = { lat, lng, src: opts?.src || UNKNOWN_SRC };
   const reqId = ++lastReqId;
   exploreSeq++;
   showUpdating(false);
@@ -3536,7 +3539,7 @@ async function lookup(lat, lng, name, address, opts = {}){
     const d = await readArea(r);
     if(reqId!==lastReqId) return; // a newer search superseded this
     lastCenter=[lat,lng]; lastName=name; // so a later pan compares/labels correctly
-    render(d, name, address);
+    render(d, name, address, from);
     if(!opts?.boot) foldIntro();
     // Again, now the report is in: on a phone the pane under the map just
     // changed height. A coverage city collapses it to the spinner first,
@@ -3544,7 +3547,7 @@ async function lookup(lat, lng, name, address, opts = {}){
     // anchoring then held the view at the end as the report grew, with the
     // map scrolled off the top. Moves nothing that is already in place.
     revealTool();
-    if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); } else clearArea();
+    if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); offerLondonWalk(d.region, from, reqId); } else clearArea();
     fetchRecent(lat, lng, reqId, d.region);
     fetchCameras(lat, lng, reqId, d.region);
   }catch{
@@ -3575,8 +3578,9 @@ function clearArea(){
 
 // Each app link has its own ct — header web-check, pre-search web-check-empty,
 // report web-check-result, uncovered web-check-uncovered — so App Store
-// Connect can tell the placements apart.
-function render(d, name, address){
+// Connect can tell the placements apart. Where the walk preview is promoted the
+// report's button opens that instead, so web-check-result counts the rest.
+function render(d, name, address, from){
   const title = `<h2 class="place">${esc(name)}${address?`<small>${esc(address)}</small>`:''}</h2>`;
   if(d.available===false){
     // A fact about the moment, not the place, so never the coverage copy
@@ -3590,7 +3594,7 @@ function render(d, name, address){
         : `Couldn't load all the crime reported around this spot: there is more than SafeRoute can fetch at once, and a partial count would read safer than it is, so there is no score here.`}</p>
       ${retry ? `<button type="button" class="linkbtn" id="retryArea">Try again</button>` : ''}`;
     const at = Number.isFinite(d.lat) && Number.isFinite(d.lng) ? [d.lat, d.lng] : lastCenter;
-    if(at) $('#retryArea')?.addEventListener('click', ()=>lookup(at[0], at[1], name, address));
+    if(at) $('#retryArea')?.addEventListener('click', ()=>lookup(at[0], at[1], name, address, { src:from.src }));
     syncBack();
     return;
   }
@@ -3639,8 +3643,56 @@ function render(d, name, address){
     <div class="divider"></div>
     <p class="src">${crimeSourceHtml(d)}</p>
     <div id="prices"></div>
-    <a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-result&mt=8">Route here safely with the app</a>`;
+    ${WALK_REGIONS.includes(d.region) ? `<a class="cta" href="${walkHref(from)}">${WALK_BUTTON}</a>` : `<a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-result&mt=8">Route here safely with the app</a>`}`;
   syncBack();
+}
+
+// ── BEGIN walkPreview (tools/test/walk-promotion.test.mjs runs this block) ──
+// Where a report's button opens /walk-preview/ with the place filled in. The
+// two lists are tools/walk-promotion.mjs's, and that test keeps them the same.
+const WALK_REGIONS = ['baltimore', 'boston', 'chicago', 'cleveland', 'dallas', 'dc', 'denver', 'detroit',
+  'fortworth', 'kansascity', 'la', 'memphis', 'mexicocity', 'nashville', 'nyc', 'seattle', 'sf', 'toronto', 'philly'];
+const WALK_BOROUGHS = ['Islington', 'Westminster', 'City of London', 'Hackney', 'Tower Hamlets', 'Newham',
+  'Camden', 'Kensington and Chelsea'];
+const WALK_BUTTON = 'Preview a walk from here at night';
+// The place goes in the fragment, which browsers never send, at 3 decimals; the
+// planner clears it as it opens. src says where the point came from: 'location'
+// (the visitor's own), 'search' (a search result) or 'centre' (our own point for
+// a city or an example). A panned map, or an address with a point in it, is none
+// of these and could be anyone's home. It goes as 'search', the most careful of
+// the three: a shared link will leave a search result out altogether, but would
+// include a rounded location. "|| 0" stops "-0.000".
+const UNKNOWN_SRC = 'search';
+function walkHref({ lat, lng, src }){
+  const at = x => (Math.round(x * 1000) / 1000 || 0).toFixed(3);
+  return `/walk-preview/#from=${at(lat)},${at(lng)}&src=${src}`;
+}
+// Is a London point in one of the boroughs above? Read from the home-prices
+// areas around it, which every report already loads (fillPrices): each is named
+// after its borough, "Islington 011". The point is rounded, so the corners of
+// the square it stands for must be in too, and a corner in no area counts as
+// out. A place near a borough's edge or the river therefore keeps the app link.
+function inWalkBorough(areas, lat, lng){
+  const ok = (y, x) => {
+    const a = areas.find(o => o.src === 'ons-msoa' && prContains(o, y, x));
+    return !!a && WALK_BOROUGHS.includes(String(a.name).replace(/ \d{3}$/, ''));
+  };
+  const h = 0.0006;
+  return [[0, 0], [h, h], [h, -h], [-h, h], [-h, -h]].every(([y, x]) => ok(lat + y, lng + x));
+}
+// ── END walkPreview ──
+// The UK report opens with the app link and changes to the preview once those
+// areas are in. Called right after fillPrices, whose downloads it shares, so it
+// asks for nothing of its own. If they fail, the app link stays.
+async function offerLondonWalk(region, from, reqId){
+  if(region !== 'uk') return;
+  try{
+    await loadPrIndex();
+    const k = leafFor(prGrid, from.lat, from.lng);
+    if(!k || !inWalkBorough(await prLoadTile(k), from.lat, from.lng) || reqId !== lastReqId) return;
+    const a = panel.querySelector('a.cta[href*="ct=web-check-result"]');
+    if(a){ a.href = walkHref(from); a.textContent = WALK_BUTTON; }   // in place, so a focused link keeps its focus
+  }catch{}
 }
 
 // The zoom that frames the scored 2 km circle at about half the map's shorter
@@ -3683,8 +3735,9 @@ async function refetchAt(lat, lng){
     if(!d || reqId!==lastReqId) return;
     const name = (rev && rev.name) ? rev.name : 'This area';
     lastName = name;
-    render(d, name, '');
-    if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); } else clearArea();
+    const from = { lat, lng, src: UNKNOWN_SRC };   // the middle of a moved map: nobody chose it by name
+    render(d, name, '', from);
+    if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); offerLondonWalk(d.region, from, reqId); } else clearArea();
     fetchRecent(lat, lng, reqId, d.region);
     fetchCameras(lat, lng, reqId, d.region);
   }catch{}
@@ -3954,7 +4007,7 @@ const TOD_HEADING = { philly: 'When police were dispatched', neworleans: 'When c
   if(REGION === 'gb' || ((IS_SCHOOLS || IS_PRICES) && REGION === 'both')) box.prepend(...box.querySelectorAll('[data-region="uk"]'));
   box.addEventListener('click', e => {
     const b = e.target.closest('.chip'); if(!b) return;
-    pick({ name: b.dataset.name, address: b.dataset.address, lat: +b.dataset.lat, lng: +b.dataset.lng });
+    pick({ name: b.dataset.name, address: b.dataset.address, lat: +b.dataset.lat, lng: +b.dataset.lng }, { src:'centre' });
   });
   document.getElementById('schOpen')?.addEventListener('click', openSchools);
   document.getElementById('prOpen')?.addEventListener('click', openPrices);
@@ -3988,7 +4041,7 @@ async function exploreCity(city, country, lat, lng){
   }catch{}
   if(seq !== exploreSeq) return;
   q.value = name;
-  lookup(lat, lng, name, name === city + ' city centre' ? country : `${city}, ${country}`);
+  lookup(lat, lng, name, name === city + ' city centre' ? country : `${city}, ${country}`, { src:'centre' });
 }
 const covLayer = L.layerGroup();
 for (const b of document.querySelectorAll('#cov button[data-lat]')) {
