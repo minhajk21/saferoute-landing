@@ -50,7 +50,7 @@ const shows = citySlug => (citySlug === 'london'
 // own line break so an unpromoted page is unchanged. A hub is about a whole
 // city, so its link carries no point.
 export const areaLine = (citySlug, a) => (areaPromoted(citySlug, a.borough)
-  ? `\n<p style="margin:0 0 10px;font-size:15.5px"><a href="${plannerHref(a.lat, a.lng, 'centre').replace('&', '&amp;')}">Preview a walk from here at night →</a> Choose where you’re going to see ${shows(citySlug)}</p>`
+  ? `\n<p style="margin:0 0 10px;font-size:15.5px"><a href="${plannerHref(a.lat, a.lng, 'centre').replace('&', '&amp;')}">Preview a walk from here at night →</a> Pick a destination to see ${shows(citySlug)}</p>`
   : '');
 export const hubBox = (citySlug, name) => (cityPromoted(citySlug)
   ? `\n<p class="notice"><a href="/walk-preview/">Preview a walk at night in ${name} →</a> Choose a start and an end to see ${shows(citySlug)}</p>`

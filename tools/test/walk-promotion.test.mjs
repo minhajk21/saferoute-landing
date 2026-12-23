@@ -135,6 +135,10 @@ test('the hubs’ own search boxes still ask nobody', () => {
   }
 });
 
+test('the area line reads as one sentence', () => {
+  assert.match(areaLine('chicago', gaz('chicago')[0]), /<\/a> Pick a destination to see how many reports near the walk are recorded/);
+});
+
 // ── /check/ ──
 test('the button’s link: fragment only, 3 decimals, and the planner reads it', () => {
   for (const src of ['location', 'search', 'centre']) {
@@ -161,12 +165,41 @@ test('each way a report gets on screen has an honest src', () => {
   assert.match(CHECK, /const from = \{ lat, lng, src: opts\?\.src \|\| UNKNOWN_SRC \};/);
   assert.match(cut('async function refetchAt(', '// ── hexagon heat map'), /src: UNKNOWN_SRC \};/, 'a panned map');
 });
+test('the src a report was asked with is the one its button gets', () => {
+  // Nothing between the caller and the button may name a src of its own.
+  for (const f of ['async function lookup(', 'async function refetchAt(']) {
+    const body = cut(f, '}catch');
+    assert.equal(body.match(/\bsrc\s*:/g).length, 1, f);
+    const drawn = [...body.matchAll(/\brender\(([^;]*)\);/g)].map(m => m[1]);
+    assert.ok(drawn.length >= 1, f);
+    for (const args of drawn) assert.match(args, /, from$/, `${f} render(${args})`);
+  }
+  assert.match(CHECK, /function render\(d, name, address, from\)\{/);
+});
 test('elsewhere the button is today’s App Store link, unchanged, and the header’s stays everywhere', () => {
   const button = new Function('d', 'from', 'WALK_REGIONS', 'walkHref', 'WALK_BUTTON', `return \`${cut('${WALK_REGIONS.includes(d.region)', '`;\n  syncBack();')}\``);
   const at = (region, src = 'search') => button({ region }, { lat: 41.9086, lng: -87.6776, src }, page.WALK_REGIONS, page.walkHref, page.WALK_BUTTON);
   for (const r of ['longbeach', 'minneapolis', 'sandiego', 'vancouver', 'neworleans', 'charlotte', 'hartford', 'houston', 'lasvegas', 'tucson', 'uk', null, undefined]) assert.equal(at(r), APP, String(r));
   for (const r of PROMOTED_REGIONS) assert.equal(at(r, 'location'), '<a class="cta" href="/walk-preview/#from=41.909,-87.678&src=location">Preview a walk from here at night</a>', r);
   assert.equal(CHECK.split('ct=web-check&mt=8').length - 1, 1);
+});
+test('London: the button changes only for the report still on screen, words and link together', async () => {
+  const run = async ({ region = 'uk', leaf = 'k', inside = true, load = async () => [], reqId = 7 } = {}) => {
+    const a = { href: 'app', textContent: 'app' }, asked = [];
+    const offer = new Function('loadPrIndex', 'leafFor', 'prGrid', 'inWalkBorough', 'prLoadTile', 'lastReqId', 'panel', 'walkHref', 'WALK_BUTTON',
+      `${cut('async function offerLondonWalk(', '// The zoom that frames')} return offerLondonWalk;`)(
+      async () => asked.push('index'), () => leaf, null, () => inside, async k => { asked.push(k); return load(); }, 7,
+      { querySelector: () => a }, page.walkHref, page.WALK_BUTTON);
+    await offer(region, { lat: 51.539, lng: -0.143, src: 'location' }, reqId);
+    return { ...a, asked };
+  };
+  const app = { href: 'app', textContent: 'app' };
+  assert.deepEqual(await run(), { href: '/walk-preview/#from=51.539,-0.143&src=location', textContent: page.WALK_BUTTON, asked: ['index', 'k'] });
+  assert.deepEqual(await run({ inside: false }), { ...app, asked: ['index', 'k'] });
+  assert.deepEqual(await run({ leaf: null }), { ...app, asked: ['index'] });
+  assert.deepEqual(await run({ reqId: 6 }), { ...app, asked: ['index', 'k'] }, 'an older report’s answer');
+  assert.deepEqual(await run({ load: async () => { throw new Error('offline'); } }), { ...app, asked: ['index', 'k'] });
+  assert.deepEqual(await run({ region: 'houston' }), { ...app, asked: [] }, 'outside the UK it does not even look');
 });
 test('London: only points whose whole square is in one of the 8 boroughs, from the areas the report already loads', () => {
   page.useIndex(read('prices/data/index.json'));
@@ -187,6 +220,12 @@ test('London: only points whose whole square is in one of the 8 boroughs, from t
   assert.equal(promoted(51.5255, 0.0352), true, 'Newham, which has no pages of its own');
   for (const c of ['birmingham', 'bristol', 'cardiff', 'leeds', 'liverpool']) for (const a of gaz(c)) assert.equal(promoted(a.lat, a.lng), false, `${c}/${a.slug}`);
   assert.equal(page.inWalkBorough([], 51.5, -0.1), false);
+  // The middle of the square alone is not enough: each corner is asked too.
+  // 20 m inside a straight edge, with a borough outside the list beyond it.
+  const area = (name, w, e) => ({ src: 'ons-msoa', name, bbox: [51.4, w, 51.6, e], polys: [[[[51.4, w], [51.4, e], [51.6, e], [51.6, w]]]] });
+  const pair = [area('Islington 011', -0.2, -0.1), area('Haringey 002', -0.1, 0)];
+  assert.equal(page.inWalkBorough(pair, 51.5, -0.1003), false);
+  assert.equal(page.inWalkBorough(pair, 51.5, -0.102), true);
   // It asks for nothing itself: both loads are fillPrices's own, shared.
   const offer = cut('async function offerLondonWalk(', '// The zoom that frames');
   assert.doesNotMatch(offer, /fetch\(/);

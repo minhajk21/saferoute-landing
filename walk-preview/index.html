@@ -88,7 +88,8 @@
     font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}
   .opts small{display:block;font-size:11.5px;color:var(--ink-2)}
   .opts input,.walk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-  .opts label:hover,.walk:hover{border-color:var(--ink-3)}
+  /* Only for a pointer that hovers: a phone leaves :hover on what was last tapped. */
+  @media(hover:hover){ .opts label:hover,.walk:hover{border-color:var(--ink-3)} }
   .opts label:has(:checked){border-color:var(--teal);background:rgba(63,217,192,.1);box-shadow:inset 0 0 0 1px var(--teal)}
   .go{width:100%;font-family:var(--sans);font-size:16px;font-weight:680;color:#04231E;background:var(--teal);border:0;border-radius:10px;padding:13px;cursor:pointer}
   .go:hover{background:#5CE8D2}
@@ -309,7 +310,14 @@ function box(key) {
     q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant');
   };
   const drop = () => { clearTimeout(timer); open = false; close(); };
-  const fit = () => { ac.style.maxHeight = Math.max(150, Math.min(320, innerHeight - q.getBoundingClientRect().bottom - 16)) + 'px'; };
+  // The iPhone's keyboard covers the page without making innerHeight smaller; only
+  // visualViewport says what can still be seen, and it changes after the list opens.
+  const fit = () => {
+    const vv = window.visualViewport, seen = vv ? vv.offsetTop + vv.height : innerHeight;
+    const bar = innerHeight - seen > 100 ? 48 : 0;     // Safari's arrows and tick, over the page above the keyboard
+    ac.style.maxHeight = Math.max(150, Math.min(320, seen - bar - q.getBoundingClientRect().bottom - 16)) + 'px';
+  };
+  for (const type of ['resize', 'scroll']) window.visualViewport?.addEventListener(type, () => { if (ac.childElementCount) fit(); });
   const note = t => {
     close();
     const li = document.createElement('li');
