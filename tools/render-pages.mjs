@@ -29,6 +29,8 @@ import { mostReported } from './most-reported.mjs';
 import { bannerContent } from './smart-banner.mjs';
 import { GAP_NOTES, dataGap } from './data-gap.mjs';
 import { SLUG_TO_REGION, areaLine, hubBox } from './walk-promotion.mjs';
+import { homesInside, mapFits } from './centre-on-homes.mjs';
+import { isBusy } from './busy-areas.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://safe-route.app';
@@ -92,7 +94,7 @@ const CITIES = {
       title: (n) => `New York Neighborhood Safety Map & Rankings (${n} areas) — SafeRoute`,
       desc: (n, date) => `How safe is your NYC neighborhood? Safety index (0–100) for ${n} New York neighborhoods from NYPD reported-crime data through ${date} — ranked by borough, with crime maps and night-time patterns.`,
       h1: 'How safe is your New York neighborhood?',
-      lead: `SafeRoute scores every NYC neighborhood 0–100 from incidents reported to the NYPD — severity-weighted, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every NYC neighborhood 0–100 from incidents reported to the NYPD, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. Harlem, Bushwick, Astoria…',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident reported to the NYPD (via NYC Open Data) is weighted by severity — violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center (2020 Neighborhood Tabulation Area centroids), and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Time-of-day charts use NYPD incident timestamps, severity-weighted. Pages regenerate as new data is published.`,
@@ -110,14 +112,14 @@ const CITIES = {
     medianLabel: 'Inner London median',
     forCity: 'for Inner London',
     acrossCity: 'across Inner London',
-    faqCalc: (name) => `SafeRoute weights each police-recorded incident by severity (violence weighs more than shoplifting), sums the last available period within 1 km of the ${name} centre, and normalises against national crime rates onto a 0–100 scale — higher is safer. It describes reported crime only; it is not a guarantee of safety.`,
+    faqCalc: (name) => `SafeRoute weights each police-recorded incident by severity (violence weighs more than shoplifting), sums the last available period within 1 km of the ${name} centre, and normalises on a scale set for inner London onto a 0–100 scale — higher is safer. It describes reported crime only; it is not a guarantee of safety.`,
     sources: (dateLine) => `Crime data: street-level crime via <a href="https://data.police.uk/">data.police.uk</a> (Open Government Licence v3.0)${dateLine}. Ward boundaries: ONS, December 2025. Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute.`,
     basemapCredit: 'basemap © OpenStreetMap contributors',
     hub: {
       title: (n) => `London Neighbourhood Safety Map & Rankings (${n} Inner London areas) — SafeRoute`,
       desc: (n, date) => `How safe is your London neighbourhood? Safety index (0–100) for ${n} Inner London wards from police street-level crime data through ${date} — ranked by borough, with crime maps.`,
       h1: 'How safe is your London neighbourhood?',
-      lead: `SafeRoute scores every Inner London ward 0–100 from street-level incidents reported to the police — severity-weighted, within 1 km of each area's centre. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Inner London ward 0–100 from street-level incidents reported to the police, with serious crimes counting for more, within 1 km of each area's centre. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check an area — e.g. Camden Town, Brixton, Shoreditch…',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each area's centre — they are informational, not a judgment of any community. Note: data.police.uk anonymises incident locations to the nearest of ~750k snap points, so dots mark streets, not addresses. Inner London median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident published by the police (via data.police.uk, Open Government Licence) is weighted by severity — violence counts for more than shoplifting. For every ward we sum weighted incidents within 1 km of its centre (ONS December 2025 ward centroids), and normalise onto a 0–100 index, higher&nbsp;=&nbsp;safer. Incident locations are anonymised by the police to nearby snap points, so the maps show streets rather than exact addresses. Pages regenerate as new data is published.`,
@@ -144,7 +146,7 @@ const CITIES = {
       title: (n) => `Chicago Neighborhood Safety Map & Rankings (${n} community areas) — SafeRoute`,
       desc: (n, date) => `How safe is your Chicago neighborhood? Safety index (0–100) for all ${n} Chicago community areas from Chicago PD reported-crime data through ${date} — ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your Chicago neighborhood?',
-      lead: `SafeRoute scores all 77 Chicago community areas 0–100 from incidents reported to the Chicago Police Department — severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores all 77 Chicago community areas 0–100 from incidents reported to the Chicago Police Department, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. Lincoln Park, Hyde Park, Logan Square…',
       rankHeading: (n) => `All ${n} community areas, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Note: to protect victims' privacy, the Chicago Police Department publishes incident locations at block level, so dots mark blocks, not addresses. Citywide median index: <strong>${median}/100</strong>.`,
@@ -178,7 +180,7 @@ const CITIES = {
       title: (n) => `Los Angeles Neighborhood Safety Map & Rankings (${n} neighborhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your LA neighborhood? Safety index (0–100) for ${n} Los Angeles neighborhoods from LAPD reported-crime data through ${date} — ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your Los Angeles neighborhood?',
-      lead: `SafeRoute scores every City of LA neighborhood 0–100 from incidents reported to the LAPD — severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every City of LA neighborhood 0–100 from incidents reported to the LAPD, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. Silver Lake, Venice, Highland Park…',
       rankHeading: (n) => `All ${n} LA neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Note: the LAPD publishes incident locations to the nearest hundred block for privacy, so dots mark blocks, not addresses. Citywide median index: <strong>${median}/100</strong>.`,
@@ -224,7 +226,7 @@ const CITIES = {
       title: (n) => `San Francisco Neighborhood Safety Map & Rankings (${n} neighborhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your SF neighborhood? Safety index (0–100) for all ${n} San Francisco neighborhoods from SFPD reported-crime data through ${date} — ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your San Francisco neighborhood?',
-      lead: `SafeRoute scores all 41 San Francisco neighborhoods 0–100 from incidents reported to the SFPD — severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores all 41 San Francisco neighborhoods 0–100 from incidents reported to the SFPD, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. the Mission, Sunset, North Beach…',
       rankHeading: (n) => `All ${n} SF neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -261,7 +263,7 @@ const CITIES = {
       title: (n) => `Seattle Neighborhood Safety Map & Rankings (${n} neighborhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your Seattle neighborhood? Safety index (0–100) for ${n} Seattle neighborhoods from SPD reported-crime data through ${date} — ranked by district, with crime maps and night-time patterns.`,
       h1: 'How safe is your Seattle neighborhood?',
-      lead: `SafeRoute scores every Seattle neighborhood 0–100 from incidents reported to the Seattle Police Department — severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Seattle neighborhood 0–100 from incidents reported to the Seattle Police Department, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. Ballard, Fremont, Belltown…',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident reported to the Seattle Police Department (via Seattle Open Data) is weighted by severity — violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are the Seattle City GIS Neighborhood Map Atlas — 94 neighborhoods grouped into 20 districts (so Capitol Hill and West Seattle, which are districts, appear as section headings). Because Seattle's dense downtown far outweighs its residential neighborhoods, the index is calibrated to the citywide median so a typical neighborhood reads mid-scale. Time-of-day charts use SPD incident timestamps, severity-weighted. Pages regenerate as new data is published.`,
@@ -319,7 +321,7 @@ const CITIES = {
       title: (n) => `Detroit Neighborhood Safety Map & Rankings (${n} neighborhoods) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Detroit neighborhood? Safety index (0\u2013100) for ${n} Detroit neighborhoods from DPD reported-crime data through ${date} \u2014 ranked by council district, with crime maps and night-time patterns.`,
       h1: 'How safe is your Detroit neighborhood?',
-      lead: `SafeRoute scores every Detroit neighborhood 0\u2013100 from incidents reported to the Detroit Police Department \u2014 severity-weighted, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Detroit neighborhood 0\u2013100 from incidents reported to the Detroit Police Department, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood \u2014 e.g. Corktown, Indian Village, Brightmoor\u2026',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident reported to the Detroit Police Department (RMS crime incidents, via City of Detroit Open Data) is weighted by severity \u2014 violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide rates onto a 0\u2013100 index, higher&nbsp;=&nbsp;safer. Boundaries are the city's own 205 official neighborhoods, grouped by the 7 City Council districts published in the same layer. Four are not scored because nobody lives in them \u2014 Belle Isle, the state park island in the river, and the Conner Creek, Russell and West Side industrial belts \u2014 where near-zero reported crime would read as falsely "safe" rather than as empty land. Detroit's neighborhoods are small and closely spaced, so the 1&nbsp;km circles around adjacent centers overlap and neighbouring areas will show similar figures. Time-of-day charts use DPD incident timestamps, severity-weighted. Pages regenerate as new data is published.`,
@@ -349,13 +351,14 @@ const CITIES = {
       title: (n) => `Minneapolis Neighborhood Safety Map & Rankings (${n} neighborhoods) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Minneapolis neighborhood? Safety index (0\u2013100) for ${n} Minneapolis neighborhoods from MPD reported-crime data through ${date} \u2014 ranked by community, with crime maps.`,
       h1: 'How safe is your Minneapolis neighborhood?',
-      lead: `SafeRoute scores every Minneapolis neighborhood 0\u2013100 from incidents reported to the Minneapolis Police Department \u2014 severity-weighted, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Minneapolis neighborhood 0\u2013100 from incidents reported to the Minneapolis Police Department, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood \u2014 e.g. Uptown, Linden Hills, Powderhorn Park\u2026',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident reported to the Minneapolis Police Department (via Minneapolis Open Data) is weighted by severity \u2014 violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide rates onto a 0\u2013100 index, higher&nbsp;=&nbsp;safer. Boundaries are the city's own 87 neighborhoods, grouped by its own 11 communities. Minneapolis wraps its neighborhoods around real lakes, so a centre that would otherwise land on open water is moved to the built-up part of the same neighborhood \u2014 never onto a neighbouring one. The time SafeRoute reads is when an incident was reported, not when it occurred, so time-of-day patterns are not shown. Pages regenerate as new data is published.`,
     },
   },
   'cleveland': {
+    otherIs: ', many of them records the city publishes with no type',
     name: 'Cleveland',
     hubName: 'Cleveland',
     rankPool: 'Cleveland neighborhoods',
@@ -387,7 +390,7 @@ const CITIES = {
       title: (n) => `Cleveland Neighborhood Safety Map & Rankings (${n} neighborhoods) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Cleveland neighborhood? Safety index (0\u2013100) for ${n} Cleveland neighborhoods from Cleveland Division of Police data through ${date} \u2014 ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your Cleveland neighborhood?',
-      lead: `SafeRoute scores every Cleveland neighborhood 0\u2013100 from incidents reported to the Cleveland Division of Police \u2014 severity-weighted, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Cleveland neighborhood 0\u2013100 from incidents reported to the Cleveland Division of Police, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood \u2014 e.g. Tremont, Ohio City, Glenville\u2026',
       rankHeading: (n) => `All ${n} Cleveland neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -420,8 +423,9 @@ const CITIES = {
     // zoo and golf reading 88/100 at rank 14/244, with all four ring probes
     // confirming the whole circle is empty. The existing note fits verbatim.
     sparseAreas: new Set(['west-bottoms', 'northeast-industrial-district',
-                          'birmingham-bottoms', 'little-blue', 'shoal-creek',
-                          'swope-park']),
+                          'birmingham-bottoms', 'swope-park']),
+    // Shoal Creek (43,622 residents) and Little Blue (3,818) left the list on 27
+    // December 2026: people do live there, and the circle was not where they live.
     sparseNote: 'Much of this area is industrial, river-bottom or undeveloped land rather than housing, so a low count reflects how few people are here rather than how safe the streets are.',
     reportedTo: 'reported to the KCPD',
     dataName: 'Kansas City Police data',
@@ -435,7 +439,7 @@ const CITIES = {
       title: (n) => `Kansas City Neighborhood Safety Map & Rankings (${n} neighborhoods) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Kansas City neighborhood? Safety index (0\u2013100) for ${n} KC neighborhoods from Kansas City Police data through ${date} \u2014 ranked by Area Plan district, with crime maps and night-time patterns.`,
       h1: 'How safe is your Kansas City neighborhood?',
-      lead: `SafeRoute scores every Kansas City neighborhood 0\u2013100 from incidents reported to the KCPD \u2014 severity-weighted, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Kansas City neighborhood 0\u2013100 from incidents reported to the KCPD, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood \u2014 e.g. River Market, Crossroads, Waldo\u2026',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident reported to the Kansas City Police Department is weighted by severity \u2014 violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide rates onto a 0\u2013100 index, higher&nbsp;=&nbsp;safer. Boundaries are the city's own 246 neighborhoods, grouped by the 18 Area Plans the city itself plans against. Two are not scored: KCI &amp; 2nd Creek, which is the airport, and Longview, which wraps Longview Lake and carries almost no recorded incidents anywhere inside it \u2014 a page there could only have said &ldquo;0 incidents, 100/100&rdquo;, which is missing data dressed as proven safety. Kansas City covers a lot of ground, and several neighborhoods along the Missouri and Blue river bottoms are industrial or largely undeveloped; those pages say so rather than letting an empty count read as a quiet street. Time-of-day charts use KCPD incident timestamps, severity-weighted. Pages regenerate as new data is published.`,
@@ -472,7 +476,7 @@ const CITIES = {
       title: (n) => `Birmingham Ward Safety Map & Rankings (${n} wards) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Birmingham ward? Safety index (0\u2013100) for all ${n} Birmingham wards from West Midlands Police data through ${date} \u2014 ranked citywide, with crime maps.`,
       h1: 'How safe is your Birmingham ward?',
-      lead: `SafeRoute scores every Birmingham ward 0\u2013100 from street-level incidents reported to West Midlands Police \u2014 severity-weighted, within 1 km of each ward's centre, normalised against Birmingham. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Birmingham ward 0\u2013100 from street-level incidents reported to West Midlands Police, with serious crimes counting for more, within 1 km of each ward's centre, normalised against Birmingham. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a ward \u2014 e.g. Ladywood, Handsworth, Moseley\u2026',
       rankHeading: (n) => `All ${n} Birmingham wards, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each ward's centre \u2014 they are informational, not a judgment of any community. Birmingham median index: <strong>${median}/100</strong>.`,
@@ -512,7 +516,7 @@ const CITIES = {
       title: (n) => `Liverpool Ward Safety Map & Rankings (${n} wards) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Liverpool ward? Safety index (0\u2013100) for all ${n} Liverpool wards from Merseyside Police data through ${date} \u2014 ranked citywide, with crime maps.`,
       h1: 'How safe is your Liverpool ward?',
-      lead: `SafeRoute scores every Liverpool ward 0\u2013100 from street-level incidents reported to Merseyside Police \u2014 severity-weighted, within 1 km of each ward's centre, normalised against Liverpool. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Liverpool ward 0\u2013100 from street-level incidents reported to Merseyside Police, with serious crimes counting for more, within 1 km of each ward's centre, normalised against Liverpool. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a ward \u2014 e.g. Anfield, Toxteth, Woolton\u2026',
       rankHeading: (n) => `All ${n} Liverpool wards, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each ward's centre \u2014 they are informational, not a judgment of any community. Liverpool median index: <strong>${median}/100</strong>.`,
@@ -540,7 +544,7 @@ const CITIES = {
       title: (n) => `Bristol Ward Safety Map & Rankings (${n} wards) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Bristol ward? Safety index (0\u2013100) for all ${n} Bristol wards from Avon and Somerset Police data through ${date} \u2014 ranked citywide, with crime maps.`,
       h1: 'How safe is your Bristol ward?',
-      lead: `SafeRoute scores every Bristol ward 0\u2013100 from street-level incidents reported to Avon and Somerset Police \u2014 severity-weighted, within 1 km of each ward's centre, normalised against Bristol. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Bristol ward 0\u2013100 from street-level incidents reported to Avon and Somerset Police, with serious crimes counting for more, within 1 km of each ward's centre, normalised against Bristol. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a ward \u2014 e.g. Clifton, Bedminster, Easton\u2026',
       rankHeading: (n) => `All ${n} Bristol wards, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each ward's centre \u2014 they are informational, not a judgment of any community. Bristol median index: <strong>${median}/100</strong>.`,
@@ -570,7 +574,7 @@ const CITIES = {
       title: (n) => `Cardiff Ward Safety Map & Rankings (${n} wards) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Cardiff ward? Safety index (0\u2013100) for all ${n} Cardiff wards from South Wales Police data through ${date} \u2014 ranked citywide, with crime maps.`,
       h1: 'How safe is your Cardiff ward?',
-      lead: `SafeRoute scores every Cardiff ward 0\u2013100 from street-level incidents reported to South Wales Police \u2014 severity-weighted, within 1 km of each ward's centre, normalised against Cardiff. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Cardiff ward 0\u2013100 from street-level incidents reported to South Wales Police, with serious crimes counting for more, within 1 km of each ward's centre, normalised against Cardiff. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a ward \u2014 e.g. Roath, Canton, Grangetown\u2026',
       rankHeading: (n) => `All ${n} Cardiff wards, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each ward's centre \u2014 they are informational, not a judgment of any community. Cardiff median index: <strong>${median}/100</strong>.`,
@@ -617,7 +621,7 @@ const CITIES = {
       title: (n) => `Leeds Ward Safety Map & Rankings (${n} wards) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Leeds ward? Safety index (0\u2013100) for all ${n} Leeds wards from West Yorkshire Police data through ${date} \u2014 ranked citywide, with crime maps.`,
       h1: 'How safe is your Leeds ward?',
-      lead: `SafeRoute scores every Leeds ward 0\u2013100 from street-level incidents reported to West Yorkshire Police \u2014 severity-weighted, within 1 km of each ward's centre, normalised against Leeds. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Leeds ward 0\u2013100 from street-level incidents reported to West Yorkshire Police, with serious crimes counting for more, within 1 km of each ward's centre, normalised against Leeds. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a ward \u2014 e.g. Headingley, Chapel Allerton, Horsforth\u2026',
       rankHeading: (n) => `All ${n} Leeds wards, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each ward's centre \u2014 they are informational, not a judgment of any community. Leeds median index: <strong>${median}/100</strong>.`,
@@ -625,6 +629,7 @@ const CITIES = {
     },
   },
   'dallas': {
+    otherIs: ', mostly records the city files as “Miscellaneous”',
     name: 'Dallas',
     hubName: 'Dallas',
     rankPool: 'Dallas neighborhoods',
@@ -655,7 +660,7 @@ const CITIES = {
       title: (n) => `Dallas Neighborhood Safety Map & Rankings (${n} neighborhoods) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Dallas neighborhood? Safety index (0\u2013100) for ${n} Dallas neighborhoods from Dallas PD reported-crime data through ${date} \u2014 ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your Dallas neighborhood?',
-      lead: `SafeRoute scores Dallas neighborhoods 0\u2013100 from incidents reported to the Dallas Police Department \u2014 severity-weighted, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores Dallas neighborhoods 0\u2013100 from incidents reported to the Dallas Police Department, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood \u2014 e.g. Deep Ellum, Bishop Arts, Lakewood\u2026',
       rankHeading: (n) => `All ${n} Dallas neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center \u2014 they are informational, not a judgment of any community. Dallas's entertainment districts sit low on this index because a night-time crowd reports more incidents, not because a resident's street is dangerous. Citywide median index: <strong>${median}/100</strong>.`,
@@ -686,7 +691,7 @@ const CITIES = {
       title: (n) => `Toronto Neighbourhood Safety Map & Rankings (${n} neighbourhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your Toronto neighbourhood? Safety index (0–100) for all ${n} Toronto neighbourhoods from Toronto Police Service reported-crime data through ${date} — ranked by district, with crime maps and night-time patterns.`,
       h1: 'How safe is your Toronto neighbourhood?',
-      lead: `SafeRoute scores all 158 City of Toronto neighbourhoods 0–100 from incidents reported to the Toronto Police Service — severity-weighted, within 1 km of each area's centre, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores all 158 City of Toronto neighbourhoods 0–100 from incidents reported to the Toronto Police Service, with serious crimes counting for more, within 1 km of each area's centre, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighbourhood — e.g. The Annex, Leslieville, Liberty Village…',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighbourhood's centre — they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident reported to the Toronto Police Service (Major Crime Indicators — assault, robbery, break &amp; enter, auto theft and theft over, via the TPS Public Safety Data Portal) is weighted by severity — violence counts for more than shoplifting. For every neighbourhood we sum weighted incidents within 1 km of its centre, and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are the City of Toronto's 158 official neighbourhoods, grouped under the six former municipalities (Old Toronto, North York, Scarborough, Etobicoke, East York and York) that people still use as districts. Time-of-day charts use TPS occurrence timestamps, severity-weighted. Pages regenerate as new data is published.`,
@@ -720,7 +725,7 @@ const CITIES = {
       title: (n) => `Washington DC Neighborhood Safety Map & Rankings (${n} neighborhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your DC neighborhood? Safety index (0–100) for all ${n} Washington, D.C. neighborhoods from Metropolitan Police reported-crime data through ${date} — ranked by ward, with crime maps and night-time patterns.`,
       h1: 'How safe is your DC neighborhood?',
-      lead: `SafeRoute scores every Washington, D.C. neighborhood 0–100 from incidents reported to the DC Metropolitan Police — severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Washington, D.C. neighborhood 0–100 from incidents reported to the DC Metropolitan Police, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. Georgetown, Columbia Heights, Anacostia…',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Note: the Metropolitan Police publish incident locations at block level for privacy, so dots mark blocks, not addresses. Citywide median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident reported to the DC Metropolitan Police (via Open Data DC) is weighted by severity — violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are DCGIS's 132 named neighborhoods, grouped by the 8 city wards. Time-of-day charts use MPD offense start times, severity-weighted. Locations are published at block level for privacy. Pages regenerate as new data is published.`,
@@ -746,7 +751,7 @@ const CITIES = {
       title: (n) => `Boston Neighborhood Safety Map & Rankings (${n} neighborhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your Boston neighborhood? Safety index (0–100) for all ${n} Boston neighborhoods from Boston Police reported-crime data through ${date} — ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your Boston neighborhood?',
-      lead: `SafeRoute scores every Boston neighborhood 0–100 from incidents reported to the Boston Police Department — severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Boston neighborhood 0–100 from incidents reported to the Boston Police Department, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. Back Bay, South End, Jamaica Plain…',
       rankHeading: (n) => `All ${n} Boston neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -763,13 +768,8 @@ const CITIES = {
     // wider than NYC or Toronto. See build-gazetteer-baltimore.mjs.
     areaWord: 'area', areaWordPlural: 'areas',
     centre: 'center', centreLabel: 'area center',
-    // Baltimore had no sparseAreas key until the 2026-09 all-cities audit.
-    // "Southeastern" is a CSA that is largely marine terminal and industrial
-    // frontage, published at 91/100 and 3rd-safest of 56. Its incident cloud
-    // sits 644 m north-east of the centre, so this is NOT a void a centroid
-    // move fixes — the surroundings are genuinely mixed. The land is mostly port.
-    sparseAreas: new Set(['southeastern']),
-    sparseNote: 'Much of this area is marine terminal and industrial land rather than housing, so a low count reflects how few people are here rather than how safe the streets are.',
+    // No sparseAreas: "Southeastern" was the only one, for its port land. Its
+    // circle held 4% of its 6,793 residents; since 27 December 2026 it holds 88%.
     reportedTo: 'reported to the Baltimore Police',
     dataName: 'Baltimore Police data',
     medianLabel: 'citywide median',
@@ -782,7 +782,7 @@ const CITIES = {
       title: (n) => `Baltimore Neighborhood Safety Map & Rankings (${n} areas) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Baltimore neighborhood? Safety index (0\u2013100) for all ${n} Baltimore community statistical areas from Baltimore Police data through ${date} \u2014 ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your Baltimore neighborhood?',
-      lead: `SafeRoute scores every Baltimore community statistical area 0\u2013100 from incidents reported to the Baltimore Police Department \u2014 severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. Each area groups several neighborhoods, the way the city's own reporting does. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Baltimore community statistical area 0\u2013100 from incidents reported to the Baltimore Police Department, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. Each area groups several neighborhoods, the way the city's own reporting does. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check an area \u2014 e.g. Canton, Fells Point, Hampden\u2026',
       rankHeading: (n) => `All ${n} Baltimore areas, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each area's center \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -790,6 +790,7 @@ const CITIES = {
     },
   },
   'denver': {
+    otherIs: ', which Denver Police file as “All Other Crimes”',
     name: 'Denver',
     hubName: 'Denver',
     rankPool: 'Denver neighborhoods',
@@ -822,7 +823,7 @@ const CITIES = {
       title: (n) => `Denver Neighborhood Safety Map & Rankings (${n} neighborhoods) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Denver neighborhood? Safety index (0\u2013100) for ${n} Denver neighborhoods from Denver Police offense data through ${date} \u2014 ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your Denver neighborhood?',
-      lead: `SafeRoute scores every Denver neighborhood 0\u2013100 from offenses reported to the Denver Police Department \u2014 severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Denver neighborhood 0\u2013100 from offenses reported to the Denver Police Department, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood \u2014 e.g. Five Points, Capitol Hill, Baker\u2026',
       rankHeading: (n) => `All ${n} Denver neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -861,7 +862,7 @@ const CITIES = {
       title: (n) => `Long Beach Neighborhood Safety Map & Rankings (${n} neighborhoods) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Long Beach neighborhood? Safety index (0\u2013100) for ${n} Long Beach neighborhoods from Long Beach Police incident data through ${date} \u2014 ranked citywide, with crime maps.`,
       h1: 'How safe is your Long Beach neighborhood?',
-      lead: `SafeRoute scores every Long Beach neighborhood 0\u2013100 from incidents reported to the Long Beach Police Department \u2014 severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Long Beach neighborhood 0\u2013100 from incidents reported to the Long Beach Police Department, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood \u2014 e.g. Belmont Shore, Bixby Knolls, Alamitos Beach\u2026',
       rankHeading: (n) => `All ${n} Long Beach neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -904,6 +905,8 @@ const CITIES = {
     aboutData: 'Figures are crime-related 911 calls police were <em>dispatched to</em> within 1&nbsp;km of each neighborhood&rsquo;s center — a dispatch means officers were sent, not that an offense was confirmed, and not every crime generates a call.',
     reportsNounCap: 'Calls',
     figIncidents: 'crime-related 911 calls',
+    countNoun: 'crime-related 911 calls',
+    commonQ: (name) => `What are police most often called to in ${name}?`,
     crimeNoun: 'dispatched 911 calls',
     mapNoun: 'dispatched 911 call',
     reportsNoun: 'calls',
@@ -919,6 +922,7 @@ const CITIES = {
     // time" would be untrue.
     nightTimeClause: 'Every crime-related 911 call the NOPD was dispatched to carries the time it was logged',
     nightTimeNote: 'New Orleans publishes when calls were logged, not when incidents happened.',
+    nightCaution: 'New Orleans publishes 911 calls, not confirmed reports, so the tables below show when and where police were called, not confirmed crime. That is also why the walk preview gives no late-hour count here.',
     // For the same reason the rest of the night page never says anything
     // "happens" at an hour, and area pages take `label` for their chart.
     nightWhen: {
@@ -935,7 +939,9 @@ const CITIES = {
     // neighborhoods and tells readers nobody lives there. Not dropped either:
     // these are real places people visit, and a page that explains the number
     // beats a page that is silently missing.
-    sparseAreas: new Set(['city-park', 'new-aurora-english-turn']),
+    // New Aurora - English Turn left the list on 27 December 2026: its circle was
+    // over empty ground, 4.3 km from most of its 5,295 residents, and now is not.
+    sparseAreas: new Set(['city-park']),
     sparseNote: 'Most of this area is parkland and undeveloped ground rather than homes, so a low count reflects how few people live here rather than how safe the streets are.',
     reportedTo: 'dispatched to the NOPD',
     dataName: 'NOPD dispatch data',
@@ -949,7 +955,7 @@ const CITIES = {
       title: (n) => `New Orleans Neighborhood Safety Map & Rankings (${n} neighborhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your New Orleans neighborhood? Safety index (0–100) for ${n} New Orleans neighborhoods from NOPD 911 dispatch data through ${date} — ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your New Orleans neighborhood?',
-      lead: `SafeRoute scores every New Orleans neighborhood 0–100 from crime-related 911 calls the NOPD was dispatched to — severity-weighted, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every New Orleans neighborhood 0–100 from crime-related 911 calls the NOPD was dispatched to, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. French Quarter, Bywater, Garden District…',
       rankHeading: (n) => `All ${n} New Orleans neighborhoods, safest first`,
       notice: (median) => `These figures describe <strong>911 calls police were dispatched to</strong> around each neighborhood's center — they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -996,7 +1002,7 @@ const CITIES = {
       title: (n) => `San Diego Community Safety Map & Rankings (${n} communities) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your San Diego community? Safety index (0\u2013100) for ${n} San Diego communities from San Diego Police incident data through ${date} \u2014 ranked citywide, with crime maps.`,
       h1: 'How safe is your San Diego community?',
-      lead: `SafeRoute scores every San Diego community 0\u2013100 from incidents reported to the San Diego Police Department \u2014 severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every San Diego community 0\u2013100 from incidents reported to the San Diego Police Department, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a community \u2014 e.g. North Park, Pacific Beach, La Jolla\u2026',
       rankHeading: (n) => `All ${n} San Diego communities, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each community's center \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -1024,7 +1030,7 @@ const CITIES = {
       title: (n) => `Vancouver Neighbourhood Safety Map & Rankings (${n} local areas) \u2014 SafeRoute`,
       desc: (n, date) => `How safe is your Vancouver neighbourhood? Safety index (0\u2013100) for all ${n} Vancouver local areas from VPD crime data through ${date} \u2014 ranked citywide, with crime maps.`,
       h1: 'How safe is your Vancouver neighbourhood?',
-      lead: `SafeRoute scores every Vancouver local area 0\u2013100 from incidents reported to the Vancouver Police Department \u2014 severity-weighted, within 1 km of each area's centre, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes, and Vancouver's live street cameras in the app's Live tab.`,
+      lead: `SafeRoute scores every Vancouver local area 0\u2013100 from incidents reported to the Vancouver Police Department, with serious crimes counting for more, within 1 km of each area's centre, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes, and Vancouver's live street cameras in the app's Live tab.`,
       placeholder: 'Check a neighbourhood \u2014 e.g. Downtown, Mount Pleasant, Kitsilano\u2026',
       rankHeading: (n) => `All ${n} Vancouver local areas, safest first`,
       notice: (median) => `These figures describe <strong>reported</strong> crime around each area's centre \u2014 they are informational, not a judgment of any community. Citywide median index: <strong>${median}/100</strong>.`,
@@ -1032,6 +1038,7 @@ const CITIES = {
     },
   },
   'philly': {
+    otherIs: ', mostly the police code “All Other Offenses”, plus driving under the influence',
     name: 'Philadelphia',
     hubName: 'Philadelphia',
     rankPool: 'Philadelphia neighborhoods',
@@ -1091,7 +1098,7 @@ const CITIES = {
       title: (n) => `Philadelphia Neighborhood Safety Map & Rankings (${n} neighborhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your Philadelphia neighborhood? Safety index (0–100) for ${n} Philly neighborhoods from Philadelphia Police reported-crime data through ${date} — ranked by planning district, with crime maps and night-time patterns.`,
       h1: 'How safe is your Philadelphia neighborhood?',
-      lead: `SafeRoute scores every Philadelphia neighborhood 0–100 from incidents reported to the Philadelphia Police Department — severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
+      lead: `SafeRoute scores every Philadelphia neighborhood 0–100 from incidents reported to the Philadelphia Police Department, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.`,
       placeholder: 'Check a neighborhood — e.g. Rittenhouse, Fishtown, Old City…',
       notice: (median) => `These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Note: the Philadelphia Police publish incident locations at block level for privacy, so dots mark blocks, not addresses. Citywide median index: <strong>${median}/100</strong>.`,
       methodology: `Each incident reported to the Philadelphia Police Department (via OpenDataPhilly) is weighted by severity — violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are the 158 neighborhoods the city publishes, grouped by the 18 Planning Districts the City Planning Commission uses; seven are not scored because nobody lives in them — both halves of Fairmount Park, Wissahickon and Pennypack Parks, the two airports, and the Southwest refinery belt labelled "Industrial" — where near-zero reported crime would read as falsely "safe" rather than as empty land. Time-of-day charts use PPD dispatch timestamps, severity-weighted. Locations are published at block level for privacy. Pages regenerate as new data is published.`,
@@ -1207,7 +1214,22 @@ const CAT_NAMES = {
   'other-theft': 'Other theft', 'other-crime': 'Other', 'shoplifting': 'Shoplifting',
   'bicycle-theft': 'Bicycle theft', 'miscellaneous-incidents': 'Miscellaneous',
 };
-const catName = c => CAT_NAMES[c] || c.replace(/-/g, ' ').replace(/^./, ch => ch.toUpperCase());
+const usDates = cfg => cfg.centre === 'center';   // American spelling, dates and miles
+const US_NAMES = { 'sexual-offences': 'Sexual offenses' };
+const catName = (c, cfg) => (cfg && usDates(cfg) && US_NAMES[c]) || CAT_NAMES[c] || c.replace(/-/g, ' ').replace(/^./, ch => ch.toUpperCase());
+// A category row's plain name inside a sentence, and the two groups the prose adds up.
+const VIOLENT = ['violent-crime', 'robbery', 'sexual-offences'];
+const PATROL = ['public-order', 'drugs', 'possession-of-weapons'];
+const PROPERTY = ['burglary', 'vehicle-crime', 'other-theft', 'shoplifting', 'bicycle-theft', 'theft-from-the-person', 'criminal-damage-arson'];
+const countOf = (a, cats) => (a.breakdown || []).filter(c => cats.includes(c.category)).reduce((s, c) => s + c.count, 0);
+const pctOf = (n, total) => { const v = 100 * n / Math.max(1, total); return n && v < 1 ? 'under 1%' : `${Math.round(v)}%`; };
+// Areas with the same score share a rank: 248 London wards have 54 different scores.
+const rankWord = r => `${r.tied ? 'joint ' : ''}${ord(r.n)}`;
+// A night figure is an area's total times a share weighted by severity: an
+// estimate, so it is never printed to the last incident.
+const est = n => fmt(n >= 1000 ? Math.round(n / 100) * 100 : n >= 20 ? Math.round(n / 10) * 10 : Math.round(n));
+const longDay = (ymd, cfg) => new Date(`${ymd}T00:00:00Z`).toLocaleDateString(usDates(cfg) ? 'en-US' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const away = (h, cfg) => { const p = h.moved, k = Math.hypot((p.lng - h.from.lng) * Math.cos(p.lat * Math.PI / 180), p.lat - h.from.lat) * 111.32; return ['Toronto', 'Vancouver'].includes(cfg.name) ? `${k.toFixed(1)} km` : `${(k / 1.609).toFixed(1)} miles`; };
 const bandWord = { low: 'Low risk', moderate: 'Moderate', elevated: 'Elevated', high: 'High risk' };
 // Fills for map dots and swatches only. As TEXT these cream-era values fall to
 // 3.4:1 on the dark surfaces (1,896 index numbers failed), so any band-coloured
@@ -1525,14 +1547,15 @@ function todSVG(a, cfg, label = `When ${cfg.incidentNoun ?? 'reported incidents'
 // ── prose (deterministic from data — the content IS the data) ───────────────
 function makeProse(a, ctx) {
   const { cfg, bySlug, rankOf, median, count, windowDays, through, lateral } = ctx;
-  const rank = rankOf.get(a.slug);
+  const place = rankOf.get(a.slug), rank = place.n;
   const diff = a.safetyScore - median;
   // The largest by count, not the backend's first (count x severity weight):
   // the copy below calls it the largest category and the most common crime.
   const top = mostReported(a.breakdown)[0];
+  const common = mostReported(a.breakdown).find(c => c.category !== 'other-crime');
   const topShare = top ? Math.round(100 * top.count / Math.max(1, a.totalIncidents)) : 0;
   // The table's "Other" is a row label; in a sentence it reads "is other (31%".
-  const topName = top ? (top.category === 'other-crime' ? 'Other crime' : catName(top.category)) : '';
+  const topName = top ? (top.category === 'other-crime' ? 'Other crime' : catName(top.category, cfg)) : '';
   // Null unless the feed has real incident times, so `when` stays empty and
   // the "safe at night?" answer quotes no share for date-only and report-time
   // feeds (see time-of-day.mjs).
@@ -1589,25 +1612,25 @@ function makeProse(a, ctx) {
   // actually judge, where the bare count plus an end date was not.
   const span = windowPhrase(windowDays);
   const period = span ? `over ${span} to ${through}` : `(data through ${through})`;
-  const lead = `${bandLead} Its SafeRoute safety index is <strong>${a.safetyScore} out of 100</strong> — ${cmp}, ranking ${ord(rank)} of ${count} ${cfg.rankPool} — based on ${fmt(a.totalIncidents)} incidents ${cfg.reportedTo} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${period}.${sparse}${thin}`;
+  const lead = `${bandLead} Its SafeRoute safety index is <strong>${a.safetyScore} out of 100</strong> — ${cmp}, ranking ${rankWord(place)} of ${count} ${cfg.rankPool} — based on ${fmt(a.totalIncidents)} ${cfg.countNoun ?? 'incidents'} ${cfg.reportedTo} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${period}.${sparse}${thin}`;
 
-  // Three wordings, because "not violent" is not "property": every top that was
-  // not violent used to get "Most of what's reported here is property-related",
-  // so 124 pages said it of other, public order or drugs — and by count,
-  // anti-social behaviour leads 99 more. The property wording also claims MOST,
-  // so it needs property categories to be over half the incidents, which 132
-  // pages with a property category on top do not have.
+  // Counts, and nothing the data cannot show. Until 27 December 2026 this said
+  // property crime was "rather than violence against strangers" (no source says
+  // who did what to whom) and that violent crime was "worth taking seriously
+  // when walking at night" (on pages whose own hours said otherwise, and in the
+  // UK, where no hours exist). Property is said to be MOST only when it is over
+  // half; "not violent" is not "property".
   let mix = '';
+  const reports = cfg.reportsNoun ?? 'reports';
   if (top) {
-    const violent = ['violent-crime', 'robbery', 'sexual-offences', 'possession-of-weapons'].includes(top.category);
-    const property = ['burglary', 'vehicle-crime', 'other-theft', 'shoplifting', 'bicycle-theft', 'theft-from-the-person', 'criminal-damage-arson'];
-    const propertyShare = (a.breakdown || []).filter(c => property.includes(c.category))
-      .reduce((s, c) => s + c.count, 0) / Math.max(1, a.totalIncidents);
-    mix = violent
-      ? `The largest ${cfg.recordedWord ?? 'reported'} category here is <strong>${topName.toLowerCase()}</strong> (${topShare}% of ${cfg.reportsNoun ?? 'reports'}) — worth taking seriously when walking at night; the full mix is broken down below.`
-      : property.includes(top.category) && propertyShare > 0.5
-        ? `Most of ${cfg.whatReported ?? "what's reported"} here is property-related — <strong>${topName.toLowerCase()}</strong> alone is ${topShare}% of ${cfg.reportsNoun ?? 'reports'} — rather than violence against strangers, though the full mix below is worth a look.`
-        : `The largest ${cfg.recordedWord ?? 'reported'} category here is <strong>${topName.toLowerCase()}</strong> (${topShare}% of ${cfg.reportsNoun ?? 'reports'}); the full mix is broken down below.`;
+    const property = countOf(a, PROPERTY), violent = countOf(a, VIOLENT);
+    mix = PROPERTY.includes(top.category) && property / Math.max(1, a.totalIncidents) > 0.5
+      ? `Property crime is ${pctOf(property, a.totalIncidents)} of ${reports} here; <strong>${topName.toLowerCase()}</strong> alone is ${topShare}%. ${violent
+        ? `Violent crime, robbery and ${catName('sexual-offences', cfg).toLowerCase()} together are ${pctOf(violent, a.totalIncidents)}.`
+        : `None are for violent crime, robbery or ${catName('sexual-offences', cfg).toLowerCase()}.`} Every category is listed below.`
+      : `The largest ${cfg.recordedWord ?? 'reported'} category here is <strong>${topName.toLowerCase()}</strong> (${topShare}% of ${reports}: ${fmt(top.count)} of ${fmt(a.totalIncidents)}). Every category is listed below.`;
+    const patrol = countOf(a, PATROL);
+    if (patrol * 3 > a.totalIncidents) mix += ` Public order, drugs and weapons make up ${pctOf(patrol, a.totalIncidents)} of ${reports} here. Those figures partly show where police patrol, not only where harm is done.`;
   }
 
   // What has an hour, and what it does then: reports are reported, but New
@@ -1617,10 +1640,10 @@ function makeProse(a, ctx) {
   if (night != null) {
     const nightPct = Math.round(night * 100), evePct = Math.round(evening * 100);
     when = night >= 0.30
-      ? `Timing matters here: about ${nightPct}% of severity-weighted ${timedNoun} ${timedVerb} overnight (midnight–6 a.m.), so route choice late at night matters more than the headline number suggests.`
+      ? `Timing matters here: about ${nightPct}% of ${timedNoun} (serious ones count for more) ${timedVerb} overnight (midnight–6 a.m.), so route choice late at night matters more than the headline number suggests.`
       : night <= 0.15
-        ? `${cfg.incidentNounCap ?? 'Reported incidents'} here skew to daytime and evening hours — only about ${nightPct}% of severity-weighted ${cfg.reportsNoun ?? 'reports'} fall overnight (midnight–6 a.m.).`
-        : `${cfg.incidentNounCap ?? 'Incidents'} spread across the day here — roughly ${evePct}% of severity-weighted ${cfg.reportsNoun ?? 'reports'} ${cfg.timedVerb ? 'fall' : 'come'} in the evening (6 p.m.–midnight) and ${nightPct}% overnight.`;
+        ? `${cfg.incidentNounCap ?? 'Reported incidents'} here skew to daytime and evening hours — only about ${nightPct}% of ${reports} (serious ones count for more) fall overnight (midnight–6 a.m.).`
+        : `${cfg.incidentNounCap ?? 'Incidents'} spread across the day here — roughly ${evePct}% of ${reports} (serious ones count for more) ${cfg.timedVerb ? 'fall' : 'come'} in the evening (6 p.m.–midnight) and ${nightPct}% overnight.`;
   }
 
   const neighbors = (lateral.get(a.slug) || []).map(s => bySlug.get(s)).filter(Boolean);
@@ -1637,13 +1660,14 @@ function makeProse(a, ctx) {
       // eligible for rich results. `night` is null unless the provider's own
       // honesty flag allows it (realTimeOfDay, above).
       a: night != null
-        ? `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100). About ${Math.round((night + evening) * 100)}% of severity-weighted ${timedNoun} in ${a.name} ${timedVerb} between 6 p.m. and 6 a.m. ${a.band === 'low' ? (cfg.lowCrimeNote ?? `Reported crime is low ${cfg.forCity}, but stick to lit, busier streets late.`) : 'At night, prefer lit, busier streets — a block or two of detour often avoids the clusters on the map above.'}`
+        ? `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100). About ${Math.round((night + evening) * 100)}% of ${timedNoun} in ${a.name} (serious ones count for more) ${timedVerb} between 6 p.m. and 6 a.m. ${a.band === 'low' ? (cfg.lowCrimeNote ?? `Reported crime is low ${cfg.forCity}, but stick to lit, busier streets late.`) : 'At night, prefer lit, busier streets — a block or two of detour often avoids the clusters on the map above.'}`
         : `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100). ${a.band === 'low' ? `Reported crime is low ${cfg.forCity}, but stick to lit, busier streets late.` : 'At night, prefer lit, busier streets — a short detour often avoids the clusters on the map above.'}`,
     },
     {
-      q: `What is the most common crime in ${a.name}?`,
-      a: top
-        ? `${topName} — ${fmt(top.count)} of ${fmt(a.totalIncidents)} incidents (${topShare}%) ${cfg.recordedWord ?? 'reported'} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${span ? `over ${span} to` : 'through'} ${through}.`
+      // "Other" is a remainder, not a crime, so it is never the answer.
+      q: cfg.commonQ?.(a.name) ?? `What is the most common crime in ${a.name}?`,
+      a: common
+        ? `${common === top ? '' : 'Leaving “Other” aside: '}${catName(common.category, cfg)} — ${fmt(common.count)} of ${fmt(a.totalIncidents)} ${cfg.countNoun ?? 'incidents'} (${pctOf(common.count, a.totalIncidents)}) ${cfg.recordedWord ?? 'reported'} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${span ? `over ${span} to` : 'through'} ${through}.`
         : `No dominant category in the current data.`,
     },
     {
@@ -1657,7 +1681,7 @@ function makeProse(a, ctx) {
     },
   ];
 
-  return { lead, mix, when, neighbors, faq, rank, count, diff };
+  return { lead, mix, when, neighbors, faq, place, count, diff };
 }
 
 // ── page chrome ──────────────────────────────────────────────────────────────
@@ -1724,18 +1748,20 @@ const chrome = crumbs => `<a class="skip" href="#main">Skip to content</a>
 <nav class="site-nav" aria-label="Site">
 <a class="on" aria-current="page" href="/safety/">Safety<span class="nav-long"> index</span></a>
 <a href="/check/">Map</a>
-<a href="/tonight/">Tonight</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
 <a class="hide-sm" href="/transparency/">Transparency</a>
 <a class="cta" href="${APP_URL}">Get the app</a>
 </nav>
 </div></header>${crumbs ? `<div class="crumbbar"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav></div></div>` : ''}<main id="main"><div class="wrap">`;
 
-// The closing link row, the same six destinations in the same order on every
+// The closing link row, the same seven destinations in the same order on every
 // page of the site; city pages put their own hub first. It is also how phones
-// reach Transparency, which the header drops below 780px.
+// reach Tonight and Transparency, which the header drops below 780px.
 const footRow = (cityLink = '') => `<nav class="footlinks" aria-label="Footer"><ul>
 ${cityLink ? `<li>${cityLink}</li>\n` : ''}<li><a href="/safety/">Safety index</a></li>
 <li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
 <li><a href="/tonight/">Tonight</a></li>
 <li><a href="/transparency/">Transparency</a></li>
 <li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>
@@ -1745,11 +1771,12 @@ ${cityLink ? `<li>${cityLink}</li>\n` : ''}<li><a href="/safety/">Safety index</
 // `through` is the CITY's data month (see cityYm), or its day while a gap note
 // shows (tools/data-gap.mjs), so the credit agrees with every "data through"
 // line above it rather than with whichever area came first.
-const footer = (cfg, through, citySlug, windowDays) => `</div></main><footer class="site"><div class="wrap">
+const PATROL_NOTE = 'Drug, weapon and public-order figures partly show where police patrol, not only where harm is done.';
+const footer = (cfg, through, citySlug, windowDays, patrol = true) => `</div></main><footer class="site"><div class="wrap">
 <p><strong>Sources.</strong> ${cfg.sources(!through ? ''
   : windowPhrase(windowDays) ? `, covering ${windowPhrase(windowDays)} to ${through}`
   : `, data through ${through}`)}</p>
-<p><strong>About this data.</strong> ${cfg.aboutData ?? `Figures are incidents <em>reported</em> to police within 1&nbsp;km of each ${cfg.areaWord}'s ${cfg.centre} — reporting practices vary and not all crime is reported.`} This is informational only and not a guarantee of safety, a prediction, or a judgment of any community. Use it the way the app does: to pick better-lit, lower-incident routes and times.</p>
+<p><strong>About this data.</strong> ${cfg.aboutData ?? `Figures are incidents <em>reported</em> to police within 1&nbsp;km of each ${cfg.areaWord}'s ${cfg.centre} — reporting practices vary and not all crime is reported.`}${patrol ? ` ${PATROL_NOTE}` : ''} This is informational only and not a guarantee of safety, a prediction, or a judgment of any community. Use it the way the app does: to pick better-lit, lower-incident routes and times.</p>
 ${footRow(`<a href="/safety/${citySlug}/">All ${cfg.name} ${cfg.areaWordPlural}</a>`)}
 </div></footer></body></html>`;
 
@@ -1759,7 +1786,7 @@ ${footRow(`<a href="/safety/${citySlug}/">All ${cfg.name} ${cfg.areaWordPlural}<
 // city's figures are credited instead.
 const rootFooter = () => `</div></main><footer class="site"><div class="wrap">
 <p><strong>Sources.</strong> Crime data comes from each city's police open-data service and, in the UK, from <a href="https://data.police.uk/">data.police.uk</a> (Open Government Licence v3.0). Each city page names its source and the period it covers, and the <a href="/transparency/">Transparency index</a> measures how well each one publishes.</p>
-<p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police — reporting practices vary and not all crime is reported. This is informational only and not a guarantee of safety, a prediction, or a judgment of any community.</p>
+<p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police (in New Orleans, 911 calls) — reporting practices vary and not all crime is reported. ${PATROL_NOTE} This is informational only and not a guarantee of safety, a prediction, or a judgment of any community.</p>
 ${footRow()}
 </div></footer></body></html>`;
 
@@ -1823,14 +1850,27 @@ function renderCity(citySlug) {
       + uncaveatedThin.map(a => `${a.name} (${a.totalIncidents}, score ${a.safetyScore})`).join('; '));
   }
   if (!areas.length) return null;
-  const noBasemap = [];
+  const noBasemap = [], redraw = [];
 
   const bySlug = new Map(areas.map(a => [a.slug, a]));
   const gazBySlug = new Map(gaz.areas.map(a => [a.slug, a]));
   const scores = areas.map(a => a.safetyScore).sort((x, y) => x - y);
   const median = scores[Math.floor(scores.length / 2)];
   const ranked = [...areas].sort((a, b) => b.safetyScore - a.safetyScore);
-  const rankOf = new Map(ranked.map((a, i) => [a.slug, i + 1]));
+  const perScore = new Map();
+  for (const x of scores) perScore.set(x, (perScore.get(x) || 0) + 1);
+  const rankOf = new Map(ranked.map(a => [a.slug, { n: 1 + scores.filter(x => x > a.safetyScore).length, tied: perScore.get(a.safetyScore) > 1 }]));
+  // An area fetched on another day than its city (a centre that was moved, or a
+  // straggler that kept last month's) goes by its own month and its own window,
+  // and the city's are read without it.
+  const fetched = areas.map(a => a.fetchedAt).filter(Boolean).sort(), usual = fetched[fetched.length >> 1];
+  const apart = a => Boolean(a.fetchedAt && usual) && Math.abs(Date.parse(a.fetchedAt) - Date.parse(usual)) > 2 * 86_400_000;
+  const together = areas.filter(a => !apart(a));
+  const patrol = areas.some(a => countOf(a, PATROL) > 0);
+  // What part of the residents the circle holds: tools/audit-homes.mjs.
+  const homes = new Map(areas.map(a => [a.slug, homesInside(citySlug, a.slug, a)]));
+  const misses = a => homes.get(a.slug)?.share < 0.5;
+  const star = a => misses(a) ? '<span title="Fewer than half the residents live inside the circle">*</span>' : '';
   // The feed's span is a property of the CITY's feed, not of any one area, so
   // derive one number and use it on every page. Median of whatever the cached
   // records carry: a full rebuild fills it in everywhere, but a partial refresh
@@ -1838,7 +1878,7 @@ function renderCity(citySlug) {
   // silent while a handful claim a period. Null when nothing reports one — the
   // copy then falls back to the old "data through <month>" wording rather than
   // inventing a window.
-  const windows = areas.map(a => a.windowDays).filter(w => w > 0).sort((x, y) => x - y);
+  const windows = together.map(a => a.windowDays).filter(w => w > 0).sort((x, y) => x - y);
   const windowDays = !windows.length ? null
     : cfg.ownWindow ? [windows[0], windows.at(-1)] : windows[Math.floor(windows.length / 2)];
   // The window's END is the city's too. An area's own crimeDate is the month
@@ -1851,7 +1891,7 @@ function renderCity(citySlug) {
   // force can be a month behind its neighbour (the City of London's, inside the Met's).
   // So a city there takes the month most of its areas have, and a page its own area's.
   const uk = areas.every(a => a.dataSource === 'data.police.uk');
-  const yms = areas.map(a => a.crimeDate).filter(Boolean).sort();
+  const yms = together.map(a => a.crimeDate).filter(Boolean).sort();
   const cityYm = (uk ? yms[yms.length >> 1] : yms.at(-1)) || '2026-01';
   // A feed that has stopped giving reports SafeRoute can place (Boston, from
   // 28 Oct 2026): every "through" names the day, and each page carries the
@@ -1859,6 +1899,26 @@ function renderCity(citySlug) {
   // null for every other city, whose pages are unchanged by it.
   const gap = dataGap(GAP_NOTES[citySlug], cfg.dataName, areas, cityYm);
   const through = gap ? gap.through : monthName(cityYm);
+  const aMonth = !Array.isArray(windowDays) && windowDays > 0 && windowDays <= 45;
+  const small = aMonth ? ` These figures cover one month, so small differences between nearby ${cfg.areaWordPlural} are not meaningful.` : '';
+  // Above every ranking. The order is per square kilometre, and a reader who
+  // takes it as per person gets Englewood and Lake View the wrong way round.
+  const orderNote = list => {
+    const n = list.filter(misses).length;
+    return `<p class="notice"><strong>How to read this order.</strong> The index counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per person. Busy places score lower partly because more people are there, many of them visitors.${small} ${cfg.areaWordPlural.replace(/^./, c => c.toUpperCase())} with the same index are level with each other. Each index describes the ${usDates(cfg) ? 'kilometer' : 'kilometre'} around one point, not the whole ${cfg.areaWord}.${n ? ` An asterisk marks the ${n === 1 ? 'one' : n} where fewer than half the residents live inside that circle.` : ''}</p>`;
+  };
+  // Areas left out for want of data, so the count given in the methodology adds up.
+  const leftOut = tooThin.length ? ` ${tooThin.map(a => esc(a.name)).join(' and ')} ${tooThin.length === 1 ? 'is' : 'are'} left out too, because too little is recorded there to score.` : '';
+  const methodology = cfg.hub.methodology + leftOut;
+  const weights = [...new Map(areas.flatMap(a => a.breakdown || []).filter(c => c.weight > 0).map(c => [c.category, Math.min(...areas.flatMap(a => (a.breakdown || []).filter(b => b.category === c.category).map(b => b.weight)))])).entries()]
+    .sort((x, y) => y[1] - x[1] || (catName(x[0], cfg) < catName(y[0], cfg) ? -1 : 1));
+  const varies = areas.some(a => (a.breakdown || []).some(c => c.weight !== weights.find(w => w[0] === c.category)?.[1]));
+  const byWeight = [...new Set(weights.map(w => w[1]))].map(w => `<tr><td class="n">${w}</td><td>${weights.filter(x => x[1] === w).map(x => esc(catName(x[0], cfg))).join(', ')}</td></tr>`).join('');
+  const counted = cfg.reportsNoun === 'calls' ? 'Calls' : 'Incidents';
+  const howScored = `<h3 id="how-the-score-works">How the score works</h3>
+<p style="font-size:15.5px;color:var(--ink-2)">Serious crimes count for more. Each ${cfg.reportsNoun === 'calls' ? 'call' : 'report'} adds this many points:</p>
+<table class="rank"><thead><tr><th style="text-align:right">Points</th><th>Type</th></tr></thead><tbody>${byWeight}</tbody></table>
+<p style="font-size:15.5px;color:var(--ink-2)">${varies ? `In ${cfg.hubName} a few types count for more when the police record marks the ${usDates(cfg) ? 'offense' : 'offence'} as more serious. ` : ''}The points within 1 km of the ${cfg.centre} are added up per square ${usDates(cfg) ? 'kilometer' : 'kilometre'} and per 30 days, then turned into 0–100 on a scale set for ${esc(cfg.hubName)}, so that a typical ${cfg.areaWord} lands near the middle.${weights.some(w => w[0] === 'other-crime') ? ` “Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.` : ''}</p>`;
   const gapNote = gap ? `\n<p class="notice">${gap.text}</p>` : '';
 
   // LATERAL LINKS. Only ten gazetteers carry a `neighbors` list, so in the
@@ -1924,19 +1984,23 @@ function renderCity(citySlug) {
   const nightLink = nightPage ? `\n<p style="margin:14px 0 0;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most reported crime after dark →</a></p>\n` : '';
 
   for (const a of areas) {
-    const areaDays = (cfg.ownWindow && a.windowDays) || windowDays;
-    const ym = (uk && a.crimeDate) || cityYm, through = gap ? gap.through : monthName(ym);
+    const areaDays = ((cfg.ownWindow || apart(a)) && a.windowDays) || windowDays;
+    const ym = ((uk || apart(a)) && a.crimeDate) || cityYm, through = gap ? gap.through : monthName(ym);
     const p = makeProse(a, { ...ctx, windowDays: areaDays, through });
     const shape = mapShape(a);
     const clusterNote = shape.edgeClustered
       ? ` ${cfg.reportsNounCap ?? 'Reports'} cluster toward the ${shape.dirWord} of the map — the area immediately around the ${cfg.centreLabel} is comparatively quiet.`
       : '';
     const bmFile = join(ROOT, 'tools', 'data-cache', `${citySlug}-basemap`, `${a.slug}.json`);
-    const bm = existsSync(bmFile) ? JSON.parse(readFileSync(bmFile)) : null;
+    const drawn = existsSync(bmFile) ? JSON.parse(readFileSync(bmFile)) : null;
+    const bm = drawn && mapFits(citySlug, a, drawn) ? drawn : null;   // not the streets of where the centre used to be
     // A basemap with no geometry renders as blank paper. That has happened for
     // real (a regional Overpass mirror answering 200 with zero elements), so
     // count them here — the last gate before publish — and fail the run below.
-    if (!bm || !((bm.water?.length || 0) + (bm.parks?.length || 0) +
+    // A map that is only of the old centre is waiting for the monthly map step, not a
+    // failed fetch: the page says its streets are missing.
+    if (drawn && !bm) redraw.push(a.slug);
+    else if (!bm || !((bm.water?.length || 0) + (bm.parks?.length || 0) +
                  (bm.stMinor?.length || 0) + (bm.stMajor?.length || 0))) noBasemap.push(a.slug);
 
     const url = `${SITE}/safety/${citySlug}/${a.slug}/`;
@@ -1980,12 +2044,20 @@ function renderCity(citySlug) {
         mainEntity: p.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     ];
 
-    // The six with the most incidents, as the counts and share bars beside them
-    // say; the backend's order (count x weight) put SoHo's 528 above its 607.
-    const catRows = mostReported(a.breakdown).slice(0, 6).map(c => {
+    // Every category, highest count first, so the rows add up to the total. Cut
+    // at six, the table hid part of it on 2,252 of 2,575 pages, often robbery
+    // and sexual offences, under a sentence promising "the full mix".
+    const catRows = mostReported(a.breakdown).map(c => {
       const share = Math.round(100 * c.count / Math.max(1, a.totalIncidents));
-      return `<tr><td>${esc(catName(c.category))}</td><td style="width:38%"><div class="sharebar"><i style="width:${share}%"></i></div></td><td class="n">${fmt(c.count)} · ${share}%</td></tr>`;
+      return `<tr><td>${esc(catName(c.category, cfg))}</td><td style="width:38%"><div class="sharebar"><i style="width:${share}%"></i></div></td><td class="n">${fmt(c.count)} · ${pctOf(c.count, a.totalIncidents)}</td></tr>`;
     }).join('');
+    const otherNote = (a.breakdown || []).some(c => c.category === 'other-crime')
+      ? `\n<p style="font-size:14px;color:var(--ink-3);margin-top:8px">“Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.</p>` : '';
+    const h = homes.get(a.slug);
+    const homesNote = !h ? '' : [
+      h.share < 0.5 ? `<p class="notice"><strong>This is not the whole of ${esc(a.name)}.</strong> The index covers 1 km around one point, and ${h.share < 0.01 ? 'almost none' : `only about ${Math.round(h.share * 100)}%`} of the area’s residents live inside that circle. Streets elsewhere in ${esc(a.name)} may be quite different.</p>` : '',
+      h.moved ? `<p class="notice">Correction, ${longDay(h.moved.on, cfg)}: until then this page described a circle ${away(h, cfg)} away that held ${h.before < 0.01 ? 'almost none' : `about ${Math.round(h.before * 100)}%`} of the residents${h.moved.was == null ? '' : `, and gave it ${h.moved.was}/100`}. It now describes the 1 km circle that holds the most of them.</p>` : '',
+    ].filter(Boolean).map(x => `\n${x}`).join('');
 
     const nearbyRows = p.neighbors.map(nb =>
       `<li><a href="/safety/${citySlug}/${nb.slug}/">${esc(nb.name)}</a><span class="s">${nb.safetyScore}/100 · ${bandWord[nb.band]}</span></li>`).join('');
@@ -1999,7 +2071,7 @@ function renderCity(citySlug) {
 <section>
 <h2>${cfg.todHeading ?? 'When it happens'}</h2>
 <div class="tod">${todSVG(a, cfg, cfg.nightWhen?.label)}</div>
-<p style="font-size:14px;color:var(--ink-3);margin-top:8px">Severity-weighted share of ${cfg.incidentNoun ?? 'reported incidents'} by time of day, from ${cfg.todTimestamps ?? (cfg.dataName === 'NYPD data' ? 'NYPD incident timestamps' : 'police incident timestamps')}.${cfg.todCorrection ? ` ${cfg.todCorrection}` : ''}</p>
+<p style="font-size:14px;color:var(--ink-3);margin-top:8px">Share of ${cfg.incidentNoun ?? 'reported incidents'} by time of day, with serious ones counting for more, from ${cfg.todTimestamps ?? (cfg.dataName === 'NYPD data' ? 'NYPD incident timestamps' : 'police incident timestamps')}.${cfg.todCorrection ? ` ${cfg.todCorrection}` : ''}</p>
 </section>` : '';
 
     const html = `${head(title, desc, url, jsonld, '', { lat: a.lat, lng: a.lng, name: display })}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a>${dist ? ` › <a href="${districtHref(dist)}">${esc(dist.name)}</a>` : ''} › ${esc(a.name)}`)}
@@ -2011,12 +2083,12 @@ function renderCity(citySlug) {
   <div class="scorenum" style="color:${bandText(a.band)}">${a.safetyScore}<small>/100</small></div>
   <div style="flex:1">
     <span class="band ${a.band}">${bandWord[a.band]}</span>
-    <div class="scoremeta">SafeRoute safety index for the area within 1 km of the ${cfg.centre} of ${esc(a.name)} — higher is safer. ${ord(p.rank)} of ${p.count} ${cfg.rankPool}.</div>
+    <div class="scoremeta">SafeRoute safety index for the area within 1 km of the ${cfg.centre} of ${esc(a.name)} — higher is safer. ${rankWord(p.place).replace(/^./, c => c.toUpperCase())} of ${p.count} ${cfg.rankPool}.</div>
     <div class="gaugebar"><i style="width:${a.safetyScore}%;background:${bandColor[a.band]}"></i></div>
   </div>
 </div>
 <p class="recency-chip">DATA THROUGH ${through.toUpperCase()}${windowPhrase(areaDays) ? ` · ${windowPhrase(areaDays).replace(/^the month$/, '1 month').replace(/^the /, '').toUpperCase()} OF DATA` : ''}</p>
-<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">The 0–100 scale is calibrated to ${esc(cfg.name)} — a typical ${esc(cfg.name)} ${cfg.areaWord} sits near ${median}. It ranks ${esc(a.name)} against other ${cfg.areaWordPlural} here, and cannot be read against a score in another city.</p>${gapNote}
+<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">The 0–100 scale is calibrated to ${esc(cfg.name)} — a typical ${esc(cfg.name)} ${cfg.areaWord} sits near ${median}. It ranks ${esc(a.name)} against other ${cfg.areaWordPlural} here, and cannot be read against a score in another city. It counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per resident.${isBusy(citySlug, a.slug) ? ' Many more people pass through here than live here, so a high count reflects crowds as well as risk.' : ''}${small}</p>${homesNote}${gapNote}
 
 ${p.mix ? `<p>${p.mix}</p>` : ''}
 ${p.when ? `<p>${p.when}</p>` : ''}
@@ -2024,14 +2096,15 @@ ${p.when ? `<p>${p.when}</p>` : ''}
 <h2>Where incidents cluster</h2>
 <figure class="map">
 ${mapSVG(a, shape, bm, cfg)}
-<figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 report · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${fmt(a.totalIncidents)} ${cfg.figIncidents ?? 'incidents reported'} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < ym ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : ''}.${clusterNote}</figcaption>
+<figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 ${cfg.reportsNoun === 'calls' ? 'call' : 'report'} · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${fmt(a.totalIncidents)} ${cfg.figIncidents ?? 'incidents reported'} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < ym ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : drawn ? ' · the streets are not drawn yet' : ''}.${clusterNote}</figcaption>
 </figure>
-<a class="checkmap" href="/check/?lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>${areaLine(citySlug, a)}
+<a class="checkmap" href="/check/?lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>
+<p style="margin:0 0 10px;font-size:15.5px">The live map may have newer ${cfg.reportsNoun ?? 'reports'}, so its figure can differ from this page’s. It can also show schools and, where they are published, home values.</p>${areaLine(citySlug, a)}
 
 <div class="grid2">
 <section>
 <h2>${cfg.reportedHeading ?? "What's reported here"}</h2>
-<table class="cats">${catRows}</table>
+<table class="cats">${catRows}</table>${otherNote}
 </section>${rightPanel}
 </div>
 ${nightLink}
@@ -2042,7 +2115,8 @@ ${nearbyRows ? `<h2>Nearby areas</h2>
 
 <h2>Common questions</h2>
 ${p.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('\n')}
-${footer(cfg, through, citySlug, areaDays)}`;
+<p style="font-size:15.5px"><a href="/safety/${citySlug}/#how-the-score-works">How the score works, and what each type of crime counts for →</a></p>
+${footer(cfg, through, citySlug, areaDays, patrol)}`;
 
     writePage(join(ROOT, 'safety', citySlug, a.slug), url, html, a.fetchedAt || `${cityYm}-01`);
   }
@@ -2056,7 +2130,7 @@ ${footer(cfg, through, citySlug, areaDays)}`;
     const boroughs = [...new Set(areas.map(a => a.borough))].sort();
     const tables = boroughs.map(b => {
       const rows = ranked.filter(a => a.borough === b).map(a =>
-        `<tr><td><a href="/safety/${citySlug}/${a.slug}/">${esc(a.name)}</a></td><td class="n" style="color:${bandText(a.band)}">${a.safetyScore}/100</td><td><span class="band ${a.band}">${bandWord[a.band]}</span></td><td class="n">${fmt(a.totalIncidents)}</td></tr>`).join('');
+        `<tr><td><a href="/safety/${citySlug}/${a.slug}/">${esc(a.name)}</a>${star(a)}</td><td class="n" style="color:${bandText(a.band)}">${a.safetyScore}/100</td><td><span class="band ${a.band}">${bandWord[a.band]}</span></td><td class="n">${fmt(a.totalIncidents)}</td></tr>`).join('');
       // Cities with no sub-city tier (Chicago: 77 community areas, one pool)
       // group into a single table — label it usefully instead of repeating the
       // city name under the h1.
@@ -2068,7 +2142,7 @@ ${footer(cfg, through, citySlug, areaDays)}`;
       // that page is trying to answer.
       const dLink = dh ? `\n<p style="margin:-10px 0 26px;font-size:15px"><a href="${districtHref(dh)}">How safe is ${esc(districtDisplay(b, cfg))}? Median ${dh.median}/100 across ${dh.areas.length} ${cfg.areaWordPlural} →</a></p>` : '';
       return `<h2 id="${b.toLowerCase().replace(/\s+/g, '-')}">${heading}</h2>
-<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())} (safest first)</th><th style="text-align:right">Index</th><th>Band</th><th style="text-align:right">Incidents</th></tr></thead><tbody>${rows}</tbody></table>${dLink}`;
+<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())} (safest first)</th><th style="text-align:right">Index</th><th>Band</th><th style="text-align:right">${counted}</th></tr></thead><tbody>${rows}</tbody></table>${dLink}`;
     }).join('\n');
 
     // Coordinates ride along now: the same array drives the type-ahead and the
@@ -2099,10 +2173,10 @@ ${(() => {
   // transparency score for the city's own feed, linking to the index.
   const region = TRANSPARENCY?.[SLUG_TO_REGION[citySlug]];
   if (TRANSPARENCY && !region) console.warn(`  ${citySlug}: no transparency row (SLUG_TO_REGION) — hub chips missing`);
-  const chips = [gap ? `Data through ${through}` : `Feed current to ${monthName(cityYm)}`];
+  const chips = [gap ? `Data through ${through}` : `These pages use ${uk ? `${monthName(cityYm)}` : `data to ${monthName(cityYm)}`}`];
   const span = windowPhrase(windowDays);
   if (span) chips.push(`covers ${span.replace(/^the month$/, '1 month').replace(/^the /, '')}${cfg.ownWindow ? `, by ${cfg.areaWord}` : ''}`);
-  if (region?.categoryCount) chips.push(`${region.categoryCount} offence categories`);
+  if (region?.categoryCount) chips.push(`${region.categoryCount} ${usDates(cfg) ? 'offense' : 'offence'} categories`);
   if (region?.total != null) chips.push(`<a href="/transparency/">data transparency ${region.total}/100</a>`);
   // No "24 hrs": /tonight/'s windows run from 48 hours to a week by city.
   if (TONIGHT_SLUG[citySlug])
@@ -2121,14 +2195,17 @@ ${(() => {
   </div>
 </div>
 
+${orderNote(areas)}
+
 ${tables}
 
 ${cta(cfg.name)}
 
 <h2>Methodology</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">${cfg.hub.methodology}</p>
-<p style="font-size:15.5px;color:var(--ink-2)">The index compares areas <strong>within ${esc(cfg.hubName)}</strong>. It is not comparable between cities: each police force publishes a different set of offences over a different period — ${esc(cfg.name)}'s figures cannot be read against another city's on the same 0–100 scale.</p>
-${footer(cfg, through, citySlug, windowDays)}
+<p style="font-size:15.5px;color:var(--ink-2)">${methodology}</p>
+${howScored}
+<p style="font-size:15.5px;color:var(--ink-2)">The index compares areas <strong>within ${esc(cfg.hubName)}</strong>. It is not comparable between cities: each police force publishes a different set of ${usDates(cfg) ? 'offenses' : 'offences'} over a different period — ${esc(cfg.name)}'s figures cannot be read against another city's on the same 0–100 scale.</p>
+${footer(cfg, through, citySlug, windowDays, patrol)}
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
 <script>
 const IDX=${JSON.stringify(idx)};
@@ -2249,8 +2326,8 @@ inp.addEventListener('input',()=>{
         ? `<strong>${d.median}/100</strong> — below the ${cfg.medianLabel} of ${median}, so more is reported around a typical ${cfg.areaWord} here than ${cfg.acrossCity}`
         : `<strong>${d.median}/100</strong> — close to the ${cfg.medianLabel} of ${median}`;
 
-    const rows = list.map((a, i) =>
-      `<tr><td><span class="rk">${i + 1}</span> <a href="/safety/${citySlug}/${a.slug}/">${esc(a.name)}</a></td><td class="n" style="color:${bandText(a.band)}">${a.safetyScore}/100</td><td><span class="band ${a.band}">${bandWord[a.band]}</span></td><td class="n">${fmt(a.totalIncidents)}</td></tr>`).join('');
+    const rows = list.map(a =>
+      `<tr><td><span class="rk">${1 + list.filter(b => b.safetyScore > a.safetyScore).length}${list.some(b => b !== a && b.safetyScore === a.safetyScore) ? '=' : ''}</span> <a href="/safety/${citySlug}/${a.slug}/">${esc(a.name)}</a>${star(a)}</td><td class="n" style="color:${bandText(a.band)}">${a.safetyScore}/100</td><td><span class="band ${a.band}">${bandWord[a.band]}</span></td><td class="n">${fmt(a.totalIncidents)}</td></tr>`).join('');
 
     // Every district links to every other one. This is the lateral structure
     // the site has never had: 12 cities have no `neighbors` data at all, so
@@ -2297,7 +2374,8 @@ inp.addEventListener('input',()=>{
 <p class="notice">These figures describe <strong>reported</strong> crime around each ${cfg.areaWord}'s ${cfg.centre} — they are informational, not a judgment of any community. ${bands.low} of ${list.length} ${cfg.areaWordPlural} here ${rate(bands.low)} low risk, ${bands.moderate} moderate, ${bands.elevated} elevated and ${bands.high} high risk.</p>
 
 <h2>Every ${cfg.areaWord} in ${esc(d.name)}, safest first</h2>
-<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Index</th><th>Band</th><th style="text-align:right">Incidents</th></tr></thead><tbody>${rows}</tbody></table>
+${orderNote(list)}
+<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Index</th><th>Band</th><th style="text-align:right">${counted}</th></tr></thead><tbody>${rows}</tbody></table>
 
 ${cta(display)}
 
@@ -2308,9 +2386,9 @@ ${nightLink}
 ${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('\n')}
 
 <h2>Methodology</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">${cfg.hub.methodology}</p>
-<p style="font-size:15.5px;color:var(--ink-2)">The index compares ${cfg.areaWordPlural} <strong>within ${esc(cfg.hubName)}</strong>. It is not comparable between cities: each police force publishes a different set of offences over a different period — ${esc(cfg.name)}'s figures cannot be read against another city's on the same 0–100 scale.</p>
-${footer(cfg, through, citySlug, windowDays)}`;
+<p style="font-size:15.5px;color:var(--ink-2)">${methodology}</p>
+<p style="font-size:15.5px;color:var(--ink-2)">The index compares ${cfg.areaWordPlural} <strong>within ${esc(cfg.hubName)}</strong>. It is not comparable between cities: each police force publishes a different set of ${usDates(cfg) ? 'offenses' : 'offences'} over a different period — ${esc(cfg.name)}'s figures cannot be read against another city's on the same 0–100 scale.</p>
+${footer(cfg, through, citySlug, windowDays, patrol)}`;
 
     writePage(join(ROOT, 'safety', citySlug, 'district', d.slug), url, dHtml,
       newestOf(list.map(a => a.fetchedAt)) || `${cityYm}-01`);
@@ -2359,7 +2437,7 @@ ${footer(cfg, through, citySlug, windowDays)}`;
     const pct = v => `${Math.round(v * 100)}%`;
 
     const volRows = byNightVolume.slice(0, 25).map((x, i) =>
-      `<tr><td><span class="rk">${i + 1}</span> <a href="/safety/${citySlug}/${x.a.slug}/">${esc(x.a.name)}</a></td><td class="n">${fmt(Math.round(x.nightInc))}</td><td class="n">${pct(x.share)}</td><td class="n" style="color:${bandText(x.a.band)}">${x.a.safetyScore}/100</td></tr>`).join('');
+      `<tr><td><span class="rk">${i + 1}</span> <a href="/safety/${citySlug}/${x.a.slug}/">${esc(x.a.name)}</a></td><td class="n">≈${est(x.nightInc)}</td><td class="n">${pct(x.share)}</td><td class="n" style="color:${bandText(x.a.band)}">${x.a.safetyScore}/100</td></tr>`).join('');
 
     const concRows = byConcentration.slice(0, 12).map(x =>
       `<tr><td><a href="/safety/${citySlug}/${x.a.slug}/">${esc(x.a.name)}</a></td><td class="n">${pct(x.share)}</td><td class="n">${fmt(x.a.totalIncidents)}</td><td class="n" style="color:${bandText(x.a.band)}">${x.a.safetyScore}/100</td></tr>`).join('');
@@ -2385,9 +2463,9 @@ ${footer(cfg, through, citySlug, windowDays)}`;
 
     const faq = [
       { q: `Is ${cfg.name} safe to walk at night?`,
-        a: `${pct(cityShare)} of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, and ${pct(lateShare)} fall in the small hours between midnight and 6am. That is a description of ${when.means}, not a verdict on the city: the figure varies far more between ${cfg.areaWordPlural} than it does between cities, from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} here. The useful question is which ${cfg.areaWord} and which route, not whether a whole city is safe.` },
+        a: `About ${pct(cityShare)} of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, with serious ones counting for more, and ${pct(lateShare)} fall in the small hours between midnight and 6am. That is a description of ${when.means}, not a verdict on the city: the figure varies far more between ${cfg.areaWordPlural} than it does between cities, from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} here. The useful question is which ${cfg.areaWord} and which route, not whether a whole city is safe.` },
       { q: `Which ${cfg.areaWord} in ${cfg.name} has the most reported crime at night?`,
-        a: `${top.a.name}, with roughly ${fmt(Math.round(top.nightInc))} ${noun} between 6pm and 6am — ${pct(top.share)} of its total. Somewhere busy usually tops this list because more people are out, so read it alongside the daytime picture on its own page rather than on its own.` },
+        a: `${top.a.name}, with an estimated ${est(top.nightInc)} ${noun} between 6pm and 6am, about ${pct(top.share)} of its total. The estimate is its total times its night share, in which serious ones count for more; it is not a count. Somewhere busy usually tops this list because more people are out, so read it alongside the daytime picture on its own page rather than on its own.` },
       { q: `Which ${cfg.areaWord} changes most after dark?`,
         a: `${conc.a.name} is the most night-concentrated in ${cfg.name}: ${pct(conc.share)} of what is reported there ${when.happens} between 6pm and 6am, against a ${cfg.name} median of ${pct(medShare)}. A high share does not mean a high total — a quiet ${cfg.areaWord} whose few incidents ${when.atNight} will rank high here — which is why the table shows the count beside it.` },
       { q: `How does SafeRoute use this at night?`,
@@ -2396,7 +2474,7 @@ ${footer(cfg, through, citySlug, windowDays)}`;
 
     const title = fitTitle(`Is ${cfg.name} Safe at Night? Night-Time Crime Map — SafeRoute`);
     // Source and date sit with the figure, so a trim drops the prose, not them.
-    const desc = fitDesc(`${pct(cityShare)} of ${cfg.name} ${noun} ${when.happen} between 6pm and 6am (${cfg.dataName} through ${date}). See which ${cfg.areaWordPlural} are busiest after dark.`);
+    const desc = fitDesc(`About ${pct(cityShare)} of ${cfg.name} ${noun} ${when.happen} between 6pm and 6am (${cfg.dataName} through ${date}). See which ${cfg.areaWordPlural} are busiest after dark.`);
     const jsonld = [
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Safety index', item: `${SITE}/safety/` },
@@ -2409,44 +2487,50 @@ ${footer(cfg, through, citySlug, windowDays)}`;
     const html = `${head(title, desc, url, jsonld)}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a> › At night`)}
 <p class="eyebrow">Night-time safety · ${cfg.hubName} · data through ${date}</p>
 <h1>Is ${esc(cfg.name)} safe at night?</h1>
-<p class="lead"><strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, and ${pct(lateShare)} of them fall between midnight and 6am. That share swings from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} depending on which ${cfg.areaWord} you are in — which is the whole point: the question worth asking is not whether ${cfg.name} is safe after dark, but where and by which route.</p>
+<p class="lead">About <strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, with serious ones counting for more, and ${pct(lateShare)} fall between midnight and 6am. That share swings from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} depending on which ${cfg.areaWord} you are in — which is the whole point: the question worth asking is not whether ${cfg.name} is safe after dark, but where and by which route.</p>
 
 <div class="citychips"><span>${pct(cityShare)} after 6pm</span><span>${pct(lateShare)} after midnight</span><span>${todAreas.length} ${cfg.areaWordPlural}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}${cfg.ownWindow ? `, by ${cfg.areaWord}` : ''}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
 ${cfg.nightCorrection ? `\n<p class="notice">${cfg.nightCorrection}</p>\n` : ''}
 <figure class="map todwide">
 ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg, when.label)}
-<figcaption>${when.label} ${cfg.acrossCity}, severity-weighted, weekday against weekend · ${cfg.dataName} through ${date}.</figcaption>
+<figcaption>${when.label} ${cfg.acrossCity}, with serious ones counting for more, weekday against weekend · ${cfg.dataName} through ${date}.</figcaption>
 </figure>
 
-<p class="notice">These figures describe <strong>${when.notice}</strong>, not how dangerous a street is. Somewhere with a night-time crowd reports more after dark because more people are there — that is a fact about footfall as much as about risk, and it is why the tables below show the count and the share side by side.</p>
+<p class="notice">These figures describe <strong>${when.notice}</strong>, not how dangerous a street is. Somewhere with a night-time crowd reports more after dark because more people are there — that is a fact about footfall as much as about risk, and it is why the tables below show the total and the share side by side.${cfg.nightCaution ? ` ${cfg.nightCaution}` : ''}</p>
 
 <h2>Most ${noun} after dark</h2>
-<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">6pm–6am</th><th style="text-align:right">Share</th><th style="text-align:right">Index</th></tr></thead><tbody>${volRows}</tbody></table>${hubBox(citySlug, cfg.name)}
+<p style="font-size:15.5px;color:var(--ink-2)">The 6pm–6am figures are estimates, not counts: each ${cfg.areaWord}'s total times its night share, in which serious ones count for more. A straight count can differ by several percent. Nothing here is per resident, so places with a night-time crowd come first.</p>
+<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">6pm–6am (est.)</th><th style="text-align:right">Share</th><th style="text-align:right">Index</th></tr></thead><tbody>${volRows}</tbody></table>${hubBox(citySlug, cfg.name)}
 
 ${cta(cfg.name)}
 
 <h2>Changes most after dark</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">Ranked by the share of ${noun} that fall between 6pm and 6am, against a ${esc(cfg.name)} median of ${pct(medShare)}. A high share is not a high total — a quiet ${cfg.areaWord} whose few incidents ${when.atNight} sits near the top — so the count is shown beside it.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">Ranked by the share of ${noun} that fall between 6pm and 6am, against a ${esc(cfg.name)} median of ${pct(medShare)}. A high share is not a high total — a quiet ${cfg.areaWord} whose few incidents ${when.atNight} sits near the top — so the total is shown beside it.</p>
 <table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Night share</th><th style="text-align:right">Incidents</th><th style="text-align:right">Index</th></tr></thead><tbody>${concRows}</tbody></table>
 
 <h2>Least night-weighted</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">Where what gets reported is most concentrated in daylight hours.</p>
-<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Night share</th><th style="text-align:right">Incidents</th></tr></thead><tbody>${calmRows}</tbody></table>
+<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Night share</th><th style="text-align:right">${counted}</th></tr></thead><tbody>${calmRows}</tbody></table>
 
 <h2>Common questions</h2>
 ${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('\n')}
 
 <h2>Methodology</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">${cfg.nightTimeClause ?? `Every incident ${cfg.reportedTo} carries an occurrence time`}, which is bucketed into daytime (6am–6pm), evening (6pm–midnight) and the small hours (midnight–6am), split weekday against weekend, and weighted by severity so violence counts for more than shoplifting.${cfg.nightTimeNote ? ` ${cfg.nightTimeNote}` : ''} A ${cfg.areaWord}'s night share is the weighted proportion falling between 6pm and 6am; its night count is that share applied to its total. The city-wide chart weights each ${cfg.areaWord} by its own volume, so a busy centre is not averaged against a quiet suburb as though they were the same size.</p>
-<p style="font-size:15.5px;color:var(--ink-2)">${cfg.hub.methodology}</p>
-${footer(cfg, through, citySlug, windowDays)}`;
+<p style="font-size:15.5px;color:var(--ink-2)">${cfg.nightTimeClause ?? `Every incident ${cfg.reportedTo} carries an occurrence time`}, which is bucketed into daytime (6am–6pm), evening (6pm–midnight) and the small hours (midnight–6am), split weekday against weekend, and weighted by severity so violence counts for more than shoplifting.${cfg.nightTimeNote ? ` ${cfg.nightTimeNote}` : ''} A ${cfg.areaWord}'s night share is the weighted proportion falling between 6pm and 6am; its night figure is an estimate, that share applied to its total. The city-wide chart weights each ${cfg.areaWord} by its own volume, so a busy centre is not averaged against a quiet suburb as though they were the same size.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">${methodology}</p>
+${footer(cfg, through, citySlug, windowDays, patrol)}`;
 
     writePage(join(ROOT, 'safety', citySlug, 'night'), url, html,
       newestOf(areas.map(a => a.fetchedAt)) || `${cityYm}-01`);
   }
 
+  if (redraw.length) console.warn(`warn ${citySlug}: ${redraw.length} moved area(s) shown without streets until their map is fetched — ${redraw.join(', ')}`);
   return { citySlug, cfg, count: areas.length, median, ranked, noBasemap, windowDays, districts, nightPage };
 }
+
+// Cities the Map scores that have no area pages, where the Map's own city list puts them.
+const MAP_ONLY = [['Charlotte', 35.2271, -80.8431], ['Fort Worth', 32.7555, -97.3308], ['Hartford', 41.7658, -72.6734], ['Houston', 29.7589, -95.3677],
+  ['Las Vegas', 36.1699, -115.1398], ['Memphis', 35.1495, -90.049], ['Mexico City', 19.4326, -99.1332], ['Nashville', 36.1627, -86.7816], ['Tucson', 32.2217, -110.9747]];
 
 // ── render all cities, then root + sitemap + robots ──────────────────────────
 let urlCount = 0;
@@ -2474,7 +2558,9 @@ if (!rendered.length) throw new Error('no cities with data');
 <table class="rank"><tbody>
 ${rows}
 </tbody></table>
-<p style="font-size:15px;color:var(--ink-2)">The app itself covers most of the UK, ${usCities ? `${usCities} US cities` : 'US cities'}, Toronto, Vancouver and Mexico City, and any address there can be checked on the <a href="/check/">Map</a>. More city pages are on the way.</p>
+<h2>On the Map only</h2>
+<p style="font-size:15.5px;color:var(--ink-2)">No area pages yet, but any address can be checked: ${MAP_ONLY.map(([n, lat, lng]) => `<a href="/check/?lat=${lat}&amp;lng=${lng}&amp;name=${encodeURIComponent(n)}">${n}</a>`).join(' · ')}</p>
+<p style="font-size:15px;color:var(--ink-2)">The app itself covers most of the UK, ${usCities ? `${usCities} US cities` : 'US cities'}, Toronto, Vancouver and Mexico City, and any address there can be checked on the <a href="/check/">Map</a>.</p>
 ${cta('your city')}
 ${rootFooter()}`;
   writePage(join(ROOT, 'safety'), url, html, newestOf(rendered.flatMap(r => r.ranked.map(a => a.fetchedAt)))

@@ -209,7 +209,8 @@ ${CF_BEACON_TOKEN ? `<script defer src="/assets/analytics.js"></script>` : ''}
 <nav class="site-nav" aria-label="Site">
 <a href="/safety/">Safety<span class="nav-long"> index</span></a>
 <a href="/check/">Map</a>
-<a href="/tonight/">Tonight</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
 <a class="hide-sm on" aria-current="page" href="/transparency/">Transparency</a>
 <a class="cta" href="${APP_URL}">Get the app</a>
 </nav>
@@ -229,7 +230,7 @@ ${silent.length ? `<div class="headline">
 <h2>Why this matters more than it sounds</h2>
 <p>Anyone building a "safest cities" ranking from open data — and plenty of people do — is quietly ranking <em>publishing practice</em> alongside crime. A city that releases nothing looks flawless.${silent.length ? ` ${list(silent.map(f => esc(f.name.replace(/ (Police|Constabulary)$/, ''))))} would top a UK safety league table built this way, purely because there is nothing to count.` : ''}</p>
 <p>The same problem runs through the detail. Washington D.C. publishes only Part I offences, so no simple assault, drugs, vandalism or public-order incidents appear at all. Toronto publishes five categories. New Orleans publishes 911 dispatches rather than confirmed reports. London's feed covers a rolling month; Dallas's covers a year. Put those side by side on one scale and the narrower feed always wins.</p>
-<p>That is why SafeRoute's own <a href="/safety/">safety index</a> is calibrated <strong>within</strong> each city and never across them — and why the honest thing to publish globally is this: not who is safest, but who lets you check.</p>
+<p>That is why each city on SafeRoute's own <a href="/safety/">safety pages</a> has its <strong>own</strong> scale and none is ranked against another. (Most UK places without pages of their own share one scale, set by inner London, so outside it they tend to read safer than they would against their own area.) And it is why the honest thing to publish globally is this: not who is safest, but who lets you check.</p>
 
 <h2>The index</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">Scored out of 100 across four equally weighted measures. Every bar below is the score taken apart — a number you cannot decompose is exactly what this page argues against.</p>
@@ -280,6 +281,7 @@ ${(d.unmeasurable?.length ?? 0) ? `
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/">Safety index</a></li>
 <li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
 <li><a href="/tonight/">Tonight</a></li>
 <li><a aria-current="page" href="/transparency/">Transparency</a></li>
 <li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>
