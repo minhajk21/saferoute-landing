@@ -22,26 +22,15 @@
 <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono.css">
 <link rel="stylesheet" href="/assets/sr.css">
 
-<script>
-  /* Only opt into scroll-reveal when this browser can genuinely finish it:
-     IntersectionObserver present, tab actually visible (rAF/IO are paused in
-     background tabs), and the user hasn't asked for reduced motion. Otherwise
-     the page simply renders — visible content never depends on animation. */
-  if ('IntersectionObserver' in window &&
-      document.visibilityState === 'visible' &&
-      !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    document.documentElement.className += ' js';
-  }
-</script>
 <style>
   /* The same wide pair as /tonight/, so the header (which follows the page's
      --maxw) puts the wordmark in the same place on both. */
   :root{--maxw:1180px;--gutter:clamp(18px,5vw,72px)}
-  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  .eyebrow{font-family:var(--mono);font-size:0.75rem;letter-spacing:.16em;text-transform:uppercase;
            color:var(--teal);display:flex;align-items:center;gap:9px;margin-bottom:18px}
   .eyebrow::before{content:'';width:22px;height:1px;background:var(--teal);opacity:.6}
-  .lede{font-size:clamp(17px,1.55vw,19.5px);color:var(--text-2);max-width:60ch}
-  .sec{padding:clamp(72px,9vw,124px) 0;border-top:1px solid var(--line)}
+  .lede{font-size:clamp(1.0625rem,1.55vw,1.2188rem);color:var(--text-2);max-width:60ch}
+  .sec{padding:clamp(40px,6vw,84px) 0;border-top:1px solid var(--line)}
 
   /* Header styles live in /assets/sr.css — see the Site header block there.
      Only the footer wordmark still needs anything of its own: it sits in the
@@ -49,7 +38,7 @@
   footer .brand{margin-right:auto}
 
   /* ---------- hero ---------- */
-  .hero{position:relative;padding:clamp(56px,7vw,92px) 0 clamp(64px,8vw,104px);overflow:hidden}
+  .hero{position:relative;padding:clamp(28px,5vw,72px) 0 clamp(32px,5vw,72px);overflow:hidden}
   .hero::before{content:'';position:absolute;inset:-30% 30% 40% -20%;
     background:radial-gradient(closest-side,rgba(63,217,192,.13),transparent 72%);pointer-events:none}
   .hero::after{content:'';position:absolute;right:-10%;top:6%;width:60%;height:70%;
@@ -64,18 +53,18 @@
          max-width:480px;overflow:hidden;transition:.16s}
   .check:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,217,192,.14)}
   .check input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--text);
-               font-family:var(--sans);font-size:16px;padding:15px 17px}
+               font-family:var(--sans);font-size:1rem;padding:15px 17px}
   .check input::placeholder{color:var(--text-3)}
-  .check button{border:none;background:var(--teal);color:#04231E;font-weight:680;font-size:15px;
+  .check button{border:none;background:var(--teal);color:#04231E;font-weight:680;font-size:0.9375rem;
                 padding:0 22px;cursor:pointer;transition:.15s}
   .check button:hover{background:#5CE8D2}
   .hero-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 14px}
   .appstore{display:inline-flex;align-items:center;gap:10px;background:var(--surface);
             border:1px solid var(--line-2);border-radius:11px;padding:9px 17px 9px 14px;transition:.16s}
   .appstore:hover{border-color:var(--text-3);transform:translateY(-1px)}
-  .appstore small{display:block;font-size:10px;color:var(--text-3);letter-spacing:.06em;text-transform:uppercase}
-  .appstore span{display:block;font-size:15.5px;font-weight:640;line-height:1.15}
-  .fineprint{font-family:var(--mono);font-size:11.5px;color:var(--text-3);letter-spacing:.03em}
+  .appstore small{display:block;font-size:0.75rem;color:var(--text-3);letter-spacing:.06em;text-transform:uppercase}
+  .appstore span{display:block;font-size:0.9688rem;font-weight:640;line-height:1.15}
+  .fineprint{font-family:var(--mono);font-size:0.75rem;color:var(--text-3);letter-spacing:.03em}
 
   /* phones */
   .phones{position:relative;display:flex;justify-content:center;align-items:center;gap:0}
@@ -86,8 +75,7 @@
   .phone-a{width:min(232px,36vw);transform:rotate(-3.5deg) translateY(8px);z-index:2}
   .phone-b{width:min(214px,33vw);transform:rotate(4.5deg) translate(-14px,-12px);z-index:1}@media(max-width:900px){
     .hero-grid{grid-template-columns:1fr}
-    .phones{margin-top:14px}
-    .phone-a{width:min(240px,46vw)} .phone-b{width:min(224px,43vw)}
+    .phones{display:none}
   }
 
   /* trust strip. The wide gap is for between items only: as one value it also
@@ -95,117 +83,71 @@
      the 16px they always had on a phone. */
   .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2)}
   .strip-in{display:flex;flex-wrap:wrap;gap:16px clamp(16px,3.4vw,44px);padding:16px 0;
-            font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+            font-family:var(--mono);font-size:0.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
   .strip-in b{color:var(--text-2);font-weight:500}
 
-  /* ---------- feature rows ---------- */
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,72px);align-items:center}
-  .row + .row{margin-top:clamp(60px,7vw,96px)}
-  .row.flip .row-media{order:-1}@media(max-width:860px){.row{grid-template-columns:1fr;gap:30px}.row.flip .row-media{order:0}}
-  .row-media{display:flex;justify-content:center}
-  .row-media .phone{width:min(290px,74vw)}
-  .tagpill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;
-           letter-spacing:.13em;text-transform:uppercase;padding:5px 11px;border-radius:999px;
-           border:1px solid var(--line-2);color:var(--text-2);margin-bottom:15px}
-  .dot{width:7px;height:7px;border-radius:50%;flex:none}
-  .dot-ember{background:var(--ember);box-shadow:0 0 9px var(--ember)}
-  .dot-cam{background:var(--cam);box-shadow:0 0 9px var(--cam)}
-  .dot-teal{background:var(--teal);box-shadow:0 0 9px var(--teal)}
-  .row p{color:var(--text-2);margin-top:14px;max-width:52ch}
-  .row .note{font-size:14.5px;color:var(--text-3);margin-top:16px;padding-left:14px;
-             border-left:2px solid var(--line-2)}
-
-  /* ---------- cards ---------- */
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:18px;margin-top:44px}
-  .cards-2{grid-template-columns:1fr 1fr}@media(max-width:560px){.cards-2{grid-template-columns:1fr}}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;
-        transition:.18s}
-  .card:hover{border-color:var(--line-2);transform:translateY(-2px)}
-  .card .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:15px;
-            background:rgba(63,217,192,.11);color:var(--teal)}
-  .card h3{margin-bottom:8px}
-  .card p{color:var(--text-2);font-size:15.5px}
-  /* Cards that go somewhere. The .card hover lift already reads as clickable,
-     so a card that is NOT a link was the odd one out — these are. */
-  a.card-link{display:flex;flex-direction:column;text-decoration:none;color:inherit}
-  a.card-link:hover{border-color:var(--teal)}
-  a.card-link p{flex:1}
-  .card-go{margin-top:16px;font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;
-           text-transform:uppercase;color:var(--teal)}
-  /* "Also in the app" on a web card, above its link line. Sized so the
-     longest ("Also in the app from 1.4") stays on one line at 4 across. */
-  .card-also{margin-top:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
-             text-transform:uppercase;color:var(--text-3)}
-  .card-also + .card-go{margin-top:6px}
-  /* App cards (New in 1.4): not links themselves, so the link line is a real
-     <a> at the foot of the card, lined up across the pair. */
-  .card-app{display:flex;flex-direction:column}
-  .card-app p{flex:1}
-  .card-app a.card-go{align-self:flex-start}
-  .also-new{margin-top:26px;color:var(--text-2);max-width:62ch}
-  /* Exactly four: 4 across, then 2x2, then stacked. auto-fit broke them 3+1 and
-     stranded the last card on its own row at common laptop widths. */
-  .cards-4{grid-template-columns:repeat(4,1fr)}
-  @media(max-width:1080px){.cards-4{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:560px){.cards-4{grid-template-columns:1fr}}
-
-  /* On the walk: the Watch shot overlaps the phone's lower right corner. It
-     stays inside the column on a phone so the page never scrolls sideways. */
-  .walk-media{position:relative}
-  .watch{position:absolute;right:-38px;bottom:64px;width:min(150px,34vw);border-radius:38px;padding:7px;
-    background:linear-gradient(160deg,#2A3644,#141B24);border:1px solid rgba(255,255,255,.09);
-    box-shadow:0 30px 60px -18px rgba(0,0,0,.9)}
-  .watch img{display:block;width:100%;height:auto;border-radius:31px}
-  @media(max-width:560px){.watch{right:-8px;bottom:40px}}
   /* ---------- coverage ---------- */
-  .cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:40px}
+  .cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:22px}
   .cov-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
-  .cov-item h3{font-size:16px;margin-bottom:4px}
-  .cov-item .n{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:12px}
-  .cov-item p{font-size:14px;color:var(--text-3);line-height:1.65}
+  .cov-item h3{font-size:1rem;margin-bottom:4px}
+  .cov-item .n{font-family:var(--mono);font-size:0.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:12px}
+  .cov-item p{font-size:0.875rem;color:var(--text-3);line-height:1.65}
 
   /* ---------- lookup ---------- */
-  .lookup-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;
-              padding:clamp(26px,4vw,44px);margin-top:36px}
+  .lookup-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+              padding:clamp(16px,3vw,32px);margin-top:22px}
   #hl-q{width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:12px;color:var(--text);
-        font-family:var(--sans);font-size:16px;padding:15px 17px;outline:none;transition:.15s}
+        font-family:var(--sans);font-size:1rem;padding:15px 17px;outline:none;transition:.15s}
   #hl-q:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,217,192,.14)}
   #hl-q::placeholder{color:var(--text-3)}
   #hl-out{list-style:none;margin-top:10px}
   #hl-out li a{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 15px;
                border:1px solid var(--line);border-radius:10px;margin-top:7px;background:var(--bg);transition:.14s}
   #hl-out li a:hover{border-color:var(--teal)}
-  .lk-where{color:var(--text-3);font-size:13.5px}
-  .lk-score{font-family:var(--mono);font-size:14px;font-weight:600;flex:none}
-  .lookup-note{font-family:var(--mono);font-size:11.5px;color:var(--text-3);margin-top:14px;line-height:1.7}
+  .lk-where{color:var(--text-3);font-size:0.8438rem}
+  .lk-score{font-family:var(--mono);font-size:0.875rem;font-weight:600;flex:none}
+  .lookup-note{font-family:var(--mono);font-size:0.75rem;color:var(--text-3);margin-top:14px;line-height:1.7}
   .citylinks{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
-  .citylinks a{font-size:14px;padding:8px 14px;border:1px solid var(--line-2);border-radius:999px;
+  .citylinks a{font-size:0.875rem;padding:8px 14px;border:1px solid var(--line-2);border-radius:999px;
                color:var(--text-2);transition:.15s}
   .citylinks a:hover{border-color:var(--teal);color:var(--teal)}
-  .citylinks a b{font-family:var(--mono);font-size:11.5px;color:var(--text-3);font-weight:500}
-
-  /* ---------- final cta ---------- */
-  .final{text-align:center;background:
-     radial-gradient(closest-side at 50% 0%,rgba(63,217,192,.14),transparent 75%),var(--bg-2)}
-  .final .btnrow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .citylinks a b{font-family:var(--mono);font-size:0.75rem;color:var(--text-3);font-weight:500}
 
   /* ---------- footer ---------- */
   footer{border-top:1px solid var(--line);padding:52px 0 34px;background:var(--bg-2)}
   .fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:36px}@media(max-width:720px){.fgrid{grid-template-columns:1fr 1fr}}
-  .fdesc{color:var(--text-3);font-size:14.5px;margin-top:14px;max-width:38ch}
+  .fdesc{color:var(--text-3);font-size:0.9062rem;margin-top:14px;max-width:38ch}
   /* h2, not h4: the page's last heading is an h2, and an outline that jumps
      two levels loses screen-reader users. Styled exactly as the h4 was. */
-  .fcol h2{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  .fcol h2{font-family:var(--mono);font-size:0.75rem;letter-spacing:.14em;text-transform:uppercase;
            color:var(--text-3);margin:0 0 13px;font-weight:500;line-height:inherit}
-  .fcol a,.fcol span{display:block;font-size:14.5px;color:var(--text-2);margin-bottom:9px}
+  .fcol a,.fcol span{display:block;font-size:0.9062rem;color:var(--text-2);margin-bottom:9px}
   .fcol a:hover{color:var(--teal)}
   .fbot{margin-top:38px;padding-top:20px;border-top:1px solid var(--line);display:flex;
         justify-content:space-between;gap:18px;flex-wrap:wrap;
-        font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase}
+        font-family:var(--mono);font-size:0.75rem;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase}
 
-  /* ---------- reveal ---------- */
-  .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s cubic-bezier(.2,.7,.3,1),transform .6s cubic-bezier(.2,.7,.3,1);transition-delay:calc(var(--i,0)*70ms)}
-  .js .reveal.in{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}</style>
+  .check button{white-space:nowrap}
+  @media(max-width:420px){.check button{padding:0 14px}.check input{padding:15px 12px}}
+  .walkbtn{display:flex;flex-direction:column;gap:2px;max-width:480px;margin-top:10px;padding:13px 17px;border:1px solid var(--teal);border-radius:12px;color:var(--text);text-decoration:none}
+  .walkbtn:hover{background:rgba(63,217,192,.08)}
+  .walkbtn b{font-size:1.0625rem;color:var(--teal)}
+  .walkbtn b::after{content:" →"}
+  .walkbtn span{font-size:.9375rem;line-height:1.4;color:var(--text-2)}
+  .noiphone{font-size:.9375rem;line-height:1.5;color:var(--text-2);max-width:480px}
+  .links{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+  .links a{display:block;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none}
+  .links a:hover{border-color:var(--teal)}
+  .links h3{font-size:1.0625rem;color:var(--teal)}
+  .links h3::after{content:" →"}
+  .links p{margin-top:4px;font-size:.9375rem;line-height:1.5;color:var(--text-2)}
+  @media(max-width:1080px){.links{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.links{grid-template-columns:1fr;gap:9px}}
+  .plain{list-style:none;display:grid;gap:12px;margin-top:20px;padding:0;max-width:66ch;color:var(--text-2)}
+  .plain b{color:var(--text)}
+  .sec h2{margin-top:0}
+  @media(pointer:coarse){.fcol a,.citylinks a{min-height:44px;display:flex;align-items:center;gap:.35em;margin-bottom:0}.appstore{min-height:48px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -214,7 +156,8 @@
 <nav class="site-nav" aria-label="Site">
 <a href="/safety/">Safety<span class="nav-long"> index</span></a>
 <a href="/check/">Map</a>
-<a href="/tonight/">Tonight</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
 <a class="hide-sm" href="/transparency/">Transparency</a>
 <a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-home&mt=8">Get the app</a>
 </nav>
@@ -222,39 +165,41 @@
 
 <main id="main">
 <!-- ══════════ HERO ══════════ -->
+<!-- The two things anyone can do here, first. Release notes live on /whats-new/;
+     do not put them back on this page. -->
 <section class="hero" id="top">
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <div class="eyebrow reveal" style="--i:0">Version 1.4.4 — plainer about permissions</div>
-        <h1 class="h1-hero reveal" style="--i:1">See your street<br><span class="grad">before you walk it.</span></h1>
-        <p class="lede reveal" style="--i:2">
-          SafeRoute scores any address from official police and dispatch data, plans walking routes
-          by reported incidents, and — in a growing list of cities — shows you recent
-          911 calls and street cameras. No accounts. No ads.
+        <h1 class="h1-hero">See your street<br><span class="grad">before you walk it.</span></h1>
+        <p class="lede">
+          Official police data for most of the UK, 26 US cities, Toronto, Vancouver and
+          Mexico City, and a preview of your walk at night. Free, no account, no ads.
         </p>
-        <form class="check reveal" style="--i:3" action="/check/"
+        <form class="check" action="/check/"
               onsubmit="location.href='/check/#q='+encodeURIComponent(this.q.value.trim());return false">
           <input name="q" type="search" autocomplete="off" spellcheck="false" required
-                 placeholder="How safe is your street? Type an address…"
-                 aria-label="Check the safety of any address">
-          <button type="submit">Check</button>
+                 placeholder="Address or place"
+                 aria-label="Check an address">
+          <button type="submit">Check an address</button>
         </form>
-        <div class="hero-cta reveal" style="--i:4">
+        <a class="walkbtn" href="/walk-preview/"><b>Preview a walk</b><span>Time, sunset, mapped lighting and, in many cities, late-night reports near it</span></a>
+        <div class="hero-cta">
           <a class="appstore" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-home&mt=8">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.5c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.15-2.8.85-3.5.85s-1.85-.83-3-.81c-1.55.02-3 .9-3.8 2.28-1.62 2.82-.41 7 1.17 9.28.77 1.12 1.69 2.38 2.9 2.33 1.16-.05 1.6-.75 3-.75s1.8.75 3.03.72c1.25-.02 2.04-1.14 2.8-2.26.88-1.3 1.24-2.56 1.26-2.62-.03-.01-2.42-.93-2.44-3.68M14.9 5.2c.63-.77 1.05-1.83.94-2.9-.9.04-2 .6-2.65 1.36-.58.68-1.09 1.77-.95 2.81 1.01.08 2.03-.51 2.66-1.27"/></svg>
             <span><small>Download on the</small>App Store</span>
           </a>
+          <p class="fineprint">Free · iPhone, iPad, Apple&nbsp;Watch · Requires iOS 16.4+</p>
         </div>
-        <p class="fineprint reveal" style="--i:5">Free · iPhone, iPad, Apple&nbsp;Watch · Requires iOS 16.4+</p>
+        <p class="noiphone">No iPhone? Both tools above work in any browser, on Android and computers too.</p>
       </div>
 
-      <div class="phones reveal" style="--i:3">
+      <div class="phones">
         <div class="phone phone-b">
-          <img src="assets/shot-cameras.webp" width="620" height="1347" alt="SafeRoute Live tab in London: a dark 3D map of Soho with teal street-camera markers" loading="eager">
+          <img src="assets/shot-cameras.webp" width="620" height="1347" alt="SafeRoute Live tab in London: a dark 3D map of Soho with teal street-camera markers" loading="lazy">
         </div>
         <div class="phone phone-a">
-          <img src="assets/shot-live-sf.webp" width="620" height="1347" alt="SafeRoute Live tab in San Francisco: 911 calls from the last 24 hours glowing on a dark 3D map" loading="eager">
+          <img src="assets/shot-live-sf.webp" width="620" height="1347" alt="SafeRoute Live tab in San Francisco: 911 calls from the last 24 hours glowing on a dark 3D map" loading="lazy">
         </div>
       </div>
     </div>
@@ -263,585 +208,20 @@
 
 <div class="strip">
   <div class="wrap"><div class="strip-in">
-    <span><b>4</b> countries</span>
-    <span><b>26</b> US cities</span>
     <span><b data-fact="areas">2,575</b> neighborhood reports</span>
-    <span><b data-fact="schools">50,504</b> schools mapped</span>
     <span><b>Official</b> data only</span>
-    <span><b>No</b> accounts · <b>no</b> ads · <b>no</b> tracking</span>
+    <span><b>No</b> accounts · <b>no</b> ads · <b>no</b> cookies</span>
   </div></div>
 </div>
 
-<!-- ══════════ NEW IN 1.4.4 ══════════ -->
-<!-- Worded from the 1.4.4 What's New in
-     SafeRouteApp/release-1.4.4/STORE-TEXT-FINAL.md (final text of
-     1 December 2026; check it against the 1.4.4 SUBMITTED record before
-     publishing). PUBLISH ONLY ONCE 1.4.4 IS LIVE: until then every card
-     here describes something users of 1.4.3 do not have. Facts from
-     release-1.4.4 (a9d4af6): the alerts setup 11e5523, 88399e7, c1057de
-     (Always is asked only for Area heads-up, only after notifications are
-     allowed, and only from the Continue screen; Hide on Nearby lasts until
-     what blocks alerts changes); location off and approximate ff04d5d,
-     f911bcf, 1619765; the widget cf4eefc (a tap on every size; "Tap to
-     check again" once the recorded location is over a day old, where
-     there's room: the round Lock Screen size has no words); links f7459a5;
-     "Plan a walk here" ba66cfd; the camera time eb4af10, 7e3caa5; the
-     quiet heads-up 64d73bf (.passive). The also-line's banner words rest
-     on tools/smart-banner.mjs (from cf5a0d3d6 and 489cd268d: area pages
-     carry app-argument=saferoute://check?...&src=banner; hubs keep the
-     bare app-id), published on 8 December 2026 after the policy's
-     Appendix W note; if the banner change is ever taken back, cut them. The approximate-location card names no
-     button: the app's offer is a line and Continue (Guideline 5.1.1(iv)),
-     as in What's New. Left
-     out on purpose: the rating request (not a feature to sell), and the
-     privacy changes (the app's own connections keep no network cache; more usage signals), which
-     the store text and the policy carry; nothing on this page becomes
-     untrue without them. House rules: never "safe", "safest",
-     "dangerous" or "avoid". -->
-<section class="sec" id="new" style="border-top:none">
-  <div class="wrap">
-    <div class="reveal" style="max-width:62ch">
-      <div class="eyebrow">New in 1.4.4</div>
-      <h2>Plainer about permissions.</h2>
-      <p class="lede" style="margin-top:18px">
-        Turning on alerts now asks for one permission at a time, and
-        SafeRoute says when your location is off or approximate, and what
-        you can still do.
-      </p>
-    </div>
-    <div class="cards">
-      <div class="card reveal" style="--i:0">
-        <h3>Alerts that say what they need</h3>
-        <p>iOS first asks whether SafeRoute can send you notifications. If you allow them, Area heads-up explains that alerts work in the background only with location set to Always, and iOS asks for that once. If notifications or Precise Location are off, or Area heads-up lacks the location access it needs, SafeRoute says so, with a way into Settings, and you can hide the warning on Nearby until that changes. Area heads-up notifications now arrive quietly, without lighting up your screen.</p>
-      </div>
-      <div class="card reveal" style="--i:1">
-        <h3>Location off or approximate</h3>
-        <p>With location off, Nearby opens on a card that lets you search for any place by name, and checks your area once you turn location on in Settings. With Precise Location off, the score for your area says it's for an approximate location, and offers to ask iOS to let SafeRoute use your precise location for now. Alerts say they need precise location, and Fresh incident nearby no longer checks for incidents without it.</p>
-      </div>
-      <div class="card reveal" style="--i:2">
-        <h3>Tap the widget to check again</h3>
-        <p>Tapping the Area Safety widget, in any size, now opens Nearby and checks where you are. When the last location SafeRoute recorded is more than a day old, the widget says “Tap to check again” where there's room.</p>
-      </div>
-    </div>
-    <p class="also-new reveal">
-      Also in 1.4.4: under the score for a place you chose, “Plan a walk
-      here” opens Plan with that place as your destination. A link can now
-      open SafeRoute on a place, which the app checks as it would a place
-      you searched for; in Safari, Apple's banner for SafeRoute at the top of
-      our neighborhood pages opens the app on the place the page is about,
-      if you have it. On the Live tab, street-camera stills say when they
-      were updated where the camera's server gives the time, or, for New
-      York City's own cameras, that the time is printed on the image.
-    </p>
-  </div>
-</section>
-
-<!-- ══════════ SINCE 1.4.3 ══════════ -->
-<!-- Worded from the 1.4.3 What's New as submitted on 13 November 2026
-     (SafeRouteApp/release-1.4.3/DRAFT-1.4.3-store-and-review.md, hash-matched
-     in the 1.4.3 SUBMITTED record). PUBLISH ONLY ONCE 1.4.3 IS LIVE: until
-     then every card here describes something users of 1.4.2 do not have.
-     Never "live" (owner, 5 Nov 2026: "Area safety", not "live risk"; the
-     crime data covers weeks or months). The complication: "up to a few
-     minutes", never "4 minutes"; "or the Smart Stack" only if device check
-     DF6 keeps it. No screenshot here unless a Release-build Watch shot is
-     taken (store draft, "Screenshots"). The widget card says "a location
-     SafeRoute recorded on your iPhone or iPad in the past 24 hours", never
-     "where you last used SafeRoute", "follows you" or "wherever you are"
-     (the store own-up), and keeps the permission and 10-minute conditions.
-     1 Dec 2026 (prepared for the 1.4.4 release): kept as "Since 1.4.3"
-     below "New in 1.4.4" (was "New in 1.4.3", id new), as 1.4.3 kept
-     1.4.2. Checked against 1.4.4 (a9d4af6): no card changes. The Watch app
-     and the complication are unchanged since v1.4.3-build37; so are the
-     widget's 24-hour limit and 10-minute rule (its tap and "Tap to check
-     again" are in "New in 1.4.4"), the lighting line, Find Help's 20 s
-     (SafePlacesService.requestTimeout) and the emergency-number rules
-     (AppRegion). -->
-<section class="sec" id="since-1-4-3">
-  <div class="wrap">
-    <div class="reveal" style="max-width:62ch">
-      <div class="eyebrow">Since 1.4.3</div>
-      <h2>Area safety on your wrist.</h2>
-      <p class="lede" style="margin-top:18px">
-        Between walks, open SafeRoute on Apple&nbsp;Watch to see the level of
-        reported crime in the 1&nbsp;km around you, and how long ago the watch
-        checked where you are.
-      </p>
-    </div>
-    <div class="cards">
-      <div class="card reveal" style="--i:0">
-        <h3>Area safety on Apple&nbsp;Watch</h3>
-        <p>A risk level and safety index like the Nearby tab's, compared with other parts of your city. You turn it on once on the watch, which first tells you what it sends, and you can turn it off there. It uses the watch's location only while SafeRoute is open on it, and your iPhone looks up the area.</p>
-      </div>
-      <div class="card reveal" style="--i:1">
-        <h3>On your watch face</h3>
-        <p>Add Area safety to a watch face or the Smart Stack to see the latest answer your watch holds for up to a few minutes. It doesn't check by itself: tap it to open SafeRoute and check again.</p>
-      </div>
-      <div class="card reveal" style="--i:2">
-        <h3>A 24-hour limit for the Area Safety widget</h3>
-        <p>The Area Safety widget now shows a score only for the area around a location SafeRoute recorded on your iPhone or iPad in the past 24 hours. If SafeRoute may use your location, it now records it each time you come back to the app, unless the last location it recorded is under 10 minutes old, or it asked iOS for one for the widget in the last 10 minutes. Up to 1.4.2, after a day the widget went on showing the last area with a score that the app or the widget had checked, which could be a place you had only searched for.</p>
-      </div>
-    </div>
-    <p class="also-new reveal">
-      Also in 1.4.3: route cards with crime data say LIGHTING UNKNOWN once our
-      lighting check finds no usable figure for the route, and Find Help on
-      iPhone tells you after 20 seconds, not up to a minute, when it gets no
-      answer. An iPhone whose region is set to Puerto Rico, the US Virgin
-      Islands, Guam, the Northern Mariana Islands or American Samoa now counts
-      as set to the US for the emergency number, and an iPhone set to the US
-      or one of those territories is now offered 911 in Guam, the Northern
-      Mariana Islands and American Samoa.
-    </p>
-  </div>
-</section>
-
-<!-- ══════════ SINCE 1.4.2 ══════════ -->
-<!-- Worded from the 1.4.2 What's New as submitted on 3 November 2026
-     (SafeRouteApp/release-1.4.2/DRAFT-1.4.2-store-and-review.md, hash-matched
-     in SUBMITTED-2026-11-03.md). PUBLISH ONLY ONCE 1.4.2 IS LIVE: until then
-     every card here describes something users of 1.4.1 do not have. The
-     scene-disconnect fix is proved on an iPad simulator only
-     (nav-reconnect-proof; SpringBoard refuses the disconnect on iPhone),
-     and the pocketed-walk device check was waived by the owner on
-     3 November ("build 36 is fine"), not run. So the page says what the
-     code does (a scene disconnect) and, unlike the store text, does not
-     lead with the pocket; add it back only after a pocketed walk on an
-     iPhone with 1.4.2. No screenshot here on purpose: the widget shot carries a
-     safety score, and the next section holds the home-values card (house
-     rule in the next section's comment). The Live section after it has the
-     alerts shot (a Lock Screen widget showing 21/100) as its THIRD row, not
-     next to the card; a reorder that moves that row up breaks the rule.
-     14 Nov 2026 (1.4.3 release, owner): kept as "Since 1.4.2" below
-     "New in 1.4.3" (was "New in 1.4.2", id new), as 1.4.2 kept 1.4/1.4.1.
-     Checked against 1.4.3: no card changes (the 24-hour widget limit is in
-     "New in 1.4.3"; map, list order, guidance and 999 rules unchanged).
-     1 Dec 2026: checked against 1.4.4 (a9d4af6), no card changes either:
-     the widget's only changes are its tap and its prompt ("New in 1.4.4");
-     its map, list order, guidance and the 999 rules are unchanged. -->
-<section class="sec" id="since-1-4-2">
-  <div class="wrap">
-    <div class="reveal" style="max-width:62ch">
-      <div class="eyebrow">Since 1.4.2</div>
-      <h2>Turn-by-turn that keeps going.</h2>
-      <p class="lede" style="margin-top:18px">
-        If iOS disconnects SafeRoute's screen partway through a walk,
-        turn-by-turn guidance now carries on. Before, it could stop until you
-        opened SafeRoute again.
-      </p>
-    </div>
-    <div class="cards">
-      <div class="card reveal" style="--i:0">
-        <h3>Guidance that carries on</h3>
-        <p>Spoken directions, the Live Activity, your Apple&nbsp;Watch, a walk you share with Live location, and arrival all keep going, without SafeRoute planning your route again.</p>
-      </div>
-      <div class="card reveal" style="--i:1">
-        <h3>A new look for the crime map</h3>
-        <p>On Nearby, Plan and the large Home Screen widget, the crime shading now sits under the roads, so roads and place names show over it, and its quietest areas are a warm sand instead of green.</p>
-      </div>
-      <div class="card reveal" style="--i:2">
-        <h3>A clearer widget</h3>
-        <p>The large widget's map now comes from Mapbox, in the same map style as the app's Nearby and Plan maps, and shows the whole 1&nbsp;km area its figures count. The medium and large widgets list the most reported categories first.</p>
-      </div>
-    </div>
-    <p class="also-new reveal">
-      Also in 1.4.2: in the Channel Islands, SafeRoute now offers 999, the
-      islands' emergency number, instead of 112; and starting navigation no
-      longer crashes when Mapbox's routing service has a server error.
-    </p>
-  </div>
-</section>
-
-<!-- ══════════ SCHOOLS AND HOME VALUES (1.4, 1.4.1) ══════════ -->
-<!-- Worded from the 1.4 App Store text (SUBMISSION.md desc-en, whatsnew-en).
-     House rules: never "average"; an owners' estimate is never a "price";
-     no home-value figure or card next to a safety score (the Nearby shot
-     with its 23/100 stays two sections away; its "Schools" and "Home
-     values" are button labels, not figures); never name the publisher of
-     the Canadian figures (its licence bars use in marketing); school
-     pin colour is the stage, never a rating; "15 other US states and DC",
-     never "16 states". No counts here: the app's data is fixed at its
-     version, so a data-fact number (which follows the website's monthly
-     rebuilds) would drift from it. -->
-<section class="sec" id="schools-values">
-  <div class="wrap">
-    <div class="reveal" style="max-width:62ch">
-      <div class="eyebrow">Since 1.4 and 1.4.1</div>
-      <h2>Schools and home values, on the Nearby map.</h2>
-      <p class="lede" style="margin-top:18px">
-        On Nearby, tap Schools or Home values under the crime heatmap to open
-        the full-screen map on that layer; Home values also opens the details
-        of the area you're looking at, or says why it has no figure. School and
-        home-value data is built into
-        the app, so it isn't downloaded as you browse.
-      </p>
-    </div>
-    <div class="cards cards-2">
-      <div class="card card-app reveal" style="--i:0">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg></div>
-        <h3>Schools</h3>
-        <p>Official school data for England, Wales and Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City. Pin colours show the stage, never a rating. Where the publisher allows reuse, a school's details show its Ofsted inspection, its latest ETI report (Northern Ireland) or its Connecticut or Washington rating; for 15 other US states and DC the app links to the state.</p>
-        <a class="card-go" href="/check/?schools" aria-label="Also on the web map: schools">Also on the web map →</a>
-      </div>
-      <div class="card card-app reveal" style="--i:1">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg></div>
-        <h3>Home values</h3>
-        <p>A separate map layer of official figures by area, each with its source and period: median sale prices in England, Wales, Northern Ireland, New York City, Washington DC, Baltimore, Charlotte, Hartford and Minneapolis, and owners' estimates of home value elsewhere in our US cities and in Toronto and Vancouver. None for Mexico City. Colours compare areas within one city or region only.</p>
-        <a class="card-go" href="/check/?prices" aria-label="Also on the web map: home values">Also on the web map →</a>
-      </div>
-    </div>
-    <p class="also-new reveal">
-      Also in 1.4: when the app detects you've arrived, sharing stops and your
-      contact's page says you've arrived. And Spanish throughout, including the
-      widgets and Apple&nbsp;Watch.
-    </p>
-  </div>
-</section>
-
-<!-- ══════════ LIVE ══════════ -->
-<section class="sec" id="live">
-  <div class="wrap">
-    <div class="reveal" style="max-width:62ch">
-      <div class="eyebrow">The Live tab</div>
-      <h2>The city, as it is right now.</h2>
-      <p class="lede" style="margin-top:18px">
-        Crime statistics tell you about last month. The Live tab tells you about
-        tonight — and it only appears in cities whose data is genuinely that fresh.
-      </p>
-    </div>
-
-    <div style="margin-top:clamp(46px,6vw,74px)">
-
-      <div class="row reveal">
-        <div>
-          <span class="tagpill"><i class="dot dot-ember"></i>Recent 911 calls</span>
-          <h3 style="font-size:clamp(24px,2.6vw,30px)">Every call police responded to, still glowing.</h3>
-          <p>
-            A dark, tilted 3D map of your city where each 911 dispatch call burns
-            as an ember — brighter the fresher it is. Tap one to see what was
-            reported and when. Live today in seven US cities: San Francisco's calls
-            land on the map within minutes; Detroit and Cleveland update through
-            the day; Las Vegas, Minneapolis and New Orleans publish overnight or
-            each morning; and Seattle runs a few days behind, so it shows the
-            past week.
-          </p>
-          <p class="note">
-            Dispatch calls are not confirmed crimes, and the app says so on every
-            one. They never touch your safety scores, except in New Orleans, which
-            publishes no crime reports with locations, so its scores use 911 calls
-            for crimes.
-          </p>
-          <p class="note" style="margin-top:10px">
-            Correction, 24 October 2026: until then this note said dispatch calls
-            never touch your safety scores. That was not true for New Orleans,
-            whose scores have used the City's 911 calls for crimes since it was
-            added in June 2026.
-          </p>
-        </div>
-        <div class="row-media">
-          <div class="phone"><img src="assets/shot-live-sf.webp" width="620" height="1347" loading="lazy"
-            alt="San Francisco Live map showing 291 calls police responded to in the last 24 hours"></div>
-        </div>
-      </div>
-
-      <div class="row flip reveal">
-        <div>
-          <span class="tagpill"><i class="dot dot-cam"></i>Street cameras</span>
-          <h3 style="font-size:clamp(24px,2.6vw,30px)">Look down the street before you turn onto it.</h3>
-          <p>
-            In London, tap any of hundreds of Transport for London traffic cameras
-            and watch a short clip refreshed roughly every two minutes — Piccadilly
-            Circus, Oxford Street, Charing Cross Road. New York, Las Vegas, Toronto
-            and Vancouver cameras are in too, with more cities being measured.
-          </p>
-          <p class="note">
-            Public traffic cameras only. Stills and London's clips come through us,
-            so the camera network never sees your device, except New York City
-            DOT's street-corner stills, which your device loads straight from NYC DOT.
-            Live video in New York and Las Vegas plays straight from the transport
-            authority. Powered by TfL Open Data.
-          </p>
-        </div>
-        <div class="row-media">
-          <div class="phone"><img src="assets/shot-clip.webp" width="620" height="1347" loading="lazy"
-            alt="A TfL camera clip of Piccadilly Circus playing inside the SafeRoute app"></div>
-        </div>
-      </div>
-
-      <div class="row reveal">
-        <div>
-          <span class="tagpill"><i class="dot dot-teal"></i>Optional alerts</span>
-          <h3 style="font-size:clamp(24px,2.6vw,30px)">A quiet heads-up. Never a siren.</h3>
-          <p>
-            Turn on one calm notification when you walk into a block where reported
-            incidents run well above the local average — and, in near real-time
-            cities, an occasional background check for serious calls a few streets
-            away. Both are off until you switch them on.
-          </p>
-          <p class="note">
-            Your phone watches the boundaries itself. No push servers, and hard
-            limits so it can never spam you. The check for serious calls does send
-            your position to our server, in the background and when you open the app,
-            and our server's code cuts it to about 1&nbsp;km before using or logging it.
-            In versions up to 1.3.7, iOS waking the app for the heads-up can send your
-            location too.
-          </p>
-        </div>
-        <div class="row-media">
-          <div class="phone"><img src="assets/shot-alerts.webp" width="620" height="1347" loading="lazy"
-            alt="iPhone lock screen showing two calm SafeRoute notifications: an area heads-up and a nearby reported incident"></div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ EVERYDAY ══════════ -->
-<section class="sec">
-  <div class="wrap">
-    <div class="row">
-      <div class="reveal">
-        <div class="eyebrow">Every day</div>
-        <h2>The part you'll use most.</h2>
-        <p class="lede" style="margin-top:18px">
-          Open the app anywhere we cover and read your surroundings in one screen:
-          a 0–100 safety index, what's actually reported nearby, when incidents
-          cluster by time of day, and the 24-hour places you could walk into.
-        </p>
-        <!-- Lit and dark: the app's route row (RouteResultsList, 1.4.1) shows
-             "% LIT", "% DARK" from 15% and "% UNVERIFIED" from 30%, and no
-             lighting at all when 90% or more of the route is unrecorded or
-             the lighting answer is null (lookup failed, copy unavailable;
-             from 1.4.3 the row then reads LIGHTING UNKNOWN: RouteLightingLine, 580f430),
-             and the whole row is hidden where the app has no crime data for
-             the routes (crimeDataMissing, RouteResultsList L478).
-             The backend (lighting.js) matches each 40 m step to the nearest
-             way TAGGED lit or unlit within 25 m; a step with none is unknown,
-             never lit. So "no record nearby", not "no record": an untagged
-             street beside a lit one can count as lit.
-             Widget: no location of its own. From 1.4.3 (8a035d2): a reading only while the app's last fix is
-             under 24 h old (WidgetRequestPolicy.hasRecentFix), then "Open SafeRoute to begin" with no reading
-             (the circular Lock Screen size: an empty gauge and "—"); the app records a fix on each return to
-             the foreground, if it may use the location, unless one, or its last widget request
-             (lastWidgetFixRequestAt), is under 10 min old (LocationService.refreshForWidgetOnReturn).
-             Up to 1.4.2 it kept drawing the last cached
-             reading past a day, which can be a searched area. So "the last location SafeRoute recorded on
-             your iPhone or iPad" (a walk records none as you go, only when you come back to the app,
-             which from 1.4.3 can be mid-walk, or when the watch's Find Help finds no fix from the last
-             minute; a Watch area check records none; and the widget also runs on iPad), never "where
-             you last used SafeRoute" or "wherever you are"; and the permission and 10-minute conditions
-             always go with "each time you come back".
-             From 1.4.4 (cf4eefc, f7459a5): every size carries widgetURL saferoute://here?src=widget, so a
-             tap opens Nearby with a fresh check of here (during a walk, or while Find Help GO plans one,
-             the tab is left alone); with no fix from the last day the widget says "Tap to check again"
-             once the app has ever recorded one (WidgetRequestPolicy.noFixPrompt), "Open SafeRoute to
-             begin" only before; the circular size still draws the empty gauge and "—". -->
-        <div class="cards cards-2" style="margin-top:32px">
-          <div class="card">
-            <h3>Routes scored street by street</h3>
-            <p>Every candidate walking route is scored on severity, proximity and time of day — then you pick.</p>
-          </div>
-          <div class="card">
-            <h3>Lit or dark</h3>
-            <p>Where we have crime data for a route and OpenStreetMap records street lighting along it, the route shows how much of it is lit and, if 15% or more of it is dark, how much is dark. A stretch with no record nearby is never counted as lit, and with too few records, or when they can't be loaded, a route shows no lighting figures and, from version 1.4.3, says LIGHTING UNKNOWN.</p>
-          </div>
-          <div class="card">
-            <h3>Share your walk</h3>
-            <p>Send a live link so someone can watch you get home, with turn-by-turn on iPhone, iPad and Watch. From version 1.4, when the app detects you've arrived, sharing stops and the page says so.</p>
-          </div>
-          <div class="card">
-            <h3>On your Home Screen</h3>
-            <p>The Area Safety widget puts a safety index on your Home Screen or Lock Screen, with what's been reported nearby. It has no location of its own. From version 1.4.3, it shows the area around the last location SafeRoute recorded on your iPhone or iPad: if SafeRoute may use your location, it records it each time you come back to the app, unless the last location it recorded is under 10 minutes old, or it asked iOS for one for the widget in the last 10 minutes. After a day with no new location, the widget shows no score and asks you to open the app (the round Lock Screen widget shows an empty dial with a dash instead); from version 1.4.4 it says “Tap to check again”, and tapping the widget, in any size, opens the app on Nearby and checks where you are. In versions before 1.4.3, after a day it goes on showing the last area with a score that the app or the widget checked, which can be a place you only looked up.</p>
-            <p class="note" style="margin-top:10px">Correction, 14 November 2026: until then this card said the widget shows the last area SafeRoute checked. That was not exact. While the last location the app recorded is under a day old, the widget checks the area around that location, never a place you look up afterwards; and in versions before 1.4.3, once that location is a day old, it shows the last area with a score that the app or the widget checked, which need not be the last area checked.</p>
-          </div>
-        </div>
-      </div>
-      <div class="row-media reveal">
-        <div class="phone"><img src="assets/shot-nearby.webp" width="620" height="1347" loading="lazy"
-          alt="SafeRoute Nearby screen: a 23 out of 100 safety index for City of Westminster, a crime map shaded under the roads with Schools and Home values buttons, and the most reported categories first"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ ON THE WALK ══════════ -->
-<!-- Worded from the App Store text (SUBMISSION.md desc-en: "Apple Watch and
-     Live Activity", "Quick access to help"), checked against the app at
-     2f5b329. The shots are the 1.4 App Store pair:
-     r4-screenshots/en-GB/07-navigation-london (21 October) and
-     watch-01-navigation-glance (the Series 12 retake of 22 October), the same
-     route and figures but not the same second; 1.4.2 retakes neither.
-     Numbers (AppRegion.swift at 624ab18): 999 inside the UK outline, which
-     includes the Isle of Man and, from 1.4.2, Jersey and Guernsey (with
-     Alderney, Sark and Herm); 911 in our North American city boxes, and outside them only when the iPhone's region is
-     US, CA or MX AND the walk is inside 14-84 N, 169-52 W (from 1.3.8;
-     support page section 02; from 1.4.3 also PR, VI, GU, MP, AS, and for
-     those and US, 911 in the Guam/Marianas and American Samoa boxes:
-     AppRegion.inUSPacificTerritory, 580f430), so "most of the rest of North America"
-     (not Panama or Costa Rica, not Nuuk); 112 otherwise, so "most other
-     places", never "everywhere else".
-     Strut Safe: Fri-Sun evenings, London time (StrutSafeService); the
-     button shows CLOSED otherwise, as in the shot. Off-route haptic and
-     banner: the Watch, or the phone's navigation screen while it is on
-     screen (OffRouteToast); nothing on the Lock Screen. The 999 / Strut Safe / HELP
-     buttons sit behind a shield button (SafetyButtonsOverlay), so "tap the
-     shield", never "one tap". -->
-<section class="sec" id="walk">
-  <div class="wrap">
-    <div class="row flip">
-      <div class="reveal">
-        <div class="eyebrow">On the walk</div>
-        <h2>Your next turn on your wrist. Help close at hand.</h2>
-        <p class="lede" style="margin-top:18px">
-          Turn-by-turn walking directions on iPhone, iPad and Apple&nbsp;Watch,
-          with your next turn on the iPhone's Lock Screen too.
-        </p>
-        <div class="cards cards-2" style="margin-top:32px">
-          <div class="card">
-            <h3>Apple Watch and Live Activity</h3>
-            <p>Your next turn, ETA and distance on your wrist, Lock Screen and Dynamic Island, with safety actions one swipe away on the Watch. Drift off your route and you get a discreet haptic and a banner on your Watch, or in the app while it's on screen.</p>
-          </div>
-          <div class="card">
-            <h3>Help, fast</h3>
-            <p>During a walk, tap the shield on the map for your local emergency number, confirmed before it dials: 999 in the UK, the Isle of Man and the Channel Islands; 911 in the US, Canadian and Mexican cities we cover, and in most of the rest of North America if your iPhone's region is set to the US, Canada or Mexico (from version 1.4.3, also Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands or American Samoa), and, from version 1.4.3, in Guam, the Northern Mariana Islands and American Samoa if your iPhone's region is set to the US or one of those five; 112 in most other places. HELP, behind the same shield, finds the nearest hospital, police station or 24-hour shop. In the UK, the Strut Safe volunteer walk-home line is there too, on Friday to Sunday evenings.</p>
-          </div>
-        </div>
-      </div>
-      <div class="row-media reveal">
-        <div class="walk-media">
-          <div class="phone"><img src="assets/shot-nav.webp" width="620" height="1347" loading="lazy"
-            alt="SafeRoute turn-by-turn navigation in Soho, London: turn right in 150 m, with 999, Strut Safe (shown closed) and HELP buttons on the map, 35 minutes and 2.9 km to go"></div>
-          <div class="watch"><img src="assets/shot-watch.webp" width="416" height="496" loading="lazy"
-            alt="The same walk on Apple Watch: turn right in 150 m, 35 minutes, 2.9 km left, and Swipe for safety"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ HONESTY ══════════ -->
-<section class="sec">
-  <div class="wrap">
-    <div class="reveal" style="max-width:62ch">
-      <div class="eyebrow">Honest by design</div>
-      <h2>A safety app that tells you what it doesn't know.</h2>
-      <p class="lede" style="margin-top:18px">
-        Crime data is uneven, late, and different in every city. Most apps hide
-        that. We publish it — and we build so that missing data can never read
-        as good news.
-      </p>
-    </div>
-    <div class="cards">
-      <div class="card reveal" style="--i:0">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-        <h3>Every number says its window</h3>
-        <p>Every page says what period its counts cover, because London's figures cover one month at a time and those of most US cities cover up to a year. A bare count would mislead.</p>
-      </div>
-      <div class="card reveal" style="--i:1">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 20h18L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></div>
-        <h3>No answer ≠ no crime</h3>
-        <p>If a police force publishes nothing or a feed fails, the app says exactly that instead of showing a reassuring empty map.</p>
-      </div>
-      <div class="card reveal" style="--i:2">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16"/><path d="M8 15v-4M13 15V8M18 15v-6"/></svg></div>
-        <h3>We score our own sources</h3>
-        <p>A public transparency index rates every city we cover on what it publishes, how fresh it is and how precise — including where we come off badly.</p>
-      </div>
-    </div>
-    <div style="margin-top:26px" class="reveal">
-      <a class="btn btn-sm btn-ghost" href="/transparency/">Read the transparency index →</a>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ PRIVACY ══════════ -->
-<section class="sec">
-  <div class="wrap">
-    <div class="row flip">
-      <div class="reveal">
-        <div class="eyebrow">Privacy</div>
-        <h2>The safety app that doesn't watch you back.</h2>
-        <p class="lede" style="margin-top:18px">
-          There is no account to make, nothing to sell, and no ads in the app.
-          When the app or this site looks up an area, our server sees the place, not who you are: there is
-          no account, and we don't log your IP address. Camera stills are fetched
-          by us, not by your device, except New York City DOT's street-corner
-          stills, which your device loads straight from NYC DOT; live video in New
-          York and Las Vegas plays straight from the transport authority.
-        </p>
-        <div class="cards cards-2" style="margin-top:30px">
-          <div class="card"><h3>No sign-up</h3><p>Open it and it works. Nothing to create, nothing to remember.</p></div>
-          <div class="card"><h3>Opt-out analytics</h3><p>No searches or coordinates, and in the app only a pseudonymous per-install ID. One switch turns it off in the app; on this website it sets no cookies, never runs if your browser sends Global Privacy Control, and can be <a href="/privacy-choices/">switched off here</a>.</p></div>
-        </div>
-      </div>
-      <div class="row-media reveal">
-        <div class="phone"><img src="assets/shot-alerts-settings.webp" width="620" height="1347" loading="lazy"
-          alt="SafeRoute's About screen in version 1.4: under Alerts, Area heads-up and Fresh incident nearby are on; under Privacy &amp; Support, Usage analytics is on and Mapbox map data is off"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ COVERAGE ══════════ -->
-<section class="sec" id="coverage">
-  <div class="wrap">
-    <div class="reveal" style="max-width:62ch">
-      <div class="eyebrow">Where it works</div>
-      <h2>Live in four countries.</h2>
-      <p class="lede" style="margin-top:18px">
-        Safety scoring is built on each place's own official open crime data.
-        Outside a covered area, routing and search still work — the score simply
-        waits until you're somewhere we cover.
-      </p>
-    </div>
-    <div class="cov">
-      <div class="cov-item reveal" style="--i:0">
-        <div class="n">United Kingdom</div>
-        <h3>Most of the UK</h3>
-        <p>England, Wales &amp; Northern Ireland via data.police.uk — every local force that publishes street-level crime, which is all but Greater Manchester. Scotland doesn't publish. Plus TfL street cameras across London.</p>
-      </div>
-      <div class="cov-item reveal" style="--i:1">
-        <div class="n">United States · 26 cities</div>
-        <h3>Coast to coast</h3>
-        <p>New York · Los Angeles · Chicago · Houston · Dallas · Fort Worth · Philadelphia · San Diego · San Francisco · Washington D.C. · Boston · Seattle · Denver · Detroit · Baltimore · Las Vegas · Memphis · Nashville · Charlotte · Minneapolis · Cleveland · Kansas City · New Orleans · Tucson · Long Beach · Hartford</p>
-      </div>
-      <div class="cov-item reveal" style="--i:2">
-        <div class="n">Canada</div>
-        <h3>Toronto &amp; Vancouver</h3>
-        <p>Toronto Police Service and Vancouver Police open data — with Toronto and Vancouver city traffic cameras in the app.</p>
-      </div>
-      <div class="cov-item reveal" style="--i:3">
-        <div class="n">Mexico</div>
-        <h3>Mexico City</h3>
-        <p>FGJ investigation-folder data for all 16 alcaldías, served through the open Hoyo de Crimen API.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ LOOKUP ══════════ -->
+<!-- ══════════ ON THE WEB ══════════ -->
 <section class="sec" id="on-the-web">
   <div class="wrap">
-    <div class="reveal" style="max-width:62ch">
-      <div class="eyebrow">No app needed</div>
-      <h2>The map, the schools, the neighborhoods — all in your browser.</h2>
-      <p class="lede" style="margin-top:18px">
-        Everything here is free on the web with no sign-up, built from the same
-        official data the app routes on.
-      </p>
-    </div>
-    <div class="cards cards-4">
-      <a class="card card-link reveal" style="--i:0" href="/check/">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
-        <h3>Map</h3>
-        <p>Type any street, neighborhood or landmark and see its safety index on a recent crime heatmap — most of the UK (England, Wales, Northern Ireland), 26 US cities, Toronto, Vancouver and Mexico City.</p>
-        <span class="card-also">Also in the app</span>
-        <span class="card-go">Open the map →</span>
-      </a>
-      <a class="card card-link reveal" style="--i:1" href="/check/?schools">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg></div>
-        <h3>Schools</h3>
-        <!-- The count and the places are schools/data/tiles/index.json's own,
+    <h2>More in your browser</h2>
+    <div class="links">
+      <a href="/safety/"><h3>Neighborhood reports</h3><p><span data-fact="areas">2,575</span> pages across <span data-fact="cities">26</span> cities: what gets reported and, where the data includes times, when.</p></a>
+      <a href="/tonight/"><h3>Tonight</h3><p>What police were sent to over the last day to the last week, in the US cities that publish it.</p></a>
+      <!-- The count and the places are schools/data/tiles/index.json's own,
              copied by tools/sync-site-facts.mjs. "Where the map has one":
              Ofsted (England's state schools), ETI (Northern Ireland) and, for
              US states, only Connecticut and Washington, the states that
@@ -850,27 +230,12 @@
              Wales (Estyn) and private schools in England and Northern Ireland
              have none on the map; Missouri, Minnesota, Ontario, British
              Columbia and Mexico publish none. -->
-        <p><span data-fact="schools">50,504</span> schools across <span data-fact="schools-where">England, Wales, Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City</span>, state and private — stage, size and, where the map has one, the official inspection or rating (for US states, only where the state allows its reuse). Search any address to see the schools around it.</p>
-        <span class="card-also">Also in the app from 1.4</span>
-        <span class="card-go">Find schools →</span>
-      </a>
-      <a class="card card-link reveal" style="--i:2" href="/safety/">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg></div>
-        <h3>Neighborhood reports</h3>
-        <p><span data-fact="areas">2,575</span> in-depth safety pages across <span data-fact="cities">26</span> cities — crime maps, what gets reported and, where the data SafeRoute reads includes incident times, when it happens.</p>
-        <span class="card-go">Browse reports →</span>
-      </a>
-      <a class="card card-link reveal" style="--i:3" href="/tonight/">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></div>
-        <h3>Tonight</h3>
-        <p>Live police dispatch maps for the US cities that publish fast enough — what officers were sent to over the last day to the last week, depending on the city.</p>
-        <span class="card-also">Also in the app</span>
-        <span class="card-go">See tonight →</span>
-      </a>
+      <a href="/check/?schools"><h3>Schools</h3><p><span data-fact="schools">50,504</span> schools in <span data-fact="schools-where">England, Wales, Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City</span>.</p></a>
+      <a href="/check/?prices"><h3>Home values</h3><p>Official figures by area, each with its source and date.</p></a>
     </div>
 
-    <div class="lookup-box reveal" style="margin-top:22px">
-      <label for="hl-q" style="font-family:var(--mono);font-size:11px;letter-spacing:.13em;
+    <div class="lookup-box" style="margin-top:22px">
+      <label for="hl-q" style="font-family:var(--mono);font-size:.75rem;letter-spacing:.13em;
              text-transform:uppercase;color:var(--text-3);display:block;margin-bottom:9px">
         Search the neighborhood reports</label>
       <input id="hl-q" type="search" autocomplete="off" spellcheck="false"
@@ -894,22 +259,66 @@
   </div>
 </section>
 
-<!-- ══════════ FINAL ══════════ -->
-<section class="sec final">
+<!-- ══════════ THE APP ══════════ -->
+<!-- A summary only. Each claim's detail, limits and dated corrections are on
+     /whats-new/; change them there first. -->
+<section class="sec" id="app">
   <div class="wrap">
-    <div class="reveal">
-      <h2>Know the street. Choose the route. Walk home.</h2>
-      <p class="lede" style="margin:18px auto 0;text-align:center">
-        Free on the App Store. Nothing to sign up for.
-      </p>
-      <div class="btnrow">
-        <a class="btn btn-lg btn-fill" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-home&mt=8">Download SafeRoute</a>
-        <a class="btn btn-lg btn-ghost" href="/check/">Try it in the browser</a>
+    <h2>The app, for the walk itself</h2>
+    <ul class="plain">
+      <li><b>Compare walks.</b> See the reported incidents and mapped lighting on each before you pick.</li>
+      <li><b>Directions</b> on iPhone, iPad and Apple&nbsp;Watch.</li>
+      <li><b>Share your walk</b> with a live link, so someone can watch you get home.</li>
+      <li><b>Help.</b> Your local emergency number, and the nearest hospital, police station or 24-hour shop.</li>
+      <li><b>Recent 911 calls and street cameras</b> in the cities that publish them.</li>
+    </ul>
+    <p style="margin-top:22px"><a class="btn btn-sm btn-ghost" href="/whats-new/">How it all works, and what’s new →</a></p>
+  </div>
+</section>
+
+<!-- ══════════ HONESTY ══════════ -->
+<section class="sec">
+  <div class="wrap">
+    <h2>What it can’t tell you</h2>
+    <ul class="plain">
+      <li><b>No data doesn’t mean no crime.</b> If a police force publishes nothing, or a feed fails, we say so.</li>
+      <li><b>Counts cover different periods.</b> Every page says what period its counts cover: one month in the UK, up to a year in most US cities.</li>
+      <li><b>Not every crime is reported,</b> and busy places report more. Compare places in the same city only.</li>
+    </ul>
+    <p class="lede" style="margin-top:18px;font-size:1rem">Privacy: no account and no cookies, and we don’t log your IP address. Visits are counted without them, and you can <a href="/privacy-choices/">switch that off here</a>.
+      <a href="/transparency/">See how good each city’s data is</a>.</p>
+  </div>
+</section>
+
+<!-- ══════════ COVERAGE ══════════ -->
+<section class="sec" id="coverage">
+  <div class="wrap">
+    <h2>Where it works</h2>
+    <div class="cov">
+      <div class="cov-item">
+        <div class="n">United Kingdom</div>
+        <h3>Most of the UK</h3>
+        <p>England, Wales &amp; Northern Ireland via data.police.uk — every local force that publishes street-level crime, which is all but Greater Manchester. Scotland doesn't publish. Plus TfL street cameras across London.</p>
       </div>
-      <p class="fineprint" style="margin-top:18px">iPhone · iPad · Apple&nbsp;Watch</p>
+      <div class="cov-item">
+        <div class="n">United States · 26 cities</div>
+        <h3>Coast to coast</h3>
+        <p>New York · Los Angeles · Chicago · Houston · Dallas · Fort Worth · Philadelphia · San Diego · San Francisco · Washington D.C. · Boston · Seattle · Denver · Detroit · Baltimore · Las Vegas · Memphis · Nashville · Charlotte · Minneapolis · Cleveland · Kansas City · New Orleans · Tucson · Long Beach · Hartford</p>
+      </div>
+      <div class="cov-item">
+        <div class="n">Canada</div>
+        <h3>Toronto &amp; Vancouver</h3>
+        <p>Toronto Police Service and Vancouver Police open data — with Toronto and Vancouver city traffic cameras in the app.</p>
+      </div>
+      <div class="cov-item">
+        <div class="n">Mexico</div>
+        <h3>Mexico City</h3>
+        <p>FGJ investigation-folder data for all 16 alcaldías, served through the open Hoyo de Crimen API.</p>
+      </div>
     </div>
   </div>
 </section>
+
 </main>
 
 <footer>
@@ -930,12 +339,14 @@
         <h2>Product</h2>
         <a href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-home&mt=8">Download on the App Store</a>
         <a href="/check/">Map</a>
+        <a href="/walk-preview/">Preview a walk</a>
         <a href="/tonight/">Tonight's calls</a>
         <a href="/safety/">Neighborhood safety index</a>
         <a href="/transparency/">Crime-data transparency index</a>
       </div>
       <div class="fcol">
         <h2>More</h2>
+        <a href="/whats-new/">What’s new in the app</a>
         <a href="https://minhajk21.github.io/saferoute-support/">Support</a>
         <a href="https://minhajk21.github.io/saferoute-privacy/">Privacy policy</a>
         <a href="mailto:minhaj@safe-route.app">minhaj@safe-route.app</a>
@@ -959,18 +370,8 @@
 </script>
 
 <script>
-  /* scroll reveal */
-  (function(){
-    var els = document.querySelectorAll('.reveal');
-    if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in')}); return; }
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
-      });
-    },{threshold:.1,rootMargin:'0px 0px -6% 0px'});
-    els.forEach(function(e){io.observe(e)});
-    document.querySelectorAll('.hero .reveal').forEach(function(e){ e.classList.add('in'); });
-  })();
+  /* Links to sections that moved to /whats-new/ still arrive. */
+  if (/^#(new|since-1-4-3|since-1-4-2|schools-values|live|walk)$/.test(location.hash)) location.replace('/whats-new/' + location.hash);
 
   /* Safety-index lookup — fetched lazily on first focus, degrades to city links. */
   (function(){
@@ -979,7 +380,7 @@
     var out  = document.getElementById('hl-out');
     var note = document.getElementById('hl-note');
     var noteDefault = note.textContent;
-    var BAND = { low:'#43C46A', moderate:'#E8A33D', elevated:'#E8763D', high:'#FF5A4D' };
+    var BAND = { low:1, moderate:1, elevated:1, high:1 };
     var IDX = null, loading = false, failed = false;
 
     function load(){
@@ -1001,14 +402,20 @@
         var xs = x.n.toLowerCase().indexOf(q) === 0, ys = y.n.toLowerCase().indexOf(q) === 0;
         return xs === ys ? y.v - x.v : (xs ? -1 : 1);
       });
-      note.textContent = hits.length ? hits.length + ' match' + (hits.length === 1 ? '' : 'es') + ' · scores are calibrated per city — compare areas, not cities' : 'No match — try another spelling.';
+      note.textContent = hits.length ? hits.length + ' match' + (hits.length === 1 ? '' : 'es') + ' · compare areas in the same city only' : 'None of our neighborhood reports has that name.';
       hits.slice(0, 6).forEach(function(a){
         var li = document.createElement('li'), el = document.createElement('a');
         el.href = '/safety/' + a.c + '/' + a.s + '/';
         el.innerHTML = '<span>' + a.n + ' <span class="lk-where">' + a.cn + '</span></span>' +
-                       '<span class="lk-score" style="color:' + (BAND[a.b] || '#F3F7FA') + '">' + a.v + '<span class="of">\u002F100</span></span>';
+                       '<span class="lk-score" style="color:' + (BAND[a.b] ? 'var(--band-' + a.b + ')' : 'var(--ink)') + '">' + a.v + '<span class="of">\u002F100</span></span>';
         li.appendChild(el); out.appendChild(li);
       });
+      // The reports cover 26 cities; the Map covers far more (Nottingham, or a
+      // street). Nothing is sent until this link is pressed.
+      var more = document.createElement('li'), go = document.createElement('a');
+      go.href = '/check/#q=' + encodeURIComponent(inp.value.trim());
+      go.textContent = 'Check “' + inp.value.trim() + '” on the Map →';
+      more.appendChild(go); out.appendChild(more);
     }
 
     inp.addEventListener('focus', load, { once: true });
