@@ -139,7 +139,7 @@ test('patrol: said wherever such figures are shown, and only there', () => {
   }
 });
 test('every hub explains the score, and its area pages point there', () => {
-  for (const city of Object.keys(BUSY)) assert.match(page(city), /<h3 id="how-the-score-works">/, city);
+  for (const city of Object.keys(BUSY)) assert.match(page(city), /<h3 id="how-the-score-works" style="scroll-margin-top:/, city);
   const bad = areas.filter(x => !x.html.includes(`/safety/${x.city}/#how-the-score-works`)).map(x => x.slug);
   assert.deepEqual(bad, []);
 });

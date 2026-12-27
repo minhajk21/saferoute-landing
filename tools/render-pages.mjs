@@ -1934,7 +1934,7 @@ function renderCity(citySlug) {
   const varies = areas.some(a => (a.breakdown || []).some(c => c.weight !== weights.find(w => w[0] === c.category)?.[1]));
   const byWeight = [...new Set(weights.map(w => w[1]))].map(w => `<tr><td class="n">${w}</td><td>${weights.filter(x => x[1] === w).map(x => esc(catName(x[0], cfg))).join(', ')}</td></tr>`).join('');
   const counted = cfg.reportsNoun === 'calls' ? 'Calls' : 'Incidents';
-  const howScored = `<h3 id="how-the-score-works">How the score works</h3>
+  const howScored = `<h3 id="how-the-score-works" style="scroll-margin-top:84px">How the score works</h3>
 <p style="font-size:15.5px;color:var(--ink-2)">Serious crimes count for more. Each ${cfg.reportsNoun === 'calls' ? 'call' : 'report'} adds this many points:</p>
 <table class="rank"><thead><tr><th style="text-align:right">Points</th><th>Type</th></tr></thead><tbody>${byWeight}</tbody></table>
 <p style="font-size:15.5px;color:var(--ink-2)">${varies ? `In ${cfg.hubName} a few types count for more when the police record marks the ${usDates(cfg) ? 'offense' : 'offence'} as more serious. ` : ''}The points within 1 km of the ${cfg.centre} are added up per square ${usDates(cfg) ? 'kilometer' : 'kilometre'} and per 30 days, then turned into 0–100 on a scale set for ${esc(cfg.hubName)}, so that a typical ${cfg.areaWord} lands near the middle.${weights.some(w => w[0] === 'other-crime') ? ` “Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.` : ''}${violent.note ? ` ${violent.note}` : ''}</p>`;
