@@ -131,6 +131,13 @@ jobs:
             fi
           done
 
+      # The builders above put every centre back in the middle of its boundary,
+      # which for 41 areas is where hardly anyone lives. This moves those onto
+      # the homes again (tools/data/homes.json, from tools/audit-homes.mjs).
+      # Before the data and the basemaps, which are fetched for the centre.
+      - name: Put the centres back on the homes
+        run: node tools/centre-on-homes.mjs
+
       - name: Refresh safety data (paced against prod backend)
         env:
           SAFEROUTE_API_KEY: ${{ secrets.SAFEROUTE_API_KEY }}

@@ -17,6 +17,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mapFits } from './centre-on-homes.mjs';
 import { tmpdir } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -194,9 +195,10 @@ async function buildArea(a) {
 let done = 0, skipped = 0; const failed = [];
 for (const a of gaz.areas) {
   const file = join(outDir, `${a.slug}.json`);
-  if (!FORCE && existsSync(file)) { skipped++; continue; }
+  // Drawn around another centre: the area has moved since (centre-on-homes.mjs).
+  if (!FORCE && existsSync(file) && mapFits(CITY, a, JSON.parse(readFileSync(file)))) { skipped++; continue; }
   try {
-    const b = await buildArea(a);
+    const b = { at: { lat: a.lat, lng: a.lng }, ...await buildArea(a) };
     writeFileSync(file, JSON.stringify(b));
     done++;
     if (done % 10 === 0) console.log(`  ${done} built (${gaz.areas.length - done - skipped} left)`);

@@ -331,8 +331,8 @@
     {
       "name": "New Aurora - English Turn",
       "slug": "new-aurora-english-turn",
-      "lat": 29.903159,
-      "lng": -89.940121,
+      "lat": 29.915851,
+      "lng": -89.982319,
       "borough": "New Orleans"
     },
     {
@@ -422,8 +422,8 @@
     {
       "name": "Tall Timbers - Brechtel",
       "slug": "tall-timbers-brechtel",
-      "lat": 29.909971,
-      "lng": -90.010491,
+      "lat": 29.902971,
+      "lng": -89.99744,
       "borough": "New Orleans"
     },
     {
@@ -464,8 +464,8 @@
     {
       "name": "Village de l'Est",
       "slug": "village-de-lest",
-      "lat": 30.0575,
-      "lng": -89.9265,
+      "lat": 30.038985,
+      "lng": -89.915864,
       "borough": "New Orleans"
     },
     {

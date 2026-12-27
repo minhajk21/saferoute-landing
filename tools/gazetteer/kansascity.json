@@ -58,8 +58,8 @@
     {
       "name": "Barry Harbour",
       "slug": "barry-harbour",
-      "lat": 39.233479,
-      "lng": -94.606623,
+      "lat": 39.237192,
+      "lng": -94.599631,
       "borough": "Line Creek"
     },
     {
@@ -590,8 +590,8 @@
     {
       "name": "Highview Estates",
       "slug": "highview-estates",
-      "lat": 38.951833,
-      "lng": -94.447678,
+      "lat": 38.944416,
+      "lng": -94.457554,
       "borough": "Little Blue Valley"
     },
     {
@@ -758,8 +758,8 @@
     {
       "name": "Little Blue",
       "slug": "little-blue",
-      "lat": 38.990747,
-      "lng": -94.412784,
+      "lat": 38.977257,
+      "lng": -94.397839,
       "borough": "Little Blue Valley"
     },
     {
@@ -1290,8 +1290,8 @@
     {
       "name": "Shoal Creek",
       "slug": "shoal-creek",
-      "lat": 39.272234,
-      "lng": -94.501251,
+      "lat": 39.27498,
+      "lng": -94.476789,
       "borough": "Shoal Creek Valley"
     },
     {

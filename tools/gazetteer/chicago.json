@@ -370,8 +370,8 @@
    "slug": "forest-glen",
    "borough": "Chicago",
    "areaNum": "12",
-   "lat": 41.993931,
-   "lng": -87.758356,
+   "lat": 41.991379,
+   "lng": -87.742421,
    "neighbors": [
     "jefferson-park",
     "north-park",
@@ -820,8 +820,8 @@
    "slug": "ohare",
    "borough": "Chicago",
    "areaNum": "76",
-   "lat": 41.975555,
-   "lng": -87.893495,
+   "lat": 41.97264,
+   "lng": -87.842269,
    "neighbors": [
     "norwood-park",
     "edison-park",

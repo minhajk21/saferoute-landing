@@ -192,8 +192,8 @@
    "name": "Coastal San Pedro",
    "slug": "coastal-san-pedro",
    "borough": "Los Angeles",
-   "lat": 33.730335,
-   "lng": -118.282608,
+   "lat": 33.721341,
+   "lng": -118.293868,
    "centroidOrig": {
     "lat": 33.719132,
     "lng": -118.294776
@@ -375,8 +375,8 @@
    "name": "Encino",
    "slug": "encino",
    "borough": "Los Angeles",
-   "lat": 34.160741,
-   "lng": -118.478181,
+   "lat": 34.172652,
+   "lng": -118.521133,
    "centroidOrig": {
     "lat": 34.157254,
     "lng": -118.500179
@@ -535,8 +535,8 @@
    "name": "Harbor Gateway North",
    "slug": "harbor-gateway-north",
    "borough": "Los Angeles",
-   "lat": 33.911079,
-   "lng": -118.281778,
+   "lat": 33.925599,
+   "lng": -118.281955,
    "neighbors": [
     "empowerment-congress-southeast",
     "watts",
@@ -549,8 +549,8 @@
    "name": "Harbor Gateway South",
    "slug": "harbor-gateway-south",
    "borough": "Los Angeles",
-   "lat": 33.85589,
-   "lng": -118.297492,
+   "lat": 33.82739,
+   "lng": -118.305088,
    "centroidOrig": {
     "lat": 33.848168,
     "lng": -118.299067
@@ -925,8 +925,8 @@
    "name": "Northridge West",
    "slug": "northridge-west",
    "borough": "Los Angeles",
-   "lat": 34.238149,
-   "lng": -118.556249,
+   "lat": 34.245514,
+   "lng": -118.544421,
    "centroidOrig": {
     "lat": 34.25436,
     "lng": -118.549419
@@ -1390,8 +1390,8 @@
    "name": "Westchester/Playa",
    "slug": "westchester-playa",
    "borough": "Los Angeles",
-   "lat": 33.945366,
-   "lng": -118.402201,
+   "lat": 33.974134,
+   "lng": -118.418689,
    "centroidOrig": {
     "lat": 33.953967,
     "lng": -118.408641

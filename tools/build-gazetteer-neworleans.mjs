@@ -25,10 +25,11 @@
 // ONE CENTROID IS MOVED. Several eastern NSAs are mostly wetland with the
 // houses pushed into one corner, so the largest-ring centroid lands in open
 // marsh and scores an empty circle. Village de l'Est is the case that matters:
-// its geometric centre is a mile out in the marsh (0 dispatches), while the
-// Versailles settlement it actually names — the Vietnamese-American community
-// around Alcee Fortier Blvd — is built-up and does have a record. The override
-// below is asserted to be INSIDE the polygon at build time, so this can move a
+// its geometric centre is a mile out in the marsh (0 dispatches). Until 27
+// December 2026 the override put it at 30.0575, -89.9265 and called that the
+// Versailles settlement off Alcee Fortier Blvd; it was 2.7 km from it, and its
+// circle held 9% of the residents. It is now where the most of them live within
+// 1 km. The override below is asserted to be INSIDE the polygon at build time, so this can move a
 // centre to where people are but can never move it to another neighborhood.
 //
 // WHAT IS DELIBERATELY *NOT* DROPPED: the former public-housing developments
@@ -94,7 +95,7 @@ const NOT_A_NEIGHBOURHOOD = /^(U\.?S\.? NAVAL BASE|LAKE CATHERINE)\b/i;
 // name → [lng, lat] of the built-up core, for areas whose geometric centre is
 // uninhabited. Verified point-in-polygon below; a miss is a hard build error.
 const CENTROID_OVERRIDE = new Map([
-  ['VILLAGE DE LEST', [-89.9265, 30.0575]],   // Versailles, off Alcee Fortier Blvd
+  ['VILLAGE DE LEST', [-89.915864, 30.038985]],   // the most residents within 1 km (tools/audit-homes.mjs)
 ]);
 
 /// Ray-cast point-in-polygon, used only to prove an override is honest.
