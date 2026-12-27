@@ -1216,12 +1216,29 @@ const CAT_NAMES = {
 };
 const usDates = cfg => cfg.centre === 'center';   // American spelling, dates and miles
 const US_NAMES = { 'sexual-offences': 'Sexual offenses' };
-const catName = (c, cfg) => (cfg && usDates(cfg) && US_NAMES[c]) || CAT_NAMES[c] || c.replace(/-/g, ' ').replace(/^./, ch => ch.toUpperCase());
+// The UK's own name for the row: data.police.uk puts sexual offences in it, and
+// a table with only "Violent crime" would read as if there were none.
+const UK_NAMES = { 'violent-crime': 'Violence and sexual offences' };
+const catName = (c, cfg) => (cfg?.uk && UK_NAMES[c]) || (cfg && usDates(cfg) && US_NAMES[c]) || CAT_NAMES[c] || c.replace(/-/g, ' ').replace(/^./, ch => ch.toUpperCase());
 // A category row's plain name inside a sentence, and the two groups the prose adds up.
 const VIOLENT = ['violent-crime', 'robbery', 'sexual-offences'];
 const PATROL = ['public-order', 'drugs', 'possession-of-weapons'];
 const PROPERTY = ['burglary', 'vehicle-crime', 'other-theft', 'shoplifting', 'bicycle-theft', 'theft-from-the-person', 'criminal-damage-arson'];
+/**
+ * Which violent categories a city's data really has, for sentences that add them
+ * up, and what to say where sexual offences are missing: Toronto, Vancouver and
+ * Denver publish none we can place, Boston and Dallas a handful among thousands
+ * of assaults. Adding them up by name there would claim a count nobody published.
+ */
+function violentGroup(cfg, areas) {
+  const total = c => areas.reduce((s, a) => s + countOf(a, [c]), 0);
+  const sexual = total('sexual-offences'), scarce = !cfg.uk && sexual < 0.01 * total('violent-crime');
+  const names = VIOLENT.filter(c => total(c) > 0 && !(scarce && c === 'sexual-offences')).flatMap(c => cfg.uk && c === 'violent-crime' ? ['violence', 'sexual offences'] : catName(c, cfg).toLowerCase());
+  const word = catName('sexual-offences', cfg).toLowerCase();
+  return { names, note: scarce ? `The police data used here has ${sexual ? 'very few' : 'no'} ${word}. That does not mean there were ${sexual ? 'few' : 'none'}.` : '' };
+}
 const countOf = (a, cats) => (a.breakdown || []).filter(c => cats.includes(c.category)).reduce((s, c) => s + c.count, 0);
+const listed = (names, word) => names.length > 1 ? `${names.slice(0, -1).join(', ')} ${word} ${names.at(-1)}` : names[0] ?? '';
 const pctOf = (n, total) => { const v = 100 * n / Math.max(1, total); return n && v < 1 ? 'under 1%' : `${Math.round(v)}%`; };
 // Areas with the same score share a rank: 248 London wards have 54 different scores.
 const rankWord = r => `${r.tied ? 'joint ' : ''}${ord(r.n)}`;
@@ -1546,7 +1563,7 @@ function todSVG(a, cfg, label = `When ${cfg.incidentNoun ?? 'reported incidents'
 
 // ── prose (deterministic from data — the content IS the data) ───────────────
 function makeProse(a, ctx) {
-  const { cfg, bySlug, rankOf, median, count, windowDays, through, lateral } = ctx;
+  const { cfg, bySlug, rankOf, median, count, windowDays, through, lateral, violentNames } = ctx;
   const place = rankOf.get(a.slug), rank = place.n;
   const diff = a.safetyScore - median;
   // The largest by count, not the backend's first (count x severity weight):
@@ -1626,8 +1643,8 @@ function makeProse(a, ctx) {
     const property = countOf(a, PROPERTY), violent = countOf(a, VIOLENT);
     mix = PROPERTY.includes(top.category) && property / Math.max(1, a.totalIncidents) > 0.5
       ? `Property crime is ${pctOf(property, a.totalIncidents)} of ${reports} here; <strong>${topName.toLowerCase()}</strong> alone is ${topShare}%. ${violent
-        ? `Violent crime, robbery and ${catName('sexual-offences', cfg).toLowerCase()} together are ${pctOf(violent, a.totalIncidents)}.`
-        : `None are for violent crime, robbery or ${catName('sexual-offences', cfg).toLowerCase()}.`} Every category is listed below.`
+        ? `${listed(violentNames, 'and').replace(/^./, c => c.toUpperCase())} ${violentNames.length > 1 ? 'together are' : 'is'} ${pctOf(violent, a.totalIncidents)}.`
+        : `None are for ${listed(violentNames, 'or')}.`} Every category is listed below.`
       : `The largest ${cfg.recordedWord ?? 'reported'} category here is <strong>${topName.toLowerCase()}</strong> (${topShare}% of ${reports}: ${fmt(top.count)} of ${fmt(a.totalIncidents)}). Every category is listed below.`;
     const patrol = countOf(a, PATROL);
     if (patrol * 3 > a.totalIncidents) mix += ` Public order, drugs and weapons make up ${pctOf(patrol, a.totalIncidents)} of ${reports} here. Those figures partly show where police patrol, not only where harm is done.`;
@@ -1802,6 +1819,7 @@ const cta = (name) => `<div class="cta">
 // ── render one city (pages + hub); returns summary for root/sitemap ─────────
 function renderCity(citySlug) {
   const cfg = CITIES[citySlug];
+  if (cfg) cfg.uk = SLUG_TO_REGION[citySlug] === 'uk';
   const gazFile = join(ROOT, 'tools', 'gazetteer', `${citySlug}.json`);
   const cacheDir = join(ROOT, 'tools', 'data-cache', citySlug);
   if (!cfg || !existsSync(gazFile) || !existsSync(cacheDir)) return null;
@@ -1867,6 +1885,7 @@ function renderCity(citySlug) {
   const apart = a => Boolean(a.fetchedAt && usual) && Math.abs(Date.parse(a.fetchedAt) - Date.parse(usual)) > 2 * 86_400_000;
   const together = areas.filter(a => !apart(a));
   const patrol = areas.some(a => countOf(a, PATROL) > 0);
+  const violent = violentGroup(cfg, areas);
   // What part of the residents the circle holds: tools/audit-homes.mjs.
   const homes = new Map(areas.map(a => [a.slug, homesInside(citySlug, a.slug, a)]));
   const misses = a => homes.get(a.slug)?.share < 0.5;
@@ -1918,7 +1937,7 @@ function renderCity(citySlug) {
   const howScored = `<h3 id="how-the-score-works">How the score works</h3>
 <p style="font-size:15.5px;color:var(--ink-2)">Serious crimes count for more. Each ${cfg.reportsNoun === 'calls' ? 'call' : 'report'} adds this many points:</p>
 <table class="rank"><thead><tr><th style="text-align:right">Points</th><th>Type</th></tr></thead><tbody>${byWeight}</tbody></table>
-<p style="font-size:15.5px;color:var(--ink-2)">${varies ? `In ${cfg.hubName} a few types count for more when the police record marks the ${usDates(cfg) ? 'offense' : 'offence'} as more serious. ` : ''}The points within 1 km of the ${cfg.centre} are added up per square ${usDates(cfg) ? 'kilometer' : 'kilometre'} and per 30 days, then turned into 0–100 on a scale set for ${esc(cfg.hubName)}, so that a typical ${cfg.areaWord} lands near the middle.${weights.some(w => w[0] === 'other-crime') ? ` “Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.` : ''}</p>`;
+<p style="font-size:15.5px;color:var(--ink-2)">${varies ? `In ${cfg.hubName} a few types count for more when the police record marks the ${usDates(cfg) ? 'offense' : 'offence'} as more serious. ` : ''}The points within 1 km of the ${cfg.centre} are added up per square ${usDates(cfg) ? 'kilometer' : 'kilometre'} and per 30 days, then turned into 0–100 on a scale set for ${esc(cfg.hubName)}, so that a typical ${cfg.areaWord} lands near the middle.${weights.some(w => w[0] === 'other-crime') ? ` “Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.` : ''}${violent.note ? ` ${violent.note}` : ''}</p>`;
   const gapNote = gap ? `\n<p class="notice">${gap.text}</p>` : '';
 
   // LATERAL LINKS. Only ten gazetteers carry a `neighbors` list, so in the
@@ -1945,7 +1964,7 @@ function renderCity(citySlug) {
     }
     return out;
   })();
-  const ctx = { cfg, bySlug, rankOf, median, count: areas.length, windowDays, through, lateral };
+  const ctx = { cfg, bySlug, rankOf, median, count: areas.length, windowDays, through, lateral, violentNames: violent.names };
 
   // Group into districts once, up front: the area pages need it for their
   // breadcrumb, the city hub needs it to link its section headings, and the
@@ -2051,8 +2070,11 @@ function renderCity(citySlug) {
       const share = Math.round(100 * c.count / Math.max(1, a.totalIncidents));
       return `<tr><td>${esc(catName(c.category, cfg))}</td><td style="width:38%"><div class="sharebar"><i style="width:${share}%"></i></div></td><td class="n">${fmt(c.count)} · ${pctOf(c.count, a.totalIncidents)}</td></tr>`;
     }).join('');
-    const otherNote = (a.breakdown || []).some(c => c.category === 'other-crime')
-      ? `\n<p style="font-size:14px;color:var(--ink-3);margin-top:8px">“Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.</p>` : '';
+    const rowNotes = [
+      (a.breakdown || []).some(c => c.category === 'other-crime') ? `“Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.` : '',
+      violent.note,
+    ].filter(Boolean).join(' ');
+    const otherNote = rowNotes ? `\n<p style="font-size:14px;color:var(--ink-3);margin-top:8px">${rowNotes}</p>` : '';
     const h = homes.get(a.slug);
     const homesNote = !h ? '' : [
       h.share < 0.5 ? `<p class="notice"><strong>This is not the whole of ${esc(a.name)}.</strong> The index covers 1 km around one point, and ${h.share < 0.01 ? 'almost none' : `only about ${Math.round(h.share * 100)}%`} of the area’s residents live inside that circle. Streets elsewhere in ${esc(a.name)} may be quite different.</p>` : '',
@@ -2088,7 +2110,7 @@ function renderCity(citySlug) {
   </div>
 </div>
 <p class="recency-chip">DATA THROUGH ${through.toUpperCase()}${windowPhrase(areaDays) ? ` · ${windowPhrase(areaDays).replace(/^the month$/, '1 month').replace(/^the /, '').toUpperCase()} OF DATA` : ''}</p>
-<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">The 0–100 scale is calibrated to ${esc(cfg.name)} — a typical ${esc(cfg.name)} ${cfg.areaWord} sits near ${median}. It ranks ${esc(a.name)} against other ${cfg.areaWordPlural} here, and cannot be read against a score in another city. It counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per resident.${isBusy(citySlug, a.slug) ? ' Many more people pass through here than live here, so a high count reflects crowds as well as risk.' : ''}${small}</p>${homesNote}${gapNote}
+<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">The 0–100 scale is calibrated to ${esc(cfg.name)} — a typical ${esc(cfg.name)} ${cfg.areaWord} sits near ${median}. It ranks ${esc(a.name)} against other ${cfg.areaWordPlural} here, and cannot be read against a score in another city. It counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per resident.${isBusy(citySlug, a.slug) ? ' Many people come here who do not live here, so a high count reflects crowds as well as risk.' : ''}${small}</p>${homesNote}${gapNote}
 
 ${p.mix ? `<p>${p.mix}</p>` : ''}
 ${p.when ? `<p>${p.when}</p>` : ''}
@@ -2173,7 +2195,7 @@ ${(() => {
   // transparency score for the city's own feed, linking to the index.
   const region = TRANSPARENCY?.[SLUG_TO_REGION[citySlug]];
   if (TRANSPARENCY && !region) console.warn(`  ${citySlug}: no transparency row (SLUG_TO_REGION) — hub chips missing`);
-  const chips = [gap ? `Data through ${through}` : `These pages use ${uk ? `${monthName(cityYm)}` : `data to ${monthName(cityYm)}`}`];
+  const chips = [gap ? `Data through ${through}` : `These pages use data ${uk ? 'for' : 'to'} ${monthName(cityYm)}`];
   const span = windowPhrase(windowDays);
   if (span) chips.push(`covers ${span.replace(/^the month$/, '1 month').replace(/^the /, '')}${cfg.ownWindow ? `, by ${cfg.areaWord}` : ''}`);
   if (region?.categoryCount) chips.push(`${region.categoryCount} ${usDates(cfg) ? 'offense' : 'offence'} categories`);
@@ -2506,7 +2528,7 @@ ${cta(cfg.name)}
 
 <h2>Changes most after dark</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">Ranked by the share of ${noun} that fall between 6pm and 6am, against a ${esc(cfg.name)} median of ${pct(medShare)}. A high share is not a high total — a quiet ${cfg.areaWord} whose few incidents ${when.atNight} sits near the top — so the total is shown beside it.</p>
-<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Night share</th><th style="text-align:right">Incidents</th><th style="text-align:right">Index</th></tr></thead><tbody>${concRows}</tbody></table>
+<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Night share</th><th style="text-align:right">${counted}</th><th style="text-align:right">Index</th></tr></thead><tbody>${concRows}</tbody></table>
 
 <h2>Least night-weighted</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">Where what gets reported is most concentrated in daylight hours.</p>

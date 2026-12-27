@@ -1,6 +1,6 @@
 // tools/busy-areas.mjs
 //
-// City centres and other places that far more people pass through than live in.
+// City centres and other places that draw many people who do not live there.
 // Their pages say so beside the score: until 27 December 2026 an empty place
 // got an explanation (sparseAreas in render-pages.mjs) and a crowded one, such
 // as the Loop or London's West End, was just called "High risk".

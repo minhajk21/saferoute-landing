@@ -88,6 +88,20 @@ test('the category table has every category and adds up to the total', () => {
   }).map(x => `${x.city}/${x.slug}`);
   assert.deepEqual(bad, []);
 });
+test('sexual offences are only added up where the police data has them, and their absence is said', () => {
+  const NONE = ['toronto', 'vancouver', 'denver'], FEW = ['boston', 'dallas', 'sandiego'], UK = ['london', 'birmingham', 'liverpool', 'bristol', 'cardiff', 'leeds'];
+  for (const { city, slug, html } of areas) {
+    const id = `${city}/${slug}`, says = /The police data used here has (no|very few) sexual offen[cs]es\. That does not mean/.exec(html)?.[1];
+    assert.equal(says, NONE.includes(city) ? 'no' : FEW.includes(city) ? 'very few' : undefined, id);
+    if (says) assert.doesNotMatch(html, /sexual offen[cs]es together are|None are for[^.]*sexual/, id);
+    if (UK.includes(city)) assert.doesNotMatch(html, /<td>Violent crime<\/td>|None are for violent crime/, id);
+  }
+  assert.ok(areas.some(x => /Violence, sexual offences and robbery together are \d+%/.test(x.html)));
+  assert.match(page('leeds'), /Violence and sexual offences/);
+});
+test('New Orleans counts calls in every table', () => {
+  for (const p of ['neworleans', 'neworleans/night']) assert.doesNotMatch(page(p), />Incidents<\/th>/, p);
+});
 test('night figures are marked as estimates and rounded', () => {
   const nights = pages.filter(p => /\/night\/index\.html$/.test(p.rel));
   assert.ok(nights.length > 10);
@@ -111,9 +125,9 @@ test('every ranking says it is not per person, and equal scores share a rank', (
     }
   }
 });
-test('busy places say many people pass through, and every one on the list has a page', () => {
-  for (const [city, slugs] of Object.entries(BUSY)) for (const s of slugs) assert.match(page(`${city}/${s}`) ?? '', /Many more people pass through here than live here/, `${city}/${s}`);
-  assert.doesNotMatch(page('neworleans/village-de-lest'), /pass through here/);
+test('busy places say many visitors come, and every one on the list has a page', () => {
+  for (const [city, slugs] of Object.entries(BUSY)) for (const s of slugs) assert.match(page(`${city}/${s}`) ?? '', /Many people come here who do not live here/, `${city}/${s}`);
+  assert.doesNotMatch(page('neworleans/village-de-lest'), /come here who do not live here/);
 });
 test('London says one month cannot tell close neighbours apart', () => {
   for (const p of ['london', 'london/west-end']) assert.match(page(p), /cover one month, so small differences between nearby neighbourhoods are not meaningful/, p);
