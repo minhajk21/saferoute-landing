@@ -69,11 +69,12 @@ export function parseHandover(hash) {
 }
 
 // ── times ──────────────────────────────────────────────────────────────────
+// The two counts an answer holds, and "now". It used to offer 21:00, 23:00 and
+// 01:00, but the last two always showed the same count and nothing said so.
 export const WHENS = [
   { id: 'now', label: 'Now' },
-  { id: '21', label: '21:00', minute: 21 * 60 },
-  { id: '23', label: '23:00', minute: 23 * 60 },
-  { id: '01', label: '01:00', minute: 60 },
+  { id: 'evening', label: 'Evening', hint: 'to 10 p.m.', window: 'evening' },
+  { id: 'late', label: 'Late', hint: 'after 10 p.m.', window: 'late' },
 ];
 export function clock(minute) {
   const h = Math.floor(minute / 60) % 24, m = minute % 60;
@@ -124,9 +125,9 @@ export function whenContext(choice, now, answer, here) {
   const local = zone || wallClock(now, here) || wallClock(now, 'UTC');
   const at = zone && answer.from ? sunsetUtc(answer.from.lat, answer.from.lng, local.y, local.m, local.d) : null;
   const sunset = at ? wallClock(at, answer.timeZone).minute : null;
-  const minute = w.minute ?? local.minute;
-  const window = minute >= 22 * 60 || minute < 5 * 60 ? 'late'
-    : sunset != null && minute >= sunset ? 'evening' : 'other';
+  const minute = local.minute;
+  const window = w.window || (minute >= 22 * 60 || minute < 5 * 60 ? 'late'
+    : sunset != null && minute >= sunset ? 'evening' : 'other');
   const mine = here && wallClock(now, here);
   const differs = !!(zone && mine && (mine.minute !== zone.minute || mine.d !== zone.d));
   return { minute, time: clock(minute), window, sunset, differs, zoned: !!zone, now: local.minute };
@@ -142,6 +143,7 @@ const CITY = {
   uk: 'the UK', vancouver: 'Vancouver',
 };
 export const REGIONS = Object.keys(CITY);
+const inFeet = region => !['uk', 'toronto', 'vancouver', 'mexicocity'].includes(region);
 export const cityName = region => (Object.hasOwn(CITY, region) ? CITY[region] : 'this area');
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const AGENCY = {
@@ -163,10 +165,23 @@ const MISSING = {
 // ── one line for every way it can end ──────────────────────────────────────
 export const STATUSES = ['ok', 'notCovered', 'outOfRange', 'noRoute', 'badRequest', 'forbidden', 'busy', 'off', 'unavailable'];
 const metres = m => (m >= 1000 ? `${+(m / 1000).toFixed(1)} km` : `${m} m`);
-export function statusLine(a) {
+// A limit or a gap between two places, in the reader's units first.
+const reach = (m, country) => (country === 'us' || country === 'uk'
+  ? (country === 'us' && m < 400 ? `${fmt(Math.round(m / 0.3048 / 10) * 10)} feet` : `${+(m / 1609.344).toFixed(1)} miles`) : metres(m));
+const endName = e => (e && e.name ? `${e.name}${e.address ? `, ${e.address}` : ''}` : '');
+// `ends` is what the reader chose, for the two answers it can explain: { from,
+// to, country }, each end with its name, address and point.
+export function statusLine(a, ends = null) {
   switch (a.status) {
-    case 'notCovered': return 'SafeRoute can’t preview this walk. Both ends need to be in the same area that SafeRoute covers.';
-    case 'outOfRange': return `Walk previews cover walks whose ends are ${metres(isCount(a.minMetres) && a.minMetres ? a.minMetres : 100)} to ${metres(isCount(a.maxMetres) && a.maxMetres ? a.maxMetres : 4000)} apart.`;
+    case 'notCovered': return `SafeRoute can’t preview this walk. Both ends need to be in the same area that SafeRoute covers.${ends && endName(ends.from) && endName(ends.to)
+      ? ` You chose from “${endName(ends.from)}” to “${endName(ends.to)}”. If one is the wrong place, choose it again.` : ''}`;
+    case 'outOfRange': {
+      const min = isCount(a.minMetres) && a.minMetres ? a.minMetres : 100, max = isCount(a.maxMetres) && a.maxMetres ? a.maxMetres : 4000;
+      const m = ends && ends.from && ends.to ? gap([ends.from.lng, ends.from.lat], [ends.to.lng, ends.to.lat]) : null, c = ends && ends.country;
+      if (m == null || (m >= min && m <= max)) return `Walk previews cover walks whose ends are ${reach(min, c)} to ${reach(max, c)} apart.`;
+      if (m < min) return `These two places are less than ${reach(min, c)} apart, too close for a preview.`;
+      return `These two places are ${reach(Math.round(m / 100) * 100, c)} apart in a straight line. Previews cover up to ${reach(max, c)}. Going by train or bus? Preview the walk to your stop, then the walk from the last stop to your door.`;
+    }
     case 'noRoute': return 'No walking route was found between these two places.';
     case 'badRequest': return 'Those two places couldn’t be read. Choose them again, then press Preview.';
     case 'forbidden': return 'Walk previews only work on safe-route.app. Open this page there and try again.';
@@ -261,18 +276,20 @@ const NO_LIGHTING = 'Couldn’t load lighting for this walk.';
 // Each stretch is as wide as its share of the walk and nothing else. A gap or a
 // minimum width here (or in .lbar's CSS) would make many short lit stretches
 // read as far more light than there is; tools/audit-viewports.mjs measures it.
-export function lightingBar(l) {
+// A length in this walk's own units: feet beside the metres for a US walk.
+const long1 = (m, country) => `${fmt(Math.round(m))} m${country === 'us' ? ` (${fmt(Math.round(m / 0.3048 / 10) * 10)} ft)` : ''}`;
+export function lightingBar(l, country) {
   const runs = l.runs, total = runs[runs.length - 1].end, m = kindMetres(runs);
   // The backend folds stretches under 15 m into their neighbours but still
   // counts them in the shares, so a kind can have a share and no stretch.
-  const long = Object.fromEntries(KINDS.map(k => [k, m[k] ? `${fmt(m[k])} m` : l[k] > 0 ? 'short stretches only' : 'none']));
+  const long = Object.fromEntries(KINDS.map(k => [k, m[k] ? long1(m[k], country) : l[k] > 0 ? 'short stretches only' : 'none']));
   const name = KINDS.map(k => `${KIND_LABEL[k]}: ${long[k]}`).join('. ');
   return `<div class="lbar" role="img" aria-label="${esc(`The walk from start to end. ${name}.`)}">`
     + runs.map(r => `<i class="k-${r.kind}" style="flex-grow:${((r.end - r.start) / total * 1000).toFixed(3)}"></i>`).join('') + '</div>'
     + `<ul class="lkey" aria-hidden="true">${KINDS.map(k => `<li><i class="k-${k}"></i><span>${KIND_LABEL[k]}</span><b>${long[k]}</b></li>`).join('')}</ul>`;
 }
 
-export function lightingHtml(raw, metres) {
+export function lightingHtml(raw, metres, country) {
   const l = readLighting(raw, metres);
   if (l.state === 'notCovered') return '<p class="say">Lighting isn’t available here.</p>';
   if (l.state === 'unavailable') return `<p class="say">${NO_LIGHTING}</p>`;
@@ -287,16 +304,16 @@ export function lightingHtml(raw, metres) {
   } else {
     out.push(`<p class="say">Lighting is mapped on ${share(l.recorded, true, !has('noRecord')).replace(/^[UO]/, c => c.toLowerCase())} of this walk.</p>`);
   }
-  out.push(lightingBar(l));
+  out.push(lightingBar(l, country));
   const u = l.longestUnlit;
   if (u && isNum(u.metres) && isNum(u.start)) {
-    out.push(`<p class="say">Longest stretch beside a way mapped as unlit: ${fmt(Math.round(u.metres))} m, ${u.start < 1 ? 'from the start' : `starting ${fmt(Math.round(u.start))} m in`}.</p>`);
+    out.push(`<p class="say">Longest stretch beside a way mapped as unlit: ${long1(u.metres, country)}, ${u.start < 1 ? 'from the start' : `starting ${long1(u.start, country)} in`}.</p>`);
   }
   // Only where most of the walk is recorded. Elsewhere this would name ordinary,
   // often main, streets for a gap in the map.
   const g = l.headline === true && l.longestNoRecord;
   if (g && isNum(g.metres)) {
-    out.push(`<p class="say">Longest stretch with no lighting record: ${fmt(Math.round(g.metres))} m${typeof g.street === 'string' && g.street ? ` on ${esc(g.street)}` : isNum(g.start) ? `, ${g.start < 1 ? 'from the start' : `starting ${fmt(Math.round(g.start))} m in`}` : ''}.</p>`);
+    out.push(`<p class="say">Longest stretch with no lighting record: ${long1(g.metres, country)}${typeof g.street === 'string' && g.street ? ` on ${esc(g.street)}` : isNum(g.start) ? `, ${g.start < 1 ? 'from the start' : `starting ${long1(g.start, country)} in`}` : ''}.</p>`);
   }
   return out.join('');
 }
@@ -321,7 +338,7 @@ export function hiddenLine(reason, region, days) {
     case 'dateOnly': return `${agency(region)} publishes the date of each report, not the time, ${NO_COUNT}`;
     case 'filedTime': return `${agency(region)} publishes when a report was filed, not when it happened, ${NO_COUNT}`;
     case 'withheld': return `Vancouver Police withhold the time of offences against a person, so a late-hour count here would leave out assaults. This walk has no late-hour count.`;
-    case 'callTime': return `${cap(cityName(region))} publishes when police were called or sent, not when incidents happened, ${NO_COUNT}`;
+    case 'callTime': return `${cap(cityName(region))} publishes 911 calls, not confirmed reports, ${NO_COUNT}`;
     case 'notUsed': return `SafeRoute doesn’t use this city’s incident times yet, ${NO_COUNT}`;
     case 'shortWindow': {
       const weeks = isNum(days) ? Math.floor(days / 7) : null;
@@ -350,7 +367,7 @@ export function reportsHtml(raw, region, when) {
   if (r.state === 'hidden') return `<p class="say">${esc(hiddenLine(r.reason, region, r.days))}</p>`;
   const [one, many] = Object.hasOwn(NOUN, r.noun) ? NOUN[r.noun] : NOUN.reports;
   const dates = `${dateText(r.window.from)} to ${dateText(r.window.to)}`;
-  const near = 'within 150 m of this walk';
+  const near = `within 150 m${Object.hasOwn(CITY, region) && inFeet(region) ? ' (500 ft)' : ''} of this walk`;
   const out = [], more = [], p = t => out.push(`<p class="say">${t}</p>`), small = t => out.push(`<p class="tiny">${t}</p>`);
   if (r.total === 0) {
     p(`No ${many} ${near}, ${dates}. That doesn’t mean it’s safe.`);
@@ -409,6 +426,24 @@ export const FOOTNOTES = [
   'This is information, not a guarantee. The way itself can differ from the map.',
 ];
 
+// ── if something is wrong now ──────────────────────────────────────────────
+// Shown before a walk as well as with one: plain words and a number to tap. It
+// is not a service of ours, so it promises nothing.
+const DIAL = { us: ['911'], ca: ['911'], mx: ['911'], uk: ['999'] };
+const HOME_US = /^(US|Canada)\/|^America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Toronto|Halifax|Winnipeg|Edmonton|Vancouver|Mexico_City|Monterrey|Tijuana|Cancun|Merida|Kentucky|Indiana)\b/;
+export const countryOfZone = zone => (/^Europe\/(London|Belfast)$/.test(zone || '') ? 'uk' : HOME_US.test(zone || '') ? 'us' : null);
+export function helpHtml(country) {
+  const call = n => `<a href="tel:${n}">${n}</a>`;
+  const who = Object.hasOwn(DIAL, country || '') ? `call ${call(DIAL[country][0])}` : `call ${call('911')} in the US, Canada and Mexico, or ${call('999')} in the UK`;
+  return `<b>Need help now?</b> ${who[0].toUpperCase()}${who.slice(1)}. <b>Someone following you?</b> Go into a lit, open place with people, like a shop, and call someone. Don’t lead them home.`;
+}
+
+// Both ends in full: the boxes cut long names short.
+export function endsHtml(from, to) {
+  const one = e => `<b>${esc(e.name)}</b>${e.address ? `, ${esc(e.address)}` : ''}`;
+  return from && to ? `<p class="ends">From ${one(from)}<br>to ${one(to)}</p>` : '';
+}
+
 // ── the selected walk, whole ───────────────────────────────────────────────
 // Each block is built on its own, so one that throws says so and the others
 // still show.
@@ -425,7 +460,7 @@ export function detailHtml(a, selected, when) {
   const w = a.walks[selected];
   const read = (() => { try { return readLighting(w.lighting, w.distance); } catch { return { state: 'unavailable' }; } })();
   const lit = read.state, rep = (() => { try { return readReports(w.reports).state; } catch { return 'unavailable'; } })();
-  const lighting = block(() => lightingHtml(w.lighting, w.distance), NO_LIGHTING);
+  const lighting = block(() => lightingHtml(w.lighting, w.distance, a.country), NO_LIGHTING);
   const reports = block(() => reportsHtml(w.reports, a.region, when), NO_REPORTS);
   // Lighting leads only where most of this walk is recorded.
   const lead = lit === 'ok' && read.headline === true;
