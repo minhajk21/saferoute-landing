@@ -89,10 +89,12 @@ test('the words promise only what the place has, and call nothing safe', () => {
   assert.doesNotMatch(hubBox('philly', 'X'), /recorded in the evening/);
   assert.match(hubBox('toronto', 'X'), /major-crime reports/);
 });
+const menuless = html => html.replaceAll('<a href="/walk-preview/">Walk</a>', '').replaceAll('<li><a href="/walk-preview/">Preview a walk</a></li>', '');
 test('the renderer uses the line once and the box twice (city hub, night hub)', () => {
   assert.equal(RENDER.split('${areaLine(citySlug, a)}').length - 1, 1);
   assert.equal(RENDER.split('${hubBox(citySlug, cfg.name)}').length - 1, 2);
-  assert.doesNotMatch(RENDER.replace(/^\s*(\/\/.*|\.\.\.hand\(.*)$/gm, ''), /walk-preview/, 'no other way onto a page');
+  // Apart from the shared menu and footer, which every page has.
+  assert.doesNotMatch(menuless(RENDER.replace(/^\s*(\/\/.*|\.\.\.hand\(.*)$/gm, '')), /walk-preview/, 'no other way onto a page');
 });
 // The committed pages gain the line on the first render after this file landed,
 // all at once. Before that none has it; after it, exactly the promoted ones do.
@@ -104,7 +106,7 @@ test('built pages: nothing outside the table, and all of it or none of it', () =
     const borough = new Map(gaz(city).map(a => [a.slug, a.borough]));
     const look = (rel, promoted) => {
       if (!existsSync(join(ROOT, rel))) return;
-      const n = read(rel).split('/walk-preview/').length - 1;
+      const n = menuless(read(rel)).split('/walk-preview/').length - 1;
       if (promoted) want.push(rel); else assert.equal(n, 0, `${rel} is outside the table`);
       if (n) { assert.equal(n, 1, rel); got.push(rel); }
     };

@@ -62,9 +62,9 @@ test('/check/: byCount orders as the pages do', () => {
 
 // The built pages against the committed data cache. Run after render-pages.mjs.
 const ROWS = /<tr><td>([^<]*)<\/td><td style="width:38%"><div class="sharebar"><i style="width:\d+%"><\/i><\/div><\/td><td class="n">([\d,]+) · /g;
-const MIX = /<p>(The largest [^<]*? category here is|Most of [^<]*? here is property-related —) <strong>([^<]*)<\/strong>/;
-const FAQ = /<p>([^<]*?) — ([\d,]+) of [\d,]+ incidents \(\d+%\)/;
-const VIOLENT = ['violent crime', 'robbery', 'sexual offences', 'weapons possession'];
+const MIX = /<p>(The largest [^<]*? category here is|Property crime is (\d+)% of [^<]*? here;) <strong>([^<]*)<\/strong>/;
+const FAQ = /<p>(Leaving “Other” aside: )?([^<:]*?) — ([\d,]+) of [\d,]+ (?:incidents|crime-related 911 calls) \((?:\d+|under 1)%\)/;
+const VIOLENT = ['violent crime', 'robbery', 'sexual offences', 'sexual offenses', 'weapons possession'];
 const PROPERTY = ['burglary', 'vehicle crime', 'other theft', 'shoplifting', 'bicycle theft', 'theft from a person', 'criminal damage & arson'];
 const prose = label => (label === 'Other' ? 'Other crime' : label.replace(/&amp;/g, '&')).toLowerCase();
 const num = s => Number(s.replace(/,/g, ''));
@@ -96,24 +96,25 @@ test('pages: every table reads highest count first, and its first row is the lar
     || p.rows[0].n !== Math.max(...p.a.breakdown.map(c => c.count))).map(p => p.id);
   assert.deepEqual(bad, [], `${bad.length} of ${all.length} tables`);
 });
-test('pages: "the largest category" and "the most common crime" both name the first row', () => {
+test('pages: "the largest category" and "the most common crime" name the first row, but Other is never the crime', () => {
   const bad = readPages().flatMap(p => {
     const top = prose(p.rows[0].name);
+    // “Other” is a remainder, so the answer is the first row that is a crime, and says so.
+    const crime = p.rows.find(r => r.name !== 'Other');
     return [
-      ...(p.mix && p.mix[2] === top ? [] : [`${p.id}: sentence names ${p.mix?.[2]}, table ${top}`]),
-      ...(p.faq && p.faq[1].toLowerCase() === top && num(p.faq[2]) === p.rows[0].n ? [] : [`${p.id}: FAQ ${p.faq?.[1]}`]),
+      ...(p.mix && p.mix[3] === top ? [] : [`${p.id}: sentence names ${p.mix?.[3]}, table ${top}`]),
+      ...(p.faq && p.faq[2].toLowerCase() === prose(crime.name) && num(p.faq[3]) === crime.n && !!p.faq[1] === (crime !== p.rows[0]) ? [] : [`${p.id}: FAQ ${p.faq?.[2]}`]),
     ];
   });
   assert.deepEqual(bad, []);
 });
-test('pages: "property-related" only of a property category, and only when property is most of it', () => {
+test('pages: "property crime is N%" only over a property category, and only when property is most of it', () => {
   const PROP_IDS = ['burglary', 'vehicle-crime', 'other-theft', 'shoplifting', 'bicycle-theft', 'theft-from-the-person', 'criminal-damage-arson'];
   const all = readPages();
-  const bad = all.filter(p => p.mix?.[1].startsWith('Most')).filter(p => {
+  const bad = all.filter(p => p.mix?.[1].startsWith('Property')).filter(p => {
     const share = p.a.breakdown.filter(c => PROP_IDS.includes(c.category)).reduce((s, c) => s + c.count, 0) / p.a.totalIncidents;
-    return !PROPERTY.includes(p.mix[2]) || share <= 0.5;
+    return !PROPERTY.includes(p.mix[3]) || share <= 0.5 || Math.round(share * 100) !== Number(p.mix[2]);
   }).map(p => p.id);
   assert.deepEqual(bad, []);
-  // and the warning about walking at night stays with the violent categories
-  assert.ok(all.some(p => p.mix && VIOLENT.includes(p.mix[2])));
+  assert.ok(all.some(p => p.mix && VIOLENT.includes(p.mix[3])));
 });
