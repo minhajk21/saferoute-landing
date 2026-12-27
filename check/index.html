@@ -57,14 +57,14 @@
 
   .head{position:relative;z-index:5;padding:18px var(--gutter) 16px;background:var(--bg)}
   .h1row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px}
-  .head h1{font-size:clamp(24px,calc(.9vw + 13px),34px);line-height:1.12;margin:0}
-  .head .lead{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin:0;max-width:56ch}
+  .head h1{font-size:clamp(1.5rem,calc(.9vw + 0.8125rem),2.125rem);line-height:1.12;margin:0}
+  .head .lead{font-size:0.9062rem;line-height:1.5;color:var(--ink-2);margin:0;max-width:56ch}
   /* The lead folds away after a reader's own search (desktop only — see
      foldIntro), which gives the pane ~65px; "About" brings it back. Every
      load, deep links included, shows it in full, so the page's one
      paragraph of plain-language description is always in the served HTML
      and on screen on arrival. */
-  .about{flex:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.4;
+  .about{flex:none;font-family:var(--mono);font-size:0.75rem;letter-spacing:.08em;text-transform:uppercase;line-height:1.4;
     color:var(--ink-2);background:none;border:1px solid var(--line-2);border-radius:999px;padding:3px 10px;cursor:pointer}
   .about:hover{color:var(--teal);border-color:var(--teal)}
   /* After a first search the h1 steps down a size and STAYS down, so it sits
@@ -75,14 +75,14 @@
      .folded toggles with About. */
   @media(min-width:861px){
     .head.folded .lead{display:none}
-    .head.searched h1{font-size:clamp(22px,calc(.9vw + 9px),28px)}
+    .head.searched h1{font-size:clamp(1.375rem,calc(.9vw + 0.75rem),1.75rem)}
   }
   @media(max-width:860px){ #about{display:none} }
 
   /* search */
   .search{position:relative;margin:14px 0 0;z-index:1200}
   .search-row{display:flex;gap:8px}
-  #q{flex:1;min-width:0;font-family:var(--sans);font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);padding:13px 14px;outline:none;-webkit-appearance:none;border-radius:10px;transition:border-color .15s,box-shadow .15s}
+  #q{flex:1;min-width:0;font-family:var(--sans);font-size:1rem;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);padding:13px 14px;outline:none;-webkit-appearance:none;border-radius:10px;transition:border-color .15s,box-shadow .15s}
   #q:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,217,192,.14)}
   #q::placeholder{color:var(--ink-3)}
   #geo{flex:none;width:48px;display:grid;place-items:center;color:var(--ink-2);background:var(--cream-deep);border:1px solid var(--line-2);border-radius:10px;padding:0;cursor:pointer}
@@ -97,12 +97,12 @@
      here, so .on is the arrow-key row. */
   #ac li{display:flex;flex-direction:column;gap:2px;padding:11px 16px;color:var(--ink);cursor:pointer}
   #ac li[role="option"]:hover,#ac li.on{background:var(--cream-deep)}
-  #ac .nm{font-size:15.5px;font-weight:500}
-  #ac .ad{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+  #ac .nm{font-size:0.9688rem;font-weight:500}
+  #ac .ad{font-family:var(--mono);font-size:0.75rem;color:var(--ink-3)}
   /* Not a choice: "no places found", "search unavailable", or the line over a
      list the page would not guess from. #acstatus says the same to a screen
      reader, so this copy is aria-hidden. */
-  #ac li.acnote{cursor:default;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+  #ac li.acnote{cursor:default;font-size:0.8438rem;line-height:1.45;color:var(--ink-2)}
   #ac li.acnote + li{border-top:1px solid var(--line)}
 
   /* layout */
@@ -140,9 +140,9 @@
      keeps room for a report. */
   @media(min-width:861px) and (max-height:820px){
     .head{padding-top:14px;padding-bottom:12px}
-    .head h1{font-size:25px}
+    .head h1{font-size:1.5625rem}
     .h1row{margin-bottom:4px}
-    .head .lead{font-size:13.5px}
+    .head .lead{font-size:0.8438rem}
     .search{margin-top:11px}
     #q{padding:11px 13px}
     aside{padding-top:16px}
@@ -178,54 +178,70 @@
 
   .view{display:flex;flex-direction:column;gap:18px}
   .view.off{display:none}
-  .back{align-self:flex-start;font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  .back{align-self:flex-start;font-family:var(--mono);font-size:0.75rem;letter-spacing:.07em;text-transform:uppercase;
     color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer}
   .back:hover{color:var(--teal)}
-  .kv{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .kv{display:flex;justify-content:space-between;gap:14px;font-size:0.8438rem;padding:6px 0;border-bottom:1px solid var(--line)}
   .kv:last-child{border-bottom:0}
   .kv span:first-child{color:var(--ink-2)}
   .kv span:last-child{color:var(--ink);text-align:right}
-  .kv .mono{font-family:var(--mono);font-size:11.5px}
-  .caveat{display:block;margin-top:6px;font-size:12px;color:var(--ink-3)}
-  .ext{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--teal);text-decoration:none}
+  .kv .mono{font-family:var(--mono);font-size:0.75rem}
+  .caveat{display:block;margin-top:6px;font-size:0.75rem;color:var(--ink-3)}
+  .ext{font-family:var(--mono);font-size:0.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--teal);text-decoration:none}
   .ext:hover{text-decoration:underline}
   .leaflet-tooltip.schtip{background:#141B24;color:var(--ink);border:1px solid var(--line-2);border-radius:6px;
-    box-shadow:0 6px 18px rgba(0,0,0,.45);font-family:var(--sans);font-size:12.5px;padding:4px 8px}
+    box-shadow:0 6px 18px rgba(0,0,0,.45);font-family:var(--sans);font-size:0.7812rem;padding:4px 8px}
   .leaflet-tooltip-top.schtip:before{border-top-color:#141B24}
 
   /* The place (or school) is the pane's h2 and its sections are h3s, so a
      screen reader's heading list still has a shape once a report replaces
      the intro's h2s. */
-  .place{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
-  .place small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);font-weight:400;letter-spacing:.03em;margin-top:3px}
+  .place{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+  .place small{display:block;font-family:var(--mono);font-size:0.75rem;color:var(--ink-3);font-weight:400;letter-spacing:.03em;margin-top:3px}
   /* The score and its pill as the area page draws them (Plex Mono, the band
      colour from sr.css's --band-*, the shared .band pill), so one place reads
      the same on both. They were white on the cream-era fills here, 4.0:1. */
   .scorebox{display:flex;align-items:baseline;gap:10px}
-  .score{font-family:var(--mono);font-size:56px;font-weight:600;line-height:1;white-space:nowrap}
-  .score .of{font-size:22px;color:var(--ink-3);font-weight:500}
+  .score{font-family:var(--mono);font-size:3.5rem;font-weight:600;line-height:1;white-space:nowrap}
+  .score .of{font-size:1.375rem;color:var(--ink-3);font-weight:500}
   .scorebox .band{align-self:center;margin:0}
-  .meta{font-size:14px;color:var(--ink-2);line-height:1.5}
+  .meta{font-size:0.875rem;color:var(--ink-2);line-height:1.5}
   .meta b{color:var(--ink)}
   .divider{height:1px;background:var(--line)}
-  .h3{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+  .h3{font-family:var(--mono);font-size:0.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
   :is(h2,h3).h3{font-weight:500;line-height:1.4}
-  .cat{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:14px}
+  .cat{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:0.875rem}
   .cat .bar{height:8px;background:var(--teal);opacity:.5;border-radius:2px;flex:none}
   .cat .lbl{flex:1;color:var(--ink-2)}
-  .cat .n{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .cat .n{font-family:var(--mono);font-size:.8125rem;color:var(--ink-3)}
   .todwrap{display:flex;gap:18px;margin-top:6px}
   .todgrp{flex:1}
-  .tod{display:flex;align-items:flex-end;gap:6px;height:54px}
+  .tod{display:flex;align-items:flex-end;gap:6px;height:72px}
   .tod .b{flex:1;background:var(--elevated);opacity:.8;border-radius:2px 2px 0 0;min-height:2px}
   .tod-x{display:flex;gap:6px;margin-top:5px}
-  .tod-x span{flex:1;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-align:center}
-  .todlbl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);text-align:center;margin-top:7px;border-top:1px solid var(--line);padding-top:6px}
-  .tiny{font-size:11.5px;color:var(--ink-3);margin:9px 0 0}
-  .hexpop{display:flex;justify-content:space-between;gap:16px;font-size:12.5px;margin-top:3px}
+  .tod-x span{flex:1;font-family:var(--mono);font-size:.8125rem;color:var(--ink-3);text-align:center}
+  .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .tb span{font-family:var(--mono);font-size:.8125rem;line-height:1.3;color:var(--ink-2)}
+  .tod .tb .b{flex:none;width:100%}
+  .layerbtns{display:flex;flex-wrap:wrap;gap:8px}
+  .note a{color:var(--teal)}
+  /* Fingers: 44px to hit. The look stays the same where only the box grows. */
+  @media(pointer:coarse){
+    .mapbtn,.chip,.btn-sch,.publink,.nbr,main .cta,.cov-more summary,.schbar .seg button,.schbar select{min-height:44px}
+    .cov-more summary{display:flex;align-items:center}
+    main .cta{display:inline-flex;align-items:center;justify-content:center}
+    .linkbtn,.view > .linkbtn,.back{padding:13px 0;margin-top:0}
+    section>.ext{padding:12px 0;margin-top:0}
+    .cov button{padding:11px 3px;min-width:44px}
+    .cov dd{line-height:2.7}
+    .leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}
+  }
+  .todlbl{font-family:var(--mono);font-size:.8125rem;color:var(--ink-2);text-align:center;margin-top:7px;border-top:1px solid var(--line);padding-top:6px}
+  .tiny{font-size:0.75rem;color:var(--ink-3);margin:9px 0 0}
+  .hexpop{display:flex;justify-content:space-between;gap:16px;font-size:0.7812rem;margin-top:3px}
   .hexpop span:last-child{color:var(--ink-3);font-family:var(--mono)}
-  .src{font-family:var(--mono);font-size:11px;color:var(--ink-3);line-height:1.5}
-  .cta{display:inline-block;margin-top:2px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;background:var(--teal);color:#04231E;padding:11px 16px;border-radius:10px;text-align:center}
+  .src{font-family:var(--mono);font-size:0.75rem;color:var(--ink-3);line-height:1.5}
+  .cta{display:inline-block;margin-top:2px;font-family:var(--mono);font-size:0.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;background:var(--teal);color:#04231E;padding:11px 16px;border-radius:10px;text-align:center}
   /* The colour is restated: sr.css's a:hover (0,1,1) out-ranks .cta's own
      (0,1,0) and turned the label teal on teal, 1.17:1. */
   .cta:hover{background:#5CE8D2;color:#04231E}
@@ -248,16 +264,16 @@
   @media(max-width:499px){ .chips{grid-template-columns:repeat(2,minmax(0,1fr))} }
   /* Transparent on the column's --bg, where the grey city name clears 4.5:1
      (on --paper it would be 4.1:1). */
-  .chip{font-family:var(--sans);font-size:13px;line-height:1.2;color:var(--ink);background:transparent;border:1px solid var(--line-2);
+  .chip{font-family:var(--sans);font-size:0.8125rem;line-height:1.2;color:var(--ink);background:transparent;border:1px solid var(--line-2);
     border-radius:10px;padding:8px 11px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
-  .chip span{display:block;font-size:11.5px;margin-top:1px;color:var(--ink-3)}
+  .chip span{display:block;font-size:0.75rem;margin-top:1px;color:var(--ink-3)}
   .chip:hover{border-color:var(--teal);background:var(--cream-deep)}
   /* Hovered, the fill is --cream-deep, where ink-3 is only 3.7:1. */
   .chip:hover span{color:var(--ink-2)}
   /* The text twin of the crosshair beside the search box, which as an icon
      alone was easy to miss. It clicks #geo, so location is still only ever
      asked for on a click. */
-  .linkbtn{display:inline-block;margin-top:10px;font-family:var(--sans);font-size:13px;color:var(--ink-2);background:none;border:0;padding:0;
+  .linkbtn{display:inline-block;margin-top:10px;font-family:var(--sans);font-size:0.8125rem;color:var(--ink-2);background:none;border:0;padding:0;
     cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
   .linkbtn:hover{color:var(--teal);text-decoration-color:var(--teal)}
   /* "Try again" under a couldn't-load note: left-aligned, not stretched
@@ -275,8 +291,8 @@
      quietest hex 48,42,43; the busiest 170,100,71. */
   .hexkey{display:flex;flex-direction:column;gap:4px;margin:0 0 8px;max-width:260px}
   .hexkey .grad{display:block;height:8px;border-radius:2px;background:linear-gradient(90deg,rgb(48,42,43),rgb(70,47,45),rgb(105,54,47),rgb(134,73,57),rgb(170,100,71))}
-  .hexkey .ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-2)}
-  .hexnote{font-size:13.5px;line-height:1.45;margin:0 0 12px}
+  .hexkey .ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.75rem;letter-spacing:.04em;color:var(--ink-2)}
+  .hexnote{font-size:0.8438rem;line-height:1.45;margin:0 0 12px}
   /* Shown only while the schools layer is on. */
   .sch-hint{display:none;margin-top:8px}
   body.sch-on .sch-hint{display:block}
@@ -290,21 +306,21 @@
   .pr-hint .pr-start{display:none}
   body.pr-jumped .pr-hint .pr-start{display:inline}
   .scale{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 12px;padding:0}
-  .scale li{font-size:12px;line-height:1.3;color:var(--ink-2)}
+  .scale li{font-size:0.75rem;line-height:1.3;color:var(--ink-2)}
   .scale li::before{content:"";display:block;height:6px;border-radius:2px;background:var(--c);margin-bottom:7px}
-  .scale b{display:block;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink);margin-bottom:1px}
+  .scale b{display:block;font-family:var(--mono);font-size:0.75rem;font-weight:500;color:var(--ink);margin-bottom:1px}
   .key{list-style:none;display:grid;gap:9px;margin:0;padding:0}
-  .key li{display:flex;gap:11px;align-items:center;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+  .key li{display:flex;gap:11px;align-items:center;font-size:0.8438rem;line-height:1.4;color:var(--ink-2)}
   .key svg{flex:none;width:30px;height:18px}
-  .key .cam{flex:none;width:30px;text-align:center;font-size:12px}
-  .btn-sch{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.07em;
+  .key .cam{flex:none;width:30px;text-align:center;font-size:0.75rem}
+  .btn-sch{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-family:var(--mono);font-size:0.75rem;letter-spacing:.07em;
     text-transform:uppercase;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:8px 13px;cursor:pointer}
   .btn-sch:hover{border-color:var(--teal)}
   .btn-sch i{width:8px;height:8px;border-radius:2px;background:var(--line-2)}
   .btn-sch.on i{background:#3FD9C0}
   .btn-sch.pr.on i{background:#5598e7}
-  .cov{margin:0;font-size:13.5px;line-height:1.6}
-  .cov dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-top:12px}
+  .cov{margin:0;font-size:0.8438rem;line-height:1.6}
+  .cov dt{font-family:var(--mono);font-size:0.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-top:12px}
   .cov dt:first-child{margin-top:0}
   .cov dd{margin:2px 0 0;color:var(--ink-2)}
   .cov+.src{margin-top:12px}
@@ -325,7 +341,7 @@
      wall, and a closed <details> takes its buttons out of the tab order.
      They stay in the DOM, so the map's coverage dots are still built from
      them. */
-  .cov-more summary{display:block;width:max-content;max-width:100%;cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+  .cov-more summary{display:block;width:max-content;max-width:100%;cursor:pointer;font-family:var(--mono);font-size:0.75rem;letter-spacing:.07em;text-transform:uppercase;
     color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:4px 11px;list-style:none;margin-top:3px}
   .cov-more summary::-webkit-details-marker{display:none}
   /* The glyph is decoration ('/ ""' is its empty alt text), so the summary is
@@ -336,7 +352,7 @@
   .cov-more summary:hover{color:var(--teal);border-color:var(--teal)}
   .cov-more[open] summary{margin-bottom:6px}
   /* The footer link row (nav.footlinks) is sr.css's; it takes this 11px mono. */
-  .colophon{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--ink-3)}
+  .colophon{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:0.75rem;line-height:1.6;color:var(--ink-3)}
 
   /* One visible focus ring for everything this page adds. */
   .chip:focus-visible,.btn-sch:focus-visible,.cov button:focus-visible,#geo:focus-visible,.back:focus-visible,
@@ -370,11 +386,15 @@
   .mappills{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:100%;pointer-events:none}
   .mappills>.mapbtn{pointer-events:auto}
   .mapstack.tight .mappills{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}
-  .mapstack.tight .mapnote{max-width:min(300px,100%)}
+  .mapstack.tight{gap:6px}
+  .mapstack.tight .mapnote{max-width:min(300px,100%);padding:5px 9px;letter-spacing:0;line-height:1.35}
+  /* The street-map line can stay a while (a slow or lost signal), so it must
+     not lie over a note; only the brief "Updating area…" may. */
+  .mapstack.tight:has(.mapnote:not([hidden])) .mapstatus.tiles{opacity:0}
   .mapstack.tight .mapstatus{position:absolute;right:0;top:var(--status-top,0)}
   .mapbtn{display:flex;align-items:center;gap:8px;
     padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);
-    color:var(--ink-3);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink-3);font-family:var(--mono);font-size:0.75rem;letter-spacing:.06em;text-transform:uppercase;
     cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:color .15s ease,border-color .15s ease}
   .mapbtn:hover{border-color:var(--ink-3)}
   .mapbtn .mapbtn-dot{width:8px;height:8px;border-radius:2px;background:var(--line-2);transition:background .15s ease}
@@ -395,11 +415,11 @@
   .schbar{flex:none;display:none;flex-wrap:wrap;gap:7px 8px;align-items:center;padding:9px 12px;
     background:var(--paper);border-bottom:1px solid var(--line)}
   .schbar.on{display:flex}
-  .schbar .sb-lbl{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  .schbar .sb-lbl{font-family:var(--mono);font-size:0.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
     color:var(--teal);margin-right:2px;white-space:nowrap}
   .schbar .sb-filters{display:inline-flex;flex-wrap:wrap;gap:7px 8px;align-items:center}
   .schbar .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden;background:var(--bg)}
-  .schbar .seg button{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);
+  .schbar .seg button{font-family:var(--mono);font-size:0.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);
     background:none;border:0;padding:7px 12px;cursor:pointer}
   .schbar .seg button.on{background:var(--teal);color:#04231E;font-weight:600}
   /* .seg clips its buttons to the pill (overflow:hidden), which cut the shared
@@ -407,7 +427,7 @@
      the dark buttons, dark on the teal selected one. */
   .schbar .seg button:focus-visible{outline:2px solid var(--teal);outline-offset:-4px}
   .schbar .seg button.on:focus-visible{outline-color:#04231E}
-  .schbar select{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  .schbar select{font-family:var(--mono);font-size:0.75rem;letter-spacing:.06em;text-transform:uppercase;
     color:var(--ink);border:1px solid var(--line-2);border-radius:999px;padding:7px 30px 7px 11px;outline:none;cursor:pointer;
     /* Our own chevron: the native one sits hard against the right edge,
        padding or not, which on a pill crowds it into the curve. Inset 13px
@@ -418,7 +438,7 @@
      secondary"). */
   .schbar select{max-width:160px}
   .schbar select:focus{border-color:var(--teal)}
-  .schbar .chk{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  .schbar .chk{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:0.75rem;letter-spacing:.06em;
     text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:5px 11px;cursor:pointer;background:var(--bg)}
   /* 5px, not the others' 7px: the checkbox box is taller than a line of 11px
      text, and at 7px this pill stood 4px taller than its neighbours. */
@@ -459,7 +479,7 @@
      map said so until now. */
   .schkey{display:none;flex-wrap:wrap;gap:4px 13px;max-width:100%;
     padding:7px 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.35);
-    font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-2)}
+    font-family:var(--mono);font-size:0.75rem;letter-spacing:.04em;color:var(--ink-2)}
   .sch-on .schkey{display:flex}
   .schkey span{display:inline-flex;align-items:center;gap:6px}
   .schkey i{width:9px;height:9px;border-radius:50%;background:var(--c);border:1.5px solid var(--c)}
@@ -472,7 +492,7 @@
      2026" is 43 characters, which at 290px left "2026" alone on a line. */
   .prkey{display:flex;flex-direction:column;gap:4px;width:300px;max-width:100%;padding:8px 11px 9px;border-radius:8px;
     border:1px solid var(--line-2);background:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.35);
-    font-family:var(--mono);font-size:10.5px;letter-spacing:0;line-height:1.4;color:var(--ink-2)}
+    font-family:var(--mono);font-size:0.75rem;letter-spacing:0;line-height:1.4;color:var(--ink-2)}
   .prkey[hidden]{display:none}
   /* fitMapKeys: on a short map, one line per item, as wide as that takes. */
   .prkey.wide{width:max-content;max-width:min(460px,100%)}
@@ -494,6 +514,9 @@
   .prkey .seam.dash i{flex:none;width:18px;height:9px;border:1.2px dashed rgba(255,255,255,.7);border-radius:2px;align-self:center}
   .prkey .seam .short,.prkey.compact .seam .long{display:none}
   .prkey.compact .seam .short{display:inline}
+  /* The smallest maps (a 320px phone, a phone on its side) can't hold both keys
+     at 12px without covering each other or the zoom control. */
+  @media(max-width:359px),(max-height:430px){ .schkey,.prkey{font-size:.656rem} }
   /* The keys let the map take clicks; the credit's link takes its own. */
   .prkey .cr a{pointer-events:auto;color:var(--ink-2)}
   .prkey .cr a:hover{color:var(--teal)}
@@ -506,12 +529,12 @@
      note (renderNotes). */
   .mapnote{max-width:190px;padding:7px 11px;border-radius:8px;
     border:1px solid var(--line-2);background:var(--surface);color:var(--ink-3);font-family:var(--mono);
-    font-size:10px;letter-spacing:.04em;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
+    font-size:0.75rem;letter-spacing:.04em;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
   /* In flow even while it is invisible, so the notes under it never jump when
      a pan starts or ends. */
   .mapstatus{display:flex;align-items:center;gap:9px;
     padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);
-    color:var(--ink-2);font-size:13px;line-height:1;white-space:nowrap;pointer-events:none;
+    color:var(--ink-2);font-size:0.8125rem;line-height:1;white-space:nowrap;pointer-events:none;
     box-shadow:0 6px 20px rgba(0,0,0,.35);
     opacity:0;transform:translateY(-4px);transition:opacity .18s ease,transform .18s ease}
   .mapstatus.on{opacity:1;transform:none}
@@ -521,14 +544,14 @@
     .mapbtn,.mapbtn .mapbtn-dot,#q,.chip,.btn-sch{transition:none}   /* .publink and .nbr: after their own rules, below */
     .spinner,#geo[aria-busy="true"] svg{animation-duration:1.6s}
   }
-  .note{font-size:13.5px;color:var(--ink-2);line-height:1.55;background:var(--cream-deep);border:1px solid var(--line);padding:14px 16px;border-radius:10px}
+  .note{font-size:0.8438rem;color:var(--ink-2);line-height:1.55;background:var(--cream-deep);border:1px solid var(--line);padding:14px 16px;border-radius:10px}
   #pub:empty,#nearby:empty,#recent:empty,#cams:empty,#prices:empty{display:none}
   /* ── Home values: an area's pane (#prview) and the report's slot (#prices) ──
      The figure in the pane is as large as the score in the report, but never
      in a band colour: a price is a magnitude, not good or bad. */
-  .prval{font-family:var(--mono);font-size:40px;font-weight:600;line-height:1.05;color:var(--ink);letter-spacing:-.01em;overflow-wrap:anywhere}
-  .prval small{font-size:18px;font-weight:500;color:var(--ink-2);letter-spacing:0}
-  .prval.none{font-size:26px;color:var(--ink-2)}
+  .prval{font-family:var(--mono);font-size:2.5rem;font-weight:600;line-height:1.05;color:var(--ink);letter-spacing:-.01em;overflow-wrap:anywhere}
+  .prval small{font-size:1.125rem;font-weight:500;color:var(--ink-2);letter-spacing:0}
+  .prval.none{font-size:1.625rem;color:var(--ink-2)}
   .prmetric{margin-top:6px}
   #prview .nw,.prrep .nw{white-space:nowrap}
   .prsw{display:inline-block;width:18px;height:9px;border-radius:2px;background:var(--c);vertical-align:1px;margin-right:7px}
@@ -539,33 +562,33 @@
   /* School pins keep their contrast over the lighter price blues (1.1-1.5:1
      without it): a thin dark halo, only while that fill is on. */
   body.pr-on .leaflet-schools-pane svg{filter:drop-shadow(0 0 1px rgba(4,8,12,.95))}
-  .publink{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.03em;color:var(--teal);text-decoration:none;border:1px solid var(--line-2);padding:9px 14px;border-radius:9px;transition:border-color .15s,background .15s}
+  .publink{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:0.75rem;font-weight:500;letter-spacing:.03em;color:var(--teal);text-decoration:none;border:1px solid var(--line-2);padding:9px 14px;border-radius:9px;transition:border-color .15s,background .15s}
   .publink:hover{border-color:var(--teal);background:var(--cream-deep)}
   .publink .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);flex:none}
   /* Nearby published areas. The index this reads was already being fetched and
      already scanned in full — it just threw everything away except one link. */
   .nearby{margin-top:10px}
-  .nearby .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
+  .nearby .lbl{font-family:var(--mono);font-size:0.75rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
   .nbrs{display:flex;flex-wrap:wrap;gap:7px}
-  .nbr{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);text-decoration:none;
+  .nbr{display:inline-flex;align-items:center;gap:8px;font-size:0.8125rem;color:var(--ink);text-decoration:none;
        border:1px solid var(--line-2);padding:7px 11px;border-radius:9px;transition:border-color .15s,background .15s}
   .nbr:hover{border-color:var(--teal);background:var(--cream-deep);text-decoration:none}
   /* The shared .band pill (sr.css), sized down to a chip's score. */
-  .nbr .sc{font-size:11px;letter-spacing:.02em;padding:2px 7px;margin:0;flex:none}
-  .nbr .km{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);flex:none}
+  .nbr .sc{font-size:.8125rem;letter-spacing:.02em;padding:2px 7px;margin:0;flex:none}
+  .nbr .km{font-family:var(--mono);font-size:.8125rem;color:var(--ink-3);flex:none}
   /* Here, not in the reduce block above: that came earlier in the sheet at the
      same specificity, so these two rules' transitions won over it. */
   @media(prefers-reduced-motion:reduce){ .publink,.nbr{transition:none} }
   /* Leaflet's dark chrome (zoom bar, attribution, tooltips, popups) is
      sr.css's; only this page's popup type is here. */
-  .leaflet-popup-content{font-family:var(--sans);font-size:13.5px;color:var(--ink);margin:11px 14px}
+  .leaflet-popup-content{font-family:var(--sans);font-size:0.8438rem;color:var(--ink);margin:11px 14px}
 
 /* Only for people who have not asked for less motion. (The reduce rule above
    came earlier in the sheet with the same specificity, so this rule used to
    win and the 911 dots pulsed regardless.) */
 @media(prefers-reduced-motion:no-preference){ .recent-dot{animation:rpulse 2.6s ease-in-out infinite} }
 @keyframes rpulse{0%,100%{stroke-opacity:.9}50%{stroke-opacity:.25}}
-.cam-pin{background:#0F1720;border:1.5px solid #4AABB5;border-radius:5px;display:grid;place-items:center;font-size:10px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.cam-pin{background:#0F1720;border:1.5px solid #4AABB5;border-radius:5px;display:grid;place-items:center;font-size:0.75rem;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .campop img{display:block}</style>
 <!-- Cloudflare Web Analytics — cookieless, no PII, no consent banner needed.
      Token is PUBLIC by design (ships in page source), not a secret.
@@ -580,7 +603,8 @@
 <nav class="site-nav" aria-label="Site">
 <a href="/safety/">Safety<span class="nav-long"> index</span></a>
 <a class="on" aria-current="page" href="/check/">Map</a>
-<a href="/tonight/">Tonight</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
 <a class="hide-sm" href="/transparency/">Transparency</a>
 <a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check&mt=8">Get the app</a>
 </nav>
@@ -595,7 +619,7 @@
       <h1>How safe is any address?</h1>
       <button type="button" id="about" class="about" aria-controls="lead" aria-expanded="true" hidden>About</button>
     </div>
-    <p class="lead" id="lead">Type a street, neighborhood or landmark to get its SafeRoute safety index — scored 0–100 from official police crime data.</p>
+    <p class="lead" id="lead">Type a street, neighborhood or landmark to get its SafeRoute safety index — scored 0–100 from official police data. No data for a place doesn’t mean it is safe.</p>
     <div class="search" role="search">
       <div class="search-row">
         <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search any address or place" aria-label="Search an address or neighborhood"
@@ -607,6 +631,7 @@
            options from the search box. -->
       <ul id="ac" role="listbox" aria-label="Matching places" tabindex="-1"></ul>
       <p id="acstatus" class="sr-only" role="status"></p>
+      <p id="said" class="sr-only" role="status"></p>
     </div>
   </div>
 
@@ -677,16 +702,17 @@
           <li style="--c:var(--band-moderate)"><b>50–74</b>Moderate</li>
           <li style="--c:var(--band-low)"><b>75–100</b>Low risk</li>
         </ul>
-        <p class="meta">Each place is scored for the 1&nbsp;km around it, by the same engine behind the app's walking routes. A higher index means fewer severity-weighted reported incidents. Scores are calibrated within each city, so compare places in the same city, not across cities.</p>
+        <p class="meta">Each place is scored for the 1&nbsp;km (0.6&nbsp;mile) around it, by the same engine behind the app's walking routes. A higher score means fewer reports, with serious crimes counting more. Compare places in the same city only: each US, Canadian and Mexican city has its own scale. In the UK, London, the West Midlands, Merseyside, West Yorkshire, South Wales, and Avon and Somerset do too. Other UK police areas use the one set for inner London, so most places there read better than they would against their own area.</p>
         <!-- Not "the same score": routes are ranked on crime exposure along the
              path, not on this 1 km area index. What they share is the crime
              data and its severity weights (backend routing.js). -->
-        <a class="ext" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-empty&mt=8">The app's walking routes use the same crime data — get the iOS app →</a>
+        <a class="ext" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-empty&mt=8">The app's walking routes use the same crime data. Get the iPhone app →</a>
+        <a class="ext" href="/walk-preview/">Or preview a walk in your browser →</a>
       </section>
       <section>
         <h2 class="h3">On the map</h2>
         <div class="hexkey" aria-hidden="true"><span class="grad"></span><span class="ends"><span>Fewer reports</span><span>More</span></span></div>
-        <p class="meta hexnote">Each hexagon is a ~180&nbsp;m block, severity-weighted; click one for its breakdown.</p>
+        <p class="meta hexnote">Each hexagon is about 180&nbsp;m (600&nbsp;ft) across. Brighter means more reports, with serious crimes counting more. Choose one to see what was reported there.</p>
         <ul class="key">
           <li><svg viewBox="0 0 30 18" aria-hidden="true"><circle cx="15" cy="9" r="7.5" fill="none" stroke="#1E9E8C" stroke-width="1.4" stroke-dasharray="3 3"/><circle cx="15" cy="9" r="2.6" fill="#3FD9C0" stroke="#04231E" stroke-width="1"/></svg>The address, and the 1&nbsp;km its score covers</li>
           <!-- "Recent", not a fixed window: each city's feed has its own (a
@@ -799,10 +825,11 @@
     <div id="prview" class="view off"></div>
 
     <footer class="colophon">
-      <p>Crime data from official police / open-data sources. Informational only — each score is calibrated within its own city and cannot be read against another city's.</p>
+      <p>Crime data from official police / open-data sources. Informational only. Don’t compare a score with one from another city or police area.</p>
       <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/">Safety index</a></li>
 <li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
 <li><a href="/tonight/">Tonight</a></li>
 <li><a href="/transparency/">Transparency</a></li>
 <li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>
@@ -813,6 +840,7 @@
 </main>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="/assets/places.js?v=60fc73c1"></script>
 <script>
 const API = 'https://saferoute-backend-w5yf.onrender.com';
 // A visitor's point never leaves this page finer than its answer needs
@@ -1007,7 +1035,8 @@ function camSlot(){
 // Backend timeOfDay is [wkDay, wkEve, wkNight, wkndDay, wkndEve, wkndNight].
 // The old flat label row mislabelled bucket 0 and repeated "Wknd day"; it is
 // now two clearly-headed weekday/weekend groups of Day / Eve / Night.
-const TOD3 = ["Day","Eve","Night"];
+// Day is 6 a.m. to 6 p.m., evening to midnight, night to 6 a.m.
+const TOD3 = ["Day","Evening","Night"];
 
 // Leaflet + Mapbox dark-v11 raster tiles: no WebGL (works on every browser,
 // including ones with WebGL disabled). CARTO's keyless basemaps started
@@ -1052,8 +1081,12 @@ const IS_PRICES = /[?&]prices\b/.test(location.search) || location.hash === '#pr
 const REGION = /^Europe\//.test(TZ) ? 'gb'
   : /^America\/(Mexico_City|Monterrey|Merida|Cancun|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/.test(TZ) ? 'mx'
   : /^(America|US|Canada)\//.test(TZ) ? 'us' : 'both';
-map.fitBounds(VIEWS[(IS_SCHOOLS || IS_PRICES) && (REGION === 'gb' || REGION === 'both') ? 'schools' : REGION], { padding: [16, 16] });
-const START_ZOOM = map.getZoom();
+// A link with a point in it (?lat=&lng=) opens on that point: drawing the whole
+// country first downloads a screenful of street map nobody looks at.
+const START_AT = (() => { const p = new URLSearchParams(location.search), a = parseFloat(p.get('lat')), b = parseFloat(p.get('lng'));
+  return Math.abs(a) <= 85 && Math.abs(b) <= 180 ? [a, b] : null; })();
+if (START_AT) map.setView(START_AT, 14);
+else map.fitBounds(VIEWS[(IS_SCHOOLS || IS_PRICES) && (REGION === 'gb' || REGION === 'both') ? 'schools' : REGION], { padding: [16, 16] });
 
 // The right-hand map stack (see .mapstack): the pills, the status and the
 // notes, appended below in the order they show, which is also their Tab order.
@@ -3009,10 +3042,20 @@ if (IS_PRICES) setTimeout(async () => {
   setPrices(true);
 }, 0);
 
-function showUpdating(on){
+// One line, two reasons to show it: the area's figures are being fetched, or
+// the street map itself is still on its way. On a slow phone the score and the
+// hexagons arrive first, and used to sit on a blank ground with no word why.
+let areaBusy = false, tilesSay = '';
+function syncStatus(){
+  const on = areaBusy || !!tilesSay;
+  if (on) mapStatusText.textContent = areaBusy ? 'Updating area\u2026' : tilesSay;
+  mapStatusSpin.hidden = !areaBusy && tilesSay === TILES_FAILED;
   mapStatus.classList.toggle('on', on);
-  mapStatusText.setAttribute('aria-hidden', on ? 'false' : 'true');
+  mapStatus.classList.toggle('tiles', on && !areaBusy);
+  mapStatusText.setAttribute('aria-hidden', areaBusy || tilesSay === TILES_FAILED ? 'false' : 'true');
 }
+function showUpdating(on){ areaBusy = on; syncStatus(); }
+const TILES_LOADING = 'Loading the street map\u2026', TILES_FAILED = 'Some of the street map didn\u2019t load.';
 // Mapbox public token (pk.*) — public BY DESIGN: the same token ships inside
 // the iOS app bundle, and Mapbox's own docs say to embed it client-side. It is
 // assembled from parts only so GitHub push protection stops false-positive
@@ -3022,12 +3065,20 @@ const MB_TOKEN = ['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1
 // tiles a second time for their labels (prLabels).
 const MB_URL = 'https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token=' + MB_TOKEN;
 const MB_OPTS = { tileSize:512, zoomOffset:-1, maxZoom:19 };
-L.tileLayer(MB_URL, {
+const streets = L.tileLayer(MB_URL, {
   ...MB_OPTS,
   // Final addresses, as on /tonight/ and the hub maps: the about/maps/ and
   // map-feedback/ forms Mapbox's docs print both 301.
   attribution:'© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>',
 }).addTo(map);
+// Said only when it takes a moment (0.7 s), so an ordinary pan shows nothing.
+(() => {
+  let tmr = 0, failed = false;
+  const start = () => { failed = false; clearTimeout(tmr); tmr = setTimeout(() => { tilesSay = TILES_LOADING; syncStatus(); }, 700); };
+  const done = () => { clearTimeout(tmr); tilesSay = failed ? TILES_FAILED : ''; syncStatus(); };
+  streets.on('loading', start).on('tileerror', () => { failed = true; }).on('load', done);
+  if (streets.isLoading()) start();
+})();
 // Mapbox's terms require its wordmark on any map drawn from its tiles. The
 // image, size and placement live in sr.css (.mapbox-logo); this only adds it.
 L.Control.MapboxLogo = L.Control.extend({
@@ -3296,49 +3347,64 @@ ac.addEventListener('mousedown', e=>e.preventDefault());
 q.addEventListener('blur', ()=>setTimeout(()=>{ if(document.activeElement!==q) clearAc(); }, 0));
 document.addEventListener('click', e=>{ if(!$('.search').contains(e.target)) clearAc(); });
 
-// Ranked around what the map shows, which the backend passes to Mapbox as
-// proximity: the visitor's time-zone view before a search (so the country
-// they are probably in), the area they are looking at after one. Not while
-// the map still shows the wide both-sides-of-the-Atlantic start view, whose
-// centre is open sea.
-function nearParam(){
-  if(REGION==='both' && !IS_SCHOOLS && !IS_PRICES && !lastCenter && map.getZoom() <= START_ZOOM) return '';
+// Ranked around the place on the map, which the server passes to Mapbox as
+// proximity, but only once the map shows a place. It used to send the middle
+// of the opening view, so everyone on a US clock was searching from Kansas:
+// "home" typed in New York opened a funeral home in Burlington, Kansas. Zoomed
+// out, nobody has said where they are, so nothing is sent.
+const NEAR_ZOOM = 9;
+function nearPoint(){
+  if(map.getZoom() < NEAR_ZOOM) return null;
   const c=map.getCenter();
-  return `&lat=${c.lat.toFixed(3)}&lng=${c.lng.toFixed(3)}`;
+  return { lat:r3(c.lat), lng:r3(c.lng) };
 }
-// One search, newest wins. Resolves to { items } ([] for no match),
-// { failed } or { stale } when a later search has overtaken it.
-async function searchPlaces(val){
-  const seq=++acSeq;
-  let items=null;
+async function askSearch(val, near){
   try{
-    const r=await fetch(`${API}/public/search?q=${encodeURIComponent(val)}${nearParam()}`);
-    if(r.ok) items=((await r.json()).results||[]).filter(x=>x && Number.isFinite(x.lat) && Number.isFinite(x.lng));
+    const r=await fetch(`${API}/public/search?q=${encodeURIComponent(val)}${near ? `&lat=${near.lat.toFixed(3)}&lng=${near.lng.toFixed(3)}` : ''}`);
+    if(r.ok) return ((await r.json()).results||[]).filter(x=>x && Number.isFinite(x.lat) && Number.isFinite(x.lng));
   }catch{}
+  return null;
+}
+// One search, newest wins. Resolves to { items, near } ([] for no match),
+// { failed } or { stale } when a later search has overtaken it. The order is
+// SRPlaces.order's. If nothing near the map is anywhere we have data for, it
+// asks once more without the point, so "Zócalo" is found from New York too.
+async function searchPlaces(val){
+  const seq=++acSeq, near=nearPoint();
+  let items=await askSearch(val, near);
   if(seq!==acSeq) return { stale:true };
-  return items ? { items } : { failed:true };
+  if(near && items && val.length>=4 && !items.some(SRPlaces.likelyCovered)){
+    const more=(await askSearch(val, null))||[];
+    if(seq!==acSeq) return { stale:true };
+    const seen=new Set(items.map(r=>`${r.lat},${r.lng}`));
+    items=[...items, ...more.filter(r=>SRPlaces.likelyCovered(r) && !seen.has(`${r.lat},${r.lng}`))];
+  }
+  return items ? { items:SRPlaces.order(items, val).slice(0, 8), near } : { failed:true };
 }
 async function suggest(val){
   const res=await searchPlaces(val);
   if(res.stale) return;
   if(res.failed) return acNote(NO_SEARCH);
   if(!res.items.length) return acNote(noMatch(val));
-  acItems=res.items; paintAc();
+  acItems=res.items; paintAc('', res.near);
 }
-function paintAc(prompt){
+// Results that read exactly alike get a line saying how far apart they are.
+const TOUCH = '(hover: none) and (pointer: coarse)';
+function paintAc(prompt, near){
   ac.innerHTML=''; acIdx=-1; q.removeAttribute('aria-activedescendant');
+  const notes=SRPlaces.twinNotes(acItems, near && { ...near, label:'the middle of the map' });
   if(prompt) ac.appendChild(acLine(prompt));
   acItems.forEach((r,i)=>{
     const li=document.createElement('li');
     li.id='ac-opt-'+i; li.setAttribute('role','option'); li.setAttribute('aria-selected','false');
-    li.innerHTML = `<span class="nm">${esc(r.name)}</span>${r.address?`<span class="ad">${esc(r.address)}</span>`:''}`;
+    li.innerHTML = `<span class="nm">${esc(r.name)}</span>${r.address?`<span class="ad">${esc(r.address)}</span>`:''}${notes[i]?`<span class="ad">${esc(notes[i])}</span>`:''}`;
     li.addEventListener('click', ()=>pick(r));
     ac.appendChild(li);
   });
   q.setAttribute('aria-expanded', acItems.length ? 'true' : 'false');
   fitAc();
   const n=acItems.length, first=acItems[0];
-  acStatus.textContent = `${prompt ? prompt + ' ' : ''}${n} result${n===1?'':'s'}. The first is ${first.name}${first.address?', '+first.address:''}. Up and down arrows choose; Enter opens.`;
+  acStatus.textContent = `${prompt ? prompt + ' ' : ''}${n} result${n===1?'':'s'}. The first is ${first.name}${first.address?', '+first.address:''}.${matchMedia(TOUCH).matches ? '' : ' Up and down arrows choose; Enter opens.'}`;
 }
 // Keep the whole list on screen: it drops below the search box, and on a
 // short laptop or a scrolled phone a fixed 340px ran off the bottom.
@@ -3366,15 +3432,17 @@ function setActive(i){
 // country (by time zone, see REGION): a London visitor still lands on a UK
 // Times Square, as a typed search would. Otherwise the list is shown, with a
 // line that says why.
-const COUNTRY = { 'United Kingdom':'gb', 'United States':'us', 'Canada':'ca', 'Mexico':'mx' };
-const HOME = { gb:['gb'], us:['us','ca'], mx:['mx'] }[REGION] || [];
-const countryOf = r => COUNTRY[String(r.address||'').split(',').pop().trim()] || null;
+// It also has to BE what was typed (SRPlaces.matches: "home" is not "Jones
+// Funeral Home"), and somewhere we may have data for, unless nothing listed is.
+const HOME = { gb:['uk'], us:['us','ca'], mx:['mx'] }[REGION] || [];
 const placeKey = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-function unambiguous(items){
+function unambiguous(items, text){
   const top=items[0], k=placeKey(top.name);
+  if(!SRPlaces.matches(top, text)) return null;
+  if(!SRPlaces.likelyCovered(top) && items.some(SRPlaces.likelyCovered)) return null;
   const twins=items.filter(r=>r!==top && placeKey(r.name)===k && distKm(r.lat,r.lng,top.lat,top.lng)>2);
   if(!twins.length) return top;
-  const home=[top,...twins].filter(r=>HOME.includes(countryOf(r)));
+  const home=[top,...twins].filter(r=>HOME.includes(SRPlaces.countryOf(r)));
   return home.length===1 && home[0]===top ? top : null;
 }
 async function bootSearch(text){
@@ -3384,9 +3452,12 @@ async function bootSearch(text){
   if(res.stale) return;
   if(res.failed) return acNote(NO_SEARCH);
   if(!res.items.length) return acNote(noMatch(text));
-  const top=unambiguous(res.items);
+  const top=unambiguous(res.items, text);
   if(top) return pick(top, {boot:true});
-  acItems=res.items; paintAc(`Several places match “${text}” — pick the one you meant.`);
+  acItems=res.items; paintAc(`Which “${text}” did you mean? Choose one.`, res.near);
+  // The arrow keys work from the box, so put the reader in it. Not on a touch
+  // screen, where that would open the keyboard over the list.
+  if(!matchMedia(TOUCH).matches) q.focus({ preventScroll:true });
 }
 
 const STACKED = '(max-width: 860px)';
@@ -3397,7 +3468,7 @@ function pick(r, opts){
   if(!r) return;
   clearTimeout(tmr); acSeq++; clearAc(); acStatus.textContent='';
   q.value=r.name;
-  if(matchMedia('(hover: none) and (pointer: coarse)').matches) q.blur();
+  if(matchMedia(TOUCH).matches) q.blur();
   lookup(r.lat, r.lng, r.name, r.address, { src:'search', ...opts });
 }
 
@@ -3500,7 +3571,7 @@ function suspendAnchoring() {
 // the search box instead, as an autocomplete pick leaves it. Not on touch
 // screens, where focusing the box would open the keyboard over the map.
 function keepFocus(){
-  if(panel.contains(document.activeElement) && !matchMedia('(hover: none) and (pointer: coarse)').matches) q.focus({ preventScroll: true });
+  if(panel.contains(document.activeElement) && !matchMedia(TOUCH).matches) q.focus({ preventScroll: true });
 }
 
 // The pane's "checking…" line, shared by lookup() and exploreCity().
@@ -3516,8 +3587,21 @@ const checkingHtml = name => `<div style="display:flex;align-items:center;gap:12
 // (which only the latest refetch may clear) goes too.
 // opts.src: where the point came from, for the walk preview's link (walkPreview
 // below). Without one (?lat=&lng=) nobody can say, so it is UNKNOWN_SRC.
+// The address bar must never name one place while the page shows another: a
+// copied link or a reload would open the old one. The new place is not written
+// there (it can be someone's home); the old one is only taken out.
+function forgetPlaceInUrl(lat, lng){
+  const u = new URL(location.href), p = u.searchParams;
+  if(!p.has('lat') && !p.has('lng') && !p.has('q')) return;
+  if(r3(parseFloat(p.get('lat')))===lat && r3(parseFloat(p.get('lng')))===lng) return;
+  for(const k of ['lat','lng','name','q']) p.delete(k);
+  history.replaceState(null, '', u.pathname + (p.size ? '?' + p : ''));
+}
+// One sentence for a screen reader when an answer is on screen.
+const sayResult = t => { const el=$('#said'); el.textContent = el.textContent===t ? t+'\u00a0' : t; };
 async function lookup(lat, lng, name, address, opts = {}){
   lat = r3(lat); lng = r3(lng);   // before any use: see r3
+  if(!opts?.boot) forgetPlaceInUrl(lat, lng);
   const from = { lat, lng, src: opts?.src || UNKNOWN_SRC };
   const reqId = ++lastReqId;
   exploreSeq++;
@@ -3535,11 +3619,12 @@ async function lookup(lat, lng, name, address, opts = {}){
   try{
     flyTo(lat,lng); moved = true;
     const r = await fetch(`${API}/public/area?lat=${lat}&lng=${lng}`);
-    if(r.status===429){ panel.innerHTML=`<p class="note">You're checking a lot of places quickly — give it a few seconds and try again.</p>`; syncBack(); return; }
+    if(r.status===429){ panel.innerHTML=`<p class="note">You're checking a lot of places quickly — give it a few seconds and try again.</p>`; sayResult('Too many checks at once. Wait a few seconds, then try again.'); syncBack(); return; }
     const d = await readArea(r);
     if(reqId!==lastReqId) return; // a newer search superseded this
     lastCenter=[lat,lng]; lastName=name; // so a later pan compares/labels correctly
     render(d, name, address, from);
+    sayResult(resultSentence(d, name));
     if(!opts?.boot) foldIntro();
     // Again, now the report is in: on a phone the pane under the map just
     // changed height. A coverage city collapses it to the spinner first,
@@ -3547,11 +3632,11 @@ async function lookup(lat, lng, name, address, opts = {}){
     // anchoring then held the view at the end as the report grew, with the
     // map scrolled off the top. Moves nothing that is already in place.
     revealTool();
-    if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); offerLondonWalk(d.region, from, reqId); } else clearArea();
+    if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); offerLondonWalk(d.region, from, reqId); } else { clearArea(); if(!d.covered) offerLayers(lat, lng, reqId); }
     fetchRecent(lat, lng, reqId, d.region);
     fetchCameras(lat, lng, reqId, d.region);
   }catch{
-    if(reqId===lastReqId){ panel.innerHTML=`<p class="note">Something went wrong looking that up. Please try again.</p>`; syncBack(); }
+    if(reqId===lastReqId){ panel.innerHTML=`<p class="note">Couldn't look that up. Check your connection, then try again.</p>`; sayResult('Couldn’t look that up. Check your connection, then try again.'); syncBack(); }
   }finally{
     if(!moved) suppressMove=false;
   }
@@ -3599,21 +3684,13 @@ function render(d, name, address, from){
     return;
   }
   if(!d.covered){
-    panel.innerHTML = `${title}
-      <!-- "most of the UK", not "the UK": a force can publish no street-level
-           crime to data.police.uk (Greater Manchester's, in December 2026), so a
-           real UK address can legitimately land here. Saying "the UK" told those
-           users we cover them while refusing their address. Kept generic rather
-           than naming the forces: the backend makes that list again with each
-           month of figures, and any names typed here would go stale silently. -->
-      <p class="note">SafeRoute doesn't have crime data for this location yet. It currently covers <b>most of the UK</b> — not every police force publishes street-level crime data — plus <b>26 US cities</b>, <b>Toronto</b>, <b>Vancouver</b> and <b>Mexico City</b>.</p>
-      <a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-uncovered&mt=8">Get SafeRoute</a>`;
+    panel.innerHTML = `${title}${uncoveredHtml(d, from)}`;
     syncBack();
     return;
   }
   const b = bandOf(d.band);
-  const cats = (d.breakdown||[]).slice().sort(byCount).slice(0,5);
-  const maxCat = Math.max(1,...cats.map(c=>c.count));
+  const { rows:cats, rest, restKinds } = mixRows(d);
+  const maxCat = Math.max(1,rest,...cats.map(c=>c.count));
   // Both readings built from incident times, the chart and the "Right now"
   // score, show only when the feed's own flag says those times are real (the
   // /safety/ pages use the same flag: tools/time-of-day.mjs). This page sends
@@ -3632,19 +3709,99 @@ function render(d, name, address, from){
       <span class="score" style="color:var(--band-${b})">${d.safetyScore}<span class="of">\u002F100</span></span>
       <span class="band ${b}">${BAND[b]}</span>
     </div>
-    <div class="meta"><b>${fmt(d.totalIncidents)}</b> incidents reported ${esc(d.reportedTo||'to police')} within 1&nbsp;km${span?` over ${span}${d.crimeDate?` to ${monthName(d.crimeDate)}`:''}`:d.crimeDate?` in the data through ${monthName(d.crimeDate)}`:''} — a higher index means fewer severity-weighted reported incidents. ${realTimes&&d.safetyScoreNow!=null&&d.safetyScoreNow!==d.safetyScore?`Right now it reads <b>${d.safetyScoreNow}</b>.`:''}</div>
+    <div class="meta"><b>${fmt(d.totalIncidents)}</b> ${isCalls(d) ? 'crime-related 911 calls police were sent to' : 'incidents reported to police'} within 1&nbsp;km${span?` over ${span}${d.crimeDate?` to ${monthName(d.crimeDate)}`:''}`:d.crimeDate?` in the data through ${monthName(d.crimeDate)}`:''}${inMiles(d.region) ? ' (1&nbsp;km is about 0.6&nbsp;mile)' : ''}. ${isCalls(d) ? 'A call is not a confirmed crime. ' : ''}A higher score means fewer ${isCalls(d) ? 'calls' : 'reports'}, with serious crimes counting more. ${realTimes&&d.safetyScoreNow!=null&&d.safetyScoreNow!==d.safetyScore?`Right now it reads <b>${d.safetyScoreNow}</b>.`:''}</div>
+    <p class="tiny scalenote">${scaleNote(d)}</p>
     <div id="pub"></div>
     <div id="nearby"></div>
     <div id="recent"></div>
     <div id="cams"></div>
     <div class="divider"></div>
-    ${cats.length?`<div><h3 class="h3">What's reported here</h3>${cats.map(c=>`<div class="cat"><span class="bar" style="width:${Math.round(c.count/maxCat*46)+8}px"></span><span class="lbl">${catName(c.category)}</span><span class="n">${fmt(c.count)}</span></div>`).join('')}</div>`:''}
-    ${tod?`<div class="divider"></div><div><h3 class="h3">${TOD_HEADING[d.region]||'When it happens'}</h3><div class="todwrap">${[['Weekday',tod.slice(0,3)],['Weekend',tod.slice(3,6)]].map(g=>`<div class="todgrp"><div class="tod">${g[1].map(v=>`<div class="b" style="height:${Math.max(3,Math.round(v/maxTod*50))}px"></div>`).join('')}</div><div class="tod-x">${TOD3.map(t=>`<span>${t}</span>`).join('')}</div><div class="todlbl">${g[0]}</div></div>`).join('')}</div><p class="tiny">Severity-weighted share of reported incidents by time of day.</p></div>`:''}
+    ${cats.length?`<div><h3 class="h3">${isCalls(d) ? 'What the calls were about' : "What's reported here"}</h3>${cats.map(c=>`<div class="cat"><span class="bar" style="width:${Math.round(c.count/maxCat*46)+8}px"></span><span class="lbl">${catName(c.category)}</span><span class="n">${fmt(c.count)}</span></div>`).join('')}${rest>0?`<div class="cat rest"><span class="bar" style="width:${Math.round(rest/maxCat*46)+8}px"></span><span class="lbl">Everything else${restKinds>1?` (${restKinds} kinds)`:''}</span><span class="n">${fmt(rest)}</span></div>`:''}${patrolNote(d)}</div>`:''}
+    ${tod?`<div class="divider"></div><div><h3 class="h3">${TOD_HEADING[d.region]||'When it happens'}</h3>${todHtml(tod, isCalls(d))}</div>`:''}
     <div class="divider"></div>
     <p class="src">${crimeSourceHtml(d)}</p>
     <div id="prices"></div>
-    ${WALK_REGIONS.includes(d.region) ? `<a class="cta" href="${walkHref(from)}">${WALK_BUTTON}</a>` : `<a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-result&mt=8">Route here safely with the app</a>`}`;
+    ${WALK_REGIONS.includes(d.region) ? `<a class="cta" href="${walkHref(from)}">${WALK_BUTTON}</a>` : `<a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-result&mt=8">Plan a walk in the app</a>`}`;
   syncBack();
+}
+
+// ── BEGIN resultWords (tools/test/check-result.test.mjs runs this block) ──
+// New Orleans publishes 911 calls, not confirmed reports, so nothing in its
+// report may say "reported" or "incidents".
+const isCalls = d => d.region === 'neworleans';
+const inMiles = region => ['us','uk'].includes(SRPlaces.countryOfRegion(region));
+// What the score may be compared with. Every US, Canadian and Mexican city has
+// a scale of its own. In the UK only these police areas do; the rest are scored
+// on the one set for inner London, and mostly read better on it than they
+// would against their own area, so the page says so.
+// The backend's list is ukProvider.js; keep the two the same.
+const UK_OWN_SCALE = { 'metropolitan':'London', 'city-of-london':'London', 'west-midlands':'the West Midlands', 'merseyside':'Merseyside',
+  'avon-and-somerset':'Avon and Somerset', 'south-wales':'South Wales', 'west-yorkshire':'West Yorkshire' };
+const forceName = slug => String(slug||'').split('-').filter(Boolean).map(w => ['and','of','the'].includes(w) ? w : w[0].toUpperCase()+w.slice(1)).join(' ');
+function scaleNote(d){
+  if(d.region !== 'uk'){
+    const city = SRPlaces.AREAS[d.region]?.[0];
+    return `Scores are set for each city on its own, so compare this only with other places in ${city ? esc(city === 'Washington' ? 'Washington, DC' : city) : 'the same city'}.`;
+  }
+  const own = Object.hasOwn(UK_OWN_SCALE, d.policeForce||'') ? UK_OWN_SCALE[d.policeForce] : null;
+  if(own) return `Compare this only with other places in ${own}, which has its own scale.`;
+  return `${d.policeForce ? `The ${esc(forceName(d.policeForce))} police area` : 'This police area'} has no scale of its own yet. This score uses the one set for inner London, so most places here read better than they would against their own area. Don’t compare it with another police area.`;
+}
+// The five most common kinds, always robbery and sexual offences too, and the
+// rest as one line, so the list adds up to the total above it.
+const ALWAYS = ['robbery', 'sexual-offences'];
+function mixRows(d){
+  const all = (d.breakdown||[]).filter(c=>c.count>0).sort(byCount);
+  const rows = all.filter((c,i)=> i<5 || ALWAYS.includes(c.category));
+  const shown = rows.reduce((n,c)=>n+c.count,0);
+  return { rows, rest:Math.max(0, (d.totalIncidents||0) - shown), restKinds:all.length - rows.length };
+}
+const PATROL = ['drugs', 'possession-of-weapons', 'public-order'];
+const patrolNote = d => (d.breakdown||[]).some(c=>PATROL.includes(c.category) && c.count>0)
+  ? '<p class="tiny">Drug, weapon and public-order figures partly show where police patrol, not only where these things happen.</p>' : '';
+// Shares, not counts: serious crimes weigh more in them.
+function todHtml(tod, calls){
+  const total = tod.reduce((n,x)=>n+x,0)||1, pct = x => { const p=Math.round(x/total*100); return x>0 && p===0 ? '<1%' : p+'%'; };
+  const max = Math.max(...tod), eve = tod[1]+tod[4], night = tod[2]+tod[5], p = x => `about ${pct(x)}`;
+  return `<div class="todwrap" aria-hidden="true">${[['Weekdays',tod.slice(0,3)],['Weekends',tod.slice(3,6)]].map(g=>`<div class="todgrp"><div class="tod">${g[1].map(v=>`<div class="tb"><span>${pct(v)}</span><div class="b" style="height:${Math.max(3,Math.round(v/max*50))}px"></div></div>`).join('')}</div><div class="tod-x">${TOD3.map(t=>`<span>${t}</span>`).join('')}</div><div class="todlbl">${g[0]}</div></div>`).join('')}</div>`
+    + `<p class="tiny">Evenings (6 p.m. to midnight) have ${p(eve)} of the ${calls ? 'calls' : 'total'}, and nights (midnight to 6 a.m.) ${p(night)}. “Day” is 12 hours long, the other two are 6. Serious crimes count more in these shares.</p>`;
+}
+// No crime data here. Why, as far as the answer says, and that a gap in the
+// data is not good news. The police force's name comes from the answer itself,
+// so nothing typed here goes out of date.
+function uncoveredWhy(d, at){
+  if(d.policeForce) return `SafeRoute has no crime data here. The police force for this area, ${esc(forceName(d.policeForce))}, hasn’t published the street-level figures SafeRoute needs.`;
+  const area = SRPlaces.AREAS[SRPlaces.areaOf(at)];
+  if(area) return `SafeRoute has no crime data here. Its ${esc(area[0])} figures come from the city’s own police and stop at the city line.`;
+  return 'SafeRoute has no crime data here. It covers most of England, Wales and Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City.';
+}
+function resultSentence(d, name){
+  if(d.available===false) return `Couldn’t load crime data for ${name}.`;
+  if(!d.covered) return `${name}: no crime data here. That doesn’t mean it is safe.`;
+  return `${name}: ${d.safetyScore} out of 100, ${BAND[bandOf(d.band)]}. ${fmt(d.totalIncidents)} ${isCalls(d) ? 'crime-related 911 calls' : 'incidents reported'} within 1 kilomet${d.region==='uk' ? 're' : 'er'}.`;
+}
+// ── END resultWords ──
+// The walk preview works wherever the UK does, crime data or not: it gives the
+// time, today's sunset and the lighting that is mapped.
+function uncoveredHtml(d, from){
+  return `<p class="note">${uncoveredWhy(d, from)} <b>No data doesn’t mean it’s safe.</b> It means we can’t say. <a href="/transparency/">Where our data comes from</a></p>
+      <div id="layersHere"></div>
+      ${d.policeForce ? `<a class="cta" href="${walkHref(from)}">Preview a walk here: time, sunset, lighting</a>` : ''}`;
+}
+// Home values and schools can exist where crime data doesn't (Evanston, Oak
+// Park). Only offered once the maps' own files say there is something here.
+async function offerLayers(lat, lng, reqId){
+  if(!SRPlaces.areaOf({ lat, lng }) && SRPlaces.countryOf({ lat, lng })!=='uk') return;
+  const [homes, schools] = await Promise.all([
+    loadPrIndex().then(()=>prAreaAt(lat, lng)).then(a=>!!a).catch(()=>false),
+    loadSchIndex().then(()=>!!leafFor(schGrid, lat, lng)).catch(()=>false),
+  ]);
+  const el = document.getElementById('layersHere');
+  if(reqId!==lastReqId || !el || !(homes || schools)) return;
+  el.innerHTML = `<p class="meta">We do have ${homes && schools ? 'home values and schools' : homes ? 'home values' : 'schools'} here.</p>
+    <div class="layerbtns">${homes ? '<button type="button" class="btn-sch" id="homesHere">Show home values</button>' : ''}${schools ? '<button type="button" class="btn-sch" id="schoolsHere">Show schools</button>' : ''}</div>`;
+  document.getElementById('homesHere')?.addEventListener('click', ()=>{ setPrices(true); revealTool(); });
+  document.getElementById('schoolsHere')?.addEventListener('click', ()=>{ if(!schOn) schBtn.click(); revealTool(); });
 }
 
 // ── BEGIN walkPreview (tools/test/walk-promotion.test.mjs runs this block) ──
@@ -3704,12 +3861,15 @@ function areaZoom(lat){
   const mPerPxZ0 = 156543.03 * Math.cos(lat * Math.PI / 180);
   return Math.max(14, Math.min(16, Math.floor(Math.log2(px * mPerPxZ0 / 2000))));
 }
-// A continent-to-street flight is a lot of motion; people who have asked for
-// less get a cut instead.
+// Fly only to somewhere near. A flight from the whole country to one street
+// draws every zoom level on the way: about 50 map tiles and 7 MB on a phone for
+// the 4 or so that are looked at. So a long jump is a cut, as it always is for
+// people who have asked for less motion.
 function flyTo(lat,lng){
   map.invalidateSize(); suppressMove=true;
   const z = areaZoom(lat);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) map.setView([lat,lng], z, { animate:false });
+  const far = Math.abs(map.getZoom()-z) > 2 || !map.getBounds().pad(1).contains([lat,lng]);
+  if(far || matchMedia('(prefers-reduced-motion: reduce)').matches) map.setView([lat,lng], z, { animate:false });
   else map.flyTo([lat,lng], z, { duration:1.1 });
 }
 
@@ -3736,8 +3896,10 @@ async function refetchAt(lat, lng){
     const name = (rev && rev.name) ? rev.name : 'This area';
     lastName = name;
     const from = { lat, lng, src: UNKNOWN_SRC };   // the middle of a moved map: nobody chose it by name
+    forgetPlaceInUrl(lat, lng);
     render(d, name, '', from);
-    if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); offerLondonWalk(d.region, from, reqId); } else clearArea();
+    sayResult(resultSentence(d, name));
+    if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); offerLondonWalk(d.region, from, reqId); } else { clearArea(); if(!d.covered) offerLayers(lat, lng, reqId); }
     fetchRecent(lat, lng, reqId, d.region);
     fetchCameras(lat, lng, reqId, d.region);
   }catch{}
@@ -3819,7 +3981,7 @@ function drawHex(d){
     // Equal counts go by the area's severity, as its breakdown carries it.
     const top=Object.entries(b.cats).map(([category,count])=>({category,count,weight:sev[category]})).sort(byCount);
     const rows=top.map(({category:c,count:n})=>`<div class="hexpop"><span>${catName(c)}</span><span>${n}</span></div>`).join('');
-    poly.bindPopup(`<b>${b.n}</b> report${b.n===1?'':'s'} in this block${rows?`<div style="margin-top:6px">${rows}</div>`:''}`, { maxWidth:240 });
+    poly.bindPopup(`<b>${b.n}</b> ${isCalls(d)?'call':'report'}${b.n===1?'':'s'} in this block${rows?`<div style="margin-top:6px">${rows}</div>`:''}`, { maxWidth:240 });
     hexes.push(poly);
   }
   incLayer=L.layerGroup(hexes);
@@ -3873,8 +4035,15 @@ async function addPubLink(lat,lng,reqId){
   a.className = 'publink';
   a.href = '/safety/' + best.c + '/' + best.s + '/';
   const dot = document.createElement('span'); dot.className = 'dot';
-  a.append(dot, 'Read the in-depth ' + best.n + ' safety report →');
-  el.replaceChildren(a);
+  // The page is scored around the area's own centre and was built earlier, so
+  // its number and this one can differ. Past 1 km its circle does not even hold
+  // this address, and it is only the nearest report, not a report on this place.
+  const away = SRPlaces.dist(bd*1000, SRPlaces.countryOf({ lat, lng })), inside = bd <= 1;
+  a.append(dot, (inside ? 'Read the ' + best.n + ' report' : 'Nearest area report: ' + best.n) + ' →');
+  const why = document.createElement('p'); why.className = 'tiny';
+  why.textContent = bd < 0.05 ? 'That report’s figures were fetched earlier, so its score can differ from this one.'
+    : `This score is for the area around your pin. The ${best.n} report (${best.v} out of 100) is for the area around its own ${SRPlaces.countryOf({ lat, lng })!=='uk' ? 'center' : 'centre'}, ${away} away${inside ? '' : ', so it doesn’t cover this spot'}. Its figures were also fetched earlier.`;
+  el.replaceChildren(a, why);
 }
 
 // Render the "you are in X / nearby published areas" block.
@@ -3917,7 +4086,7 @@ function renderNearby(best, bd, nbrs, reqId){
     sc.textContent = p.v;
     const km = document.createElement('span');
     km.className = 'km';
-    km.textContent = d < 1 ? Math.round(d*1000) + ' m' : d.toFixed(1) + ' km';
+    km.textContent = SRPlaces.dist(d*1000, SRPlaces.countryOf({ lat:p.la, lng:p.lo }));
     a.append(sc, document.createTextNode(p.n), km);
     row.appendChild(a);
   }
@@ -3963,7 +4132,7 @@ function crimeSourceHtml(d){
   // 28 Oct 2026), Boston's reads "Analyze Boston, data through 27 Oct 2026".
   const dated = /\bthrough\b/i.test(String(d.dataSource||''));
   const through = d.crimeDate && !dated ? monthName(d.crimeDate) : '';
-  const tail = 'Locations are anonymised by the source. Informational only.';
+  const tail = `Locations are ${d.region && d.region !== 'uk' ? 'anonymized' : 'anonymised'} by the source. Informational only.`;
   const fallback = LICENSED_SOURCES[d.region] || null;
   const lic = d.licence && d.licence.url && d.licence.name ? d.licence : fallback;
   if (!lic) return `${esc(d.dataSource||'Police open data')}${through?` · through ${through}`:''}. ${tail}`;

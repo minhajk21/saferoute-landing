@@ -42,7 +42,7 @@ test('Denver: the catalog credit and the licence are both links', () => {
   const h = crimeSourceHtml({ region: 'denver', dataSource: DENVER, licence: DENVER_LICENCE, crimeDate: '2026-09' });
   assert.equal(h,
     `${link('https://data.denvergov.org/', 'City of Denver Open Data Catalog')}, ${link(BY3, 'CC BY 3.0')}.` +
-    ' Data through September 2026. Locations are anonymised by the source. Informational only.');
+    ' Data through September 2026. Locations are anonymized by the source. Informational only.');
 });
 
 test('Denver: a backend from before the credit still gets it, linked', () => {
@@ -54,7 +54,7 @@ test('Denver: a backend from before the credit still gets it, linked', () => {
 test('Nashville: the dated credit with its URL is shown as the backend sends it', () => {
   const ds = 'Metro Nashville Police Department Incidents (data.nashville.gov), retrieved 2026-10-22';
   const h = crimeSourceHtml({ region: 'nashville', dataSource: ds, licence: null, crimeDate: '2026-10' });
-  assert.equal(h, `${ds} · through October 2026. Locations are anonymised by the source. Informational only.`);
+  assert.equal(h, `${ds} · through October 2026. Locations are anonymized by the source. Informational only.`);
 });
 
 test('Boston: a credit that dates itself is not given a second "through"', () => {
@@ -62,9 +62,9 @@ test('Boston: a credit that dates itself is not given a second "through"', () =>
   // locations (bostonProvider.js sourceText), and the plain one after.
   const ds = 'Analyze Boston, data through 27 Oct 2026';
   assert.equal(crimeSourceHtml({ region: 'boston', dataSource: ds, licence: null, crimeDate: '2026-10' }),
-    `${ds}. Locations are anonymised by the source. Informational only.`);
+    `${ds}. Locations are anonymized by the source. Informational only.`);
   assert.equal(crimeSourceHtml({ region: 'boston', dataSource: 'Analyze Boston', licence: null, crimeDate: '2026-10' }),
-    'Analyze Boston · through October 2026. Locations are anonymised by the source. Informational only.');
+    'Analyze Boston · through October 2026. Locations are anonymized by the source. Informational only.');
 });
 
 test('Charlotte and an unlicensed city are unchanged', () => {
@@ -75,7 +75,7 @@ test('Charlotte and an unlicensed city are unchanged', () => {
   const h = crimeSourceHtml({ region: 'charlotte', dataSource: ds, licence: { name: 'CC BY-NC-SA 4.0', url: nc }, crimeDate: '2026-09' });
   assert.equal(h, 'Charlotte-Mecklenburg Police Department, via City of Charlotte Open Data. ' +
     `Charlotte scores and maps are adapted from this data and offered under ${link(nc, 'CC BY-NC-SA 4.0')} (share-alike).` +
-    ' Data through September 2026. Locations are anonymised by the source. Informational only.');
+    ' Data through September 2026. Locations are anonymized by the source. Informational only.');
   assert.equal(crimeSourceHtml({ region: 'nyc', dataSource: 'NYC Open Data', licence: null, crimeDate: '2026-09' }),
-    'NYC Open Data · through September 2026. Locations are anonymised by the source. Informational only.');
+    'NYC Open Data · through September 2026. Locations are anonymized by the source. Informational only.');
 });

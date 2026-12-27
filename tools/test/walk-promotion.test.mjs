@@ -16,7 +16,7 @@ const CHECK = read('check/index.html');
 const RENDER = read('tools/render-pages.mjs');
 const gaz = city => JSON.parse(read(`tools/gazetteer/${city}.json`)).areas;
 const CITIES = Object.keys(SLUG_TO_REGION);
-const APP = '<a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-result&mt=8">Route here safely with the app</a>';
+const APP = '<a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-result&mt=8">Plan a walk in the app</a>';
 
 // ── /check/'s own code, cut out of the page ──
 const cut = (from, to) => {
@@ -176,7 +176,7 @@ test('the src a report was asked with is the one its button gets', () => {
   }
   assert.match(CHECK, /function render\(d, name, address, from\)\{/);
 });
-test('elsewhere the button is today’s App Store link, unchanged, and the header’s stays everywhere', () => {
+test('elsewhere the button is an App Store link that promises nothing, and the header’s stays everywhere', () => {
   const button = new Function('d', 'from', 'WALK_REGIONS', 'walkHref', 'WALK_BUTTON', `return \`${cut('${WALK_REGIONS.includes(d.region)', '`;\n  syncBack();')}\``);
   const at = (region, src = 'search') => button({ region }, { lat: 41.9086, lng: -87.6776, src }, page.WALK_REGIONS, page.walkHref, page.WALK_BUTTON);
   for (const r of ['longbeach', 'minneapolis', 'sandiego', 'vancouver', 'neworleans', 'charlotte', 'hartford', 'houston', 'lasvegas', 'tucson', 'uk', null, undefined]) assert.equal(at(r), APP, String(r));
