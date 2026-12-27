@@ -1,0 +1,116 @@
+// node --test tools/test/*.test.mjs
+// The homepage, the Map and the walk preview in a real headless Chrome, at a
+// phone's size and a desktop's. Nothing leaves this machine: the answers and
+// the map tiles are made up (tools/dev/chrome.mjs). Skipped where no Chrome is
+// installed.
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { browser, sleep } from '../dev/chrome.mjs';
+import { answerFor, startOf, placeOf } from '../dev/mock-walk-api.mjs';
+
+const b = await browser();
+const opts = { skip: b ? false : 'no Chrome here' };
+after(() => b?.close());
+const SIZES = [['phone', 393, 852], ['desktop', 1440, 900]];
+const PHILLY = { covered: true, region: 'philly', safetyScore: 43, band: 'elevated', totalIncidents: 2842, radiusMetres: 1000, crimeDate: '2026-12', windowDays: 350,
+  dataSource: 'OpenDataPhilly', policeForce: null, timeOfDayIsRealData: true, timeOfDay: [.48, .211, .071, .142, .061, .035],
+  breakdown: [{ category: 'other-theft', count: 2000, weight: 4 }, { category: 'robbery', count: 842, weight: 9 }],
+  incidents: Array.from({ length: 60 }, (_, i) => ({ lat: 39.957 + Math.sin(i) * .007, lng: -75.21 + Math.cos(i) * .009, w: 4, cat: 'other-theft' })), lat: 39.957, lng: -75.213 };
+const MARKET = { name: '4601 Market Street', address: 'Philadelphia, Pennsylvania 19139, United States', lat: 39.957, lng: -75.213 };
+const FUNERAL = { name: 'Jones Funeral Home', address: 'New Orleans, Louisiana, United States', lat: 29.95, lng: -90.07 };
+const mapApi = results => u => ({ body: u.pathname === '/public/search' ? { results } : u.pathname === '/public/area' ? PHILLY : { supported: false } });
+// The site's own visit counter is refused here like any other host; only
+// SafeRoute's server is what these tests are about.
+const ours = p => p.requests.filter(r => r.startsWith('/public/'));
+const typeIn = (p, id, text) => p.ev(`(()=>{const q=document.getElementById('${id}');q.focus();q.value=${JSON.stringify(text)};q.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+
+for (const [size, w, h] of SIZES) {
+  test(`${size}: the homepage is short, its two tools are on the first screen, and nothing is wider than it`, opts, async () => {
+    const p = await b.page('/', { w, h });
+    try {
+      assert.ok(await p.ev('document.documentElement.scrollHeight') < (size === 'phone' ? 8000 : 5600));
+      for (const s of ['form.check button', '.walkbtn']) assert.ok(await p.ev(`document.querySelector('${s}').getBoundingClientRect().bottom`) <= h, s);
+      assert.ok(await p.ev('document.documentElement.scrollWidth') <= w);
+      assert.deepEqual(ours(p), []); assert.deepEqual(p.errors, []);
+      if (size === 'phone') assert.deepEqual(await p.ev(`[...document.querySelectorAll('main a,main button,main input')].filter(e=>e.offsetParent&&!e.closest('p')&&e.getBoundingClientRect().height<44).map(e=>e.textContent)`), []);
+    } finally { await p.close(); }
+  });
+  test(`${size}: a first search sends no made-up location; after a place, it sends that one`, opts, async () => {
+    const p = await b.page('/check/', { w, h, api: mapApi([MARKET]) });
+    try {
+      await typeIn(p, 'q', '4601 Market St');
+      await p.until(`document.querySelector('#ac [role=option]')`);
+      const first = p.requests.find(r => r.startsWith('/public/search'));
+      assert.doesNotMatch(first, /lat=|lng=/);
+      const before = p.tiles.length;
+      await p.ev(`document.querySelector('#ac [role=option]').click()`);
+      await p.until(`/43/.test(document.getElementById('said').textContent)`);
+      await sleep(1200);
+      assert.ok(p.tiles.length - before <= (size === 'phone' ? 12 : 30), `${p.tiles.length - before} map tiles for one address`);
+      assert.match(await p.ev(`document.getElementById('said').textContent`), /^4601 Market Street: 43 out of 100, Elevated\. 2,842 incidents reported within 1 kilometer\.$/);
+      await typeIn(p, 'q', 'pharmacy');
+      await sleep(900);
+      assert.match(p.requests.filter(r => r.startsWith('/public/search')).at(-1), /q=pharmacy&lat=39\.\d+&lng=-75\.\d+/);
+      assert.deepEqual(p.errors, []);
+    } finally { await p.close(); }
+  });
+  test(`${size}: “home” from the homepage shows the list and opens nothing`, opts, async () => {
+    const p = await b.page('/check/#q=home', { w, h, api: mapApi([FUNERAL]) });
+    try {
+      await p.until(`document.querySelector('#ac [role=option]')`);
+      await sleep(500);
+      assert.ok(!p.requests.some(r => r.startsWith('/public/area')), 'no report opened by itself');
+      if (size === 'desktop') {
+        assert.equal(await p.ev('document.activeElement.id'), 'q');
+        await p.key('ArrowDown');
+        assert.ok(await p.ev(`document.getElementById('q').getAttribute('aria-activedescendant')`));
+      }
+    } finally { await p.close(); }
+  });
+  test(`${size}: the walk stays when the signal drops, and swapping says what to press`, opts, async () => {
+    const place = id => ({ from: startOf(id), to: placeOf(id) }), { from, to } = place('us');
+    let offline = false;
+    const api = u => {
+      if (offline) return 'offline';
+      if (u.pathname === '/public/search') return { body: { results: [/start/i.test(u.searchParams.get('q')) ? from : { address: 'Chicago', ...to }] } };
+      if (u.pathname === '/public/walk') { const a = answerFor('us', from, to); return { status: a.http, body: JSON.parse(a.raw) }; }
+      return { body: {} };
+    };
+    const p = await b.page('/walk-preview/', { w, h, api });
+    try {
+      assert.equal(await p.ev(`document.querySelector('#help a').getAttribute('href')`), 'tel:911');
+      for (const [id, text] of [['from', 'start'], ['to', 'chicago']]) {
+        await typeIn(p, `${id}-q`, text);
+        await p.until(`document.querySelector('#${id}-ac [role=option]')`);
+        await p.ev(`document.querySelector('#${id}-ac [role=option]').click()`);
+      }
+      assert.ok(!p.requests.some(r => r.startsWith('/public/walk')), 'nothing is asked before Preview');
+      await p.ev(`document.getElementById('go').click()`);
+      await p.until(`document.querySelector('#out .ends')`);
+      offline = true;
+      // The same ends an hour on: the page asks again, and gets nothing.
+      await p.ev(`(()=>{const d=Date.now.bind(Date);Date.now=()=>d()+2*3600e3})()`);
+      await p.ev(`document.getElementById('go').click()`);
+      await sleep(700);
+      assert.ok(await p.ev(`!!document.querySelector('#out .ends')`), 'the old walk is still there');
+      await p.ev(`document.getElementById('swap').click()`);
+      assert.match(await p.ev(`document.getElementById('msg').textContent + document.getElementById('say').textContent`), /Press Preview for the walk back/);
+      assert.equal(p.requests.filter(r => r.startsWith('/public/walk')).length <= 2, true);
+      assert.deepEqual(p.errors, []);
+    } finally { await p.close(); }
+  });
+}
+test('in the UK the planner says 999', opts, async () => {
+  const p = await b.page('/walk-preview/', { w: 393, h: 852, tz: 'Europe/London' });
+  try { assert.equal(await p.ev(`document.querySelector('#help a').getAttribute('href')`), 'tel:999'); } finally { await p.close(); }
+});
+test('a name with no report offers the Map, and sends nothing until pressed', opts, async () => {
+  const p = await b.page('/', { w: 393, h: 852 });
+  try {
+    await typeIn(p, 'hl-q', 'Sneinton Dale 12');
+    assert.equal(await p.until(`document.querySelector('#hl-out a')?.getAttribute('href')`), '/check/#q=Sneinton%20Dale%2012');
+    assert.deepEqual(ours(p), []);
+  } finally { await p.close(); }
+  const old = await b.page('/#since-1-4-3', { w: 393, h: 852 });
+  try { assert.equal(await old.until(`location.pathname === '/whats-new/' && location.hash`), '#since-1-4-3'); } finally { await old.close(); }
+});

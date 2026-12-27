@@ -236,11 +236,11 @@ const VIEWPORTS = [
 // fine. /404.html is what Pages serves for every missing path, so it is a
 // page type of its own with the same header and footer.
 const ALL_PAGES = ['/', '/check/', '/check/?schools', '/check/?prices', '/walk-preview/', '/walk-preview/?result', '/tonight/#seattle', '/safety/', '/safety/london/', '/safety/london/peckham/',
-  '/safety/baltimore/medfield-hampden-woodberry-remington/', '/transparency/', '/404.html'];
+  '/safety/baltimore/medfield-hampden-woodberry-remington/', '/transparency/', '/whats-new/', '/404.html'];
 // The tab each page type is ON, by its nav link's href (null: none — the
 // homepage and the 404 page are not one of the tabs).
 const CURRENT_TAB = p => p.startsWith('/check/') ? '/check/' : p.startsWith('/tonight/') ? '/tonight/'
-  : p.startsWith('/safety/') ? '/safety/' : p.startsWith('/transparency/') ? '/transparency/' : null;
+  : p.startsWith('/safety/') ? '/safety/' : p.startsWith('/transparency/') ? '/transparency/' : p.startsWith('/walk-preview/') ? '/walk-preview/' : null;
 // A filter names one page; a listed page also brings its ?query variants.
 const PAGES = !FILTER ? ALL_PAGES
   : ALL_PAGES.includes(FILTER) ? ALL_PAGES.filter(p => p === FILTER || p.startsWith(FILTER + '?'))
@@ -288,6 +288,8 @@ const litShare = id => {
 };
 const WALK_BAR = async raw => {
   window.__walk.raw = raw;
+  // The same two places are not asked for twice; swapping there and back clears the walk.
+  for (let i = 0; i < 2; i++) document.getElementById('swap').click();
   document.getElementById('go').click();
   for (let i = 0; i < 60 && !document.querySelector('#detail .lbar'); i++) await new Promise(r => setTimeout(r, 50));
   const bar = document.querySelector('#detail .lbar');
@@ -355,11 +357,11 @@ const WALK_FORM = async S => {
   if (walks) bad.push('a walk was asked for before Preview was pressed');
   $('go').click();
   if (!await until(() => document.querySelector('#detail section'))) return [...bad, 'no result'];
-  for (const [id, want] of [['21', /between sunset and 10 p\.m\./], ['23', /between 10 p\.m\. and 5 a\.m\./]]) {
+  for (const [id, want] of [['evening', /between sunset and 10 p\.m\./], ['late', /between 10 p\.m\. and 5 a\.m\./]]) {
     $('say').textContent = '';
     document.querySelector(`input[name="when"][value="${id}"]`).click();
     await nap(30);
-    if (!want.test($('say').textContent)) bad.push(`changing When to ${id}:00 reads out "${$('say').textContent}"`);
+    if (!want.test($('say').textContent)) bad.push(`changing When to ${id} reads out "${$('say').textContent}"`);
   }
   if (walks !== 1) bad.push(`${walks} walk requests for one press`);
   // To typed first, From chosen after: the old list was ranked around somewhere

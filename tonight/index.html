@@ -39,7 +39,7 @@
   .head{padding:34px 0 18px}
   .eyebrow .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ember);margin-right:7px;animation:heartbeat 2.4s ease-in-out infinite}
   @keyframes heartbeat{0%,100%{opacity:1}50%{opacity:.35}}
-  .lead{font-size:clamp(16px,2vw,18.5px);color:var(--ink-2);max-width:62ch;margin:0;line-height:1.6}
+  .lead{font-size:clamp(1rem,2vw,1.1562rem);color:var(--ink-2);max-width:62ch;margin:0;line-height:1.6}
 
   /* ---- City picker -------------------------------------------------------
      Seven cities, one map. The page used to stack a Leaflet instance per city
@@ -55,7 +55,7 @@
      fixed width for the same reason: "···" becoming "THIS WEEK" must not
      squeeze the city name onto a second line. */
   .picker{margin:26px 0 10px}
-  .picker h2{font-size:13px;font-family:var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin:0 0 12px}
+  .picker h2{font-size:0.8125rem;font-family:var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin:0 0 12px}
   .citylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:10px;list-style:none;padding:0;margin:0}
   .citybtn{display:block;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
            border:1px solid var(--line);background:var(--night-2);border-radius:12px;padding:13px 15px;
@@ -66,18 +66,18 @@
   .citybtn[disabled]{cursor:default;opacity:.55}
   .citybtn[disabled]:hover{border-color:var(--line);background:var(--night-2)}
   .cb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-  .cb-name{font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .cb-name{font-size:1rem;font-weight:600;letter-spacing:-.01em}
   /* Wide enough for the longest heading, THIS WEEK: 9 characters at .7em. */
-  .badge{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.1em;
+  .badge{font-family:var(--mono);font-size:0.75rem;font-weight:600;letter-spacing:.1em;
          border:1px solid var(--line-2);color:var(--ink-3);padding:3px 7px;border-radius:999px;white-space:nowrap;
          flex:none;min-width:calc(6.3em + 16px);text-align:center}
   .badge.now{border-color:var(--ember);color:var(--ember-soft)}
   /* Both are spans inside the button, so they must be told to be blocks —
      left inline they reflow onto one run the moment the name wraps, which is
      every card at phone width. */
-  .cb-stat{display:block;font-family:var(--mono);font-size:11.5px;line-height:22px;color:var(--ink-2)}
-  .cb-stat b{color:var(--ember-soft);font-size:14.5px;font-weight:600;line-height:1}
-  .cb-sub{display:block;font-family:var(--mono);font-size:10px;line-height:16px;letter-spacing:.04em;color:var(--ink-3);margin-top:4px;text-transform:uppercase}
+  .cb-stat{display:block;font-family:var(--mono);font-size:0.75rem;line-height:22px;color:var(--ink-2)}
+  .cb-stat b{color:var(--ember-soft);font-size:0.9062rem;font-weight:600;line-height:1}
+  .cb-sub{display:block;font-family:var(--mono);font-size:0.75rem;line-height:16px;letter-spacing:.04em;color:var(--ink-3);margin-top:4px;text-transform:uppercase}
   /* Whether a line wraps must not depend on the data. From a 218px text
      column up, the longest a line can be ("1059 calls police responded to" or
      "800+ …", four characters of count; "LAST 7 DAYS · NEWEST 3.3 DAYS AGO")
@@ -93,9 +93,9 @@
      one (that insertion alone was a 0.08 shift). */
   .citycard{border:1px solid var(--line);background:var(--night-2);margin:18px 0 14px;overflow:hidden;border-radius:16px}
   .citybar{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:16px 20px;flex-wrap:wrap}
-  .cityname{font-size:20px;font-weight:600;letter-spacing:-.01em}
-  .citycount{font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
-  .citycount b{color:var(--ember-soft);font-size:15px}
+  .cityname{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+  .citycount{font-family:var(--mono);font-size:0.7812rem;color:var(--ink-2)}
+  .citycount b{color:var(--ember-soft);font-size:0.9375rem}
   /* Grows with the screen instead of stopping at 560px (a third of a 2560px
      monitor). Embedded in a page with the city list above it, so it aims for
      about two-thirds of the height, not all of it — and on a phone that also
@@ -106,19 +106,19 @@
      be scrolled to. The floor now gives way on short screens. */
   .citymap{width:100%;height:clamp(min(340px,72vh),68vh,1000px);height:clamp(min(340px,72dvh),68dvh,1000px);background:var(--night-3)}
   .citymap.nomap{display:grid;place-items:center}
-  .citymap.nomap::after{content:'No live data to map';font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
-  .cityfoot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
-  .lagnote{padding:0 20px 12px;font-family:var(--mono);font-size:10.5px;line-height:1.55;color:var(--ink-3)}
+  .citymap.nomap::after{content:'No live data to map';font-family:var(--mono);font-size:0.75rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+  .cityfoot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:0.75rem;color:var(--ink-3)}
+  .lagnote{padding:0 20px 12px;font-family:var(--mono);font-size:0.75rem;line-height:1.55;color:var(--ink-3)}
   /* On a phone the name and the count never share a line, so the bar is two
      lines from the first paint rather than becoming two when the count lands. */
   @media(max-width:560px){.citybar{flex-direction:column;align-items:flex-start;gap:2px}}
   .coming{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
-  .coming span{font-family:var(--mono);font-size:11px;letter-spacing:.05em;border:1px solid var(--line-2);color:var(--ink-2);padding:7px 12px;border-radius:999px}
+  .coming span{font-family:var(--mono);font-size:0.75rem;letter-spacing:.05em;border:1px solid var(--line-2);color:var(--ink-2);padding:7px 12px;border-radius:999px}
   .coming span b{color:var(--ink)}
 
   .recent-dot{animation:rpulse 2.6s ease-in-out infinite}
   @keyframes rpulse{0%,100%{stroke-opacity:.95}50%{stroke-opacity:.3}}
-  .leaflet-tooltip.tt{background:var(--night-2);border:1px solid var(--line);color:var(--ink);font-family:var(--sans);font-size:12.5px;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .leaflet-tooltip.tt{background:var(--night-2);border:1px solid var(--line);color:var(--ink);font-family:var(--sans);font-size:0.7812rem;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
   .leaflet-tooltip.tt::before{display:none}
 
   @media (prefers-reduced-motion:reduce){
@@ -134,7 +134,8 @@
 <nav class="site-nav" aria-label="Site">
 <a href="/safety/">Safety<span class="nav-long"> index</span></a>
 <a href="/check/">Map</a>
-<a class="on" aria-current="page" href="/tonight/">Tonight</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm on" aria-current="page" href="/tonight/">Tonight</a>
 <a class="hide-sm" href="/transparency/">Transparency</a>
 <a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-tonight&mt=8">Get the app</a>
 </nav>
@@ -223,6 +224,7 @@
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/">Safety index</a></li>
 <li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
 <li><a href="/tonight/">Tonight</a></li>
 <li><a href="/transparency/">Transparency</a></li>
 <li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>

@@ -209,7 +209,8 @@ ${CF_BEACON_TOKEN ? `<script defer src="/assets/analytics.js"></script>` : ''}
 <nav class="site-nav" aria-label="Site">
 <a href="/safety/">Safety<span class="nav-long"> index</span></a>
 <a href="/check/">Map</a>
-<a href="/tonight/">Tonight</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
 <a class="hide-sm on" aria-current="page" href="/transparency/">Transparency</a>
 <a class="cta" href="${APP_URL}">Get the app</a>
 </nav>
@@ -280,6 +281,7 @@ ${(d.unmeasurable?.length ?? 0) ? `
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/">Safety index</a></li>
 <li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
 <li><a href="/tonight/">Tonight</a></li>
 <li><a aria-current="page" href="/transparency/">Transparency</a></li>
 <li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>
