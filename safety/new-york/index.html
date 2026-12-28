@@ -54,10 +54,10 @@
 <div class="mapwrap">
   <div id="citymap" role="region" aria-label="Map of New York City neighborhoods, coloured by safety index"></div>
   <div class="maplegend">
-    <span><i style="background:#2E8B40"></i>Low</span>
-    <span><i style="background:#B0703C"></i>Moderate</span>
-    <span><i style="background:#9C5220"></i>Elevated</span>
-    <span><i style="background:#BC3B2E"></i>High</span>
+    <span><i style="background:#55D6A0"></i>Low</span>
+    <span><i style="background:#FFE08A"></i>Moderate</span>
+    <span><i style="background:#F08A35"></i>Elevated</span>
+    <span><i style="background:#F2555A"></i>High</span>
     <span class="hint">Tap a neighborhood for its full report</span>
   </div>
 </div>
@@ -128,7 +128,7 @@ inp.addEventListener('input',()=>{
   // status region, so the count or the miss is announced as well as shown.
   note.textContent=hits.length
     ? hits.length+' '+(hits.length===1?"neighborhood":"neighborhoods")+' found'+(hits.length>8?', showing the first 8':'')
-    : 'No match — try another spelling.';
+    : 'No match here. Try another spelling, or check it on the Map.';
   hits.slice(0,8).forEach(a=>{
     const li=document.createElement('li');
     // Built as its own value so the only complete path literal left in this
@@ -138,6 +138,14 @@ inp.addEventListener('input',()=>{
     li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+a.v+'/100</span></a>';
     out.appendChild(li);
   });
+  // A real place can lie outside this city's list. Nothing is sent until this
+  // link is pressed. textContent, because it repeats what was typed.
+  if(!hits.length){
+    const li=document.createElement('li'),go=document.createElement('a');
+    go.href='/check/#q='+encodeURIComponent(inp.value.trim());
+    go.textContent='Check “'+inp.value.trim()+'” on the Map →';
+    li.appendChild(go);out.appendChild(li);
+  }
 });
 
 // ── the city map ─────────────────────────────────────────────────────────
@@ -147,7 +155,7 @@ inp.addEventListener('input',()=>{
 (function(){
   var el=document.getElementById('citymap');
   if(!el || typeof L==='undefined' || !IDX.length) return;
-  var COL={"low":"#2E8B40","moderate":"#B0703C","elevated":"#9C5220","high":"#BC3B2E"};
+  var COL={"low":"#55D6A0","moderate":"#FFE08A","elevated":"#F08A35","high":"#F2555A"};
   var map=L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
   // Mapbox public token (pk.*) — public BY DESIGN, the same token ships in the
   // iOS bundle and Mapbox's own docs say to embed it client-side. Assembled

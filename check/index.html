@@ -856,7 +856,9 @@ const r2 = x => Math.round(x * 100) / 100;
 const BAND = { low:'Low risk', moderate:'Moderate', elevated:'Elevated', high:'High risk' };
 const bandOf = b => BAND[b] ? b : 'moderate';
 const CAT = { 'violent-crime':'Violent crime','sexual-offences':'Sexual offences','robbery':'Robbery','possession-of-weapons':'Weapons','burglary':'Burglary','criminal-damage-arson':'Damage & arson','public-order':'Public order','theft-from-the-person':'Theft from a person','drugs':'Drugs','anti-social-behaviour':'Anti-social behaviour','vehicle-crime':'Vehicle crime','other-theft':'Other theft','other-crime':'Other','shoplifting':'Shoplifting','bicycle-theft':'Bicycle theft' };
-const catName = c => CAT[c] || c.replace(/-/g,' ').replace(/^./,x=>x.toUpperCase());
+// UK police publish sexual offences inside this one category, so its name says so.
+const catName = (c, uk) => (uk && c === 'violent-crime') ? 'Violence and sexual offences' : CAT[c] || c.replace(/-/g,' ').replace(/^./,x=>x.toUpperCase());
+const isUk = d => SRPlaces.countryOfRegion(d.region) === 'uk';
 // Most reported first, as the counts beside the names say. The backend sends
 // the breakdown by count x severity weight; equal counts keep that order (the
 // more severe first), then go by id, so a list never depends on the order the
@@ -3716,7 +3718,7 @@ function render(d, name, address, from){
     <div id="recent"></div>
     <div id="cams"></div>
     <div class="divider"></div>
-    ${cats.length?`<div><h3 class="h3">${isCalls(d) ? 'What the calls were about' : "What's reported here"}</h3>${cats.map(c=>`<div class="cat"><span class="bar" style="width:${Math.round(c.count/maxCat*46)+8}px"></span><span class="lbl">${catName(c.category)}</span><span class="n">${fmt(c.count)}</span></div>`).join('')}${rest>0?`<div class="cat rest"><span class="bar" style="width:${Math.round(rest/maxCat*46)+8}px"></span><span class="lbl">Everything else${restKinds>1?` (${restKinds} kinds)`:''}</span><span class="n">${fmt(rest)}</span></div>`:''}${patrolNote(d)}</div>`:''}
+    ${cats.length?`<div><h3 class="h3">${isCalls(d) ? 'What the calls were about' : "What's reported here"}</h3>${cats.map(c=>`<div class="cat"><span class="bar" style="width:${Math.round(c.count/maxCat*46)+8}px"></span><span class="lbl">${catName(c.category, isUk(d))}</span><span class="n">${fmt(c.count)}</span></div>`).join('')}${rest>0?`<div class="cat rest"><span class="bar" style="width:${Math.round(rest/maxCat*46)+8}px"></span><span class="lbl">Everything else${restKinds>1?` (${restKinds} kinds)`:''}</span><span class="n">${fmt(rest)}</span></div>`:''}${patrolNote(d)}</div>`:''}
     ${tod?`<div class="divider"></div><div><h3 class="h3">${TOD_HEADING[d.region]||'When it happens'}</h3>${todHtml(tod, isCalls(d))}</div>`:''}
     <div class="divider"></div>
     <p class="src">${crimeSourceHtml(d)}</p>
@@ -3980,7 +3982,7 @@ function drawHex(d){
     // Click a hex → what was reported in that block, by category.
     // Equal counts go by the area's severity, as its breakdown carries it.
     const top=Object.entries(b.cats).map(([category,count])=>({category,count,weight:sev[category]})).sort(byCount);
-    const rows=top.map(({category:c,count:n})=>`<div class="hexpop"><span>${catName(c)}</span><span>${n}</span></div>`).join('');
+    const rows=top.map(({category:c,count:n})=>`<div class="hexpop"><span>${catName(c, isUk(d))}</span><span>${n}</span></div>`).join('');
     poly.bindPopup(`<b>${b.n}</b> ${isCalls(d)?'call':'report'}${b.n===1?'':'s'} in this block${rows?`<div style="margin-top:6px">${rows}</div>`:''}`, { maxWidth:240 });
     hexes.push(poly);
   }
