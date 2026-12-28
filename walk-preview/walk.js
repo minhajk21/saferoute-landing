@@ -375,10 +375,16 @@ export function readReports(r) {
 // parts, never how many reports there are, and says nothing about risk, which the line
 // straight after it must repeat. Nothing for the evening: the city's figure is for
 // 10 p.m. to 5 a.m.
+//
+// 'same' only means that chance and the usual differences between streets could explain it:
+// a walk at 13% in a city at 23% gets it. "About the same" is said when the two are within
+// ABOUT, and more than half of ordinary walks aren't (100 tried, 27 Dec 2026).
+const ABOUT = 0.03;
 export function cityShareLine(r, region) {
   const c = r.cityShare;
   if (!c || !Object.hasOwn(CITY, region) || !r.timed || !isNum(c.late) || c.late <= 0 || c.late >= 1) return '';
-  const says = { same: 'about the same', larger: 'a larger part than usual', smaller: 'a smaller part than usual' };
+  const near = Math.abs(r.late / r.timed - c.late) <= ABOUT;
+  const says = { same: near ? 'about the same' : 'within the usual range for the city', larger: 'a larger part than usual', smaller: 'a smaller part than usual' };
   const all = `Across ${CITY[region]}, ${share(c.late)} of reports are from these hours.`;
   if (c.verdict === 'tooFew') return `${all} There are too few reports near this walk to compare.`;
   if (!Object.hasOwn(says, c.verdict)) return '';

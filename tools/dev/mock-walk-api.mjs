@@ -114,6 +114,7 @@ export const SCENARIOS = {
   'lit-short-only': ok(CHI, 1, lightShort, () => shown()),
   // The walk's late share beside the city's, one for every verdict.
   'usual-same': ok(CHI, 1, lightUS, () => shown({ late: 47, cityShare: city('same') })),
+  'usual-range': ok(CHI, 1, lightUS, () => shown({ late: 27, cityShare: city('same') })),
   'usual-larger': ok(CHI, 1, lightUS, () => shown({ late: 97, cityShare: city('larger') })),
   'usual-smaller': ok(CHI, 1, lightUS, () => shown({ late: 14, cityShare: city('smaller') })),
   'usual-too-few': ok(CHI, 1, lightUS, () => shown({ total: 14, late: 1, evening: 2, timed: 12, untimed: 2, cityShare: city('tooFew') })),

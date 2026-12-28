@@ -293,10 +293,12 @@ test('the late share is set beside the city’s, in the designed words, with the
   const line = id => detail(id).split('\n').find(l => l.startsWith('Across '));
   const NOTE = ' This counts reports, not risk.';
   assert.equal(line('usual-same'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 23%, about the same.${NOTE}`);
+  // Not "about the same" when the two numbers beside it plainly aren't.
+  assert.equal(line('usual-range'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 13%, within the usual range for the city.${NOTE}`);
   assert.equal(line('usual-larger'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 47%, a larger part than usual.${NOTE}`);
   assert.equal(line('usual-smaller'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 7%, a smaller part than usual.${NOTE} A smaller part doesn’t mean fewer reports, or less risk.`);
   assert.equal(line('usual-too-few'), `Across Chicago, 23% of reports are from these hours. There are too few reports near this walk to compare.${NOTE}`);
-  for (const id of ['usual-same', 'usual-larger', 'usual-smaller', 'usual-too-few']) {
+  for (const id of ['usual-same', 'usual-range', 'usual-larger', 'usual-smaller', 'usual-too-few']) {
     const d = detail(id);
     assert.equal(d.split('reports, not risk').length, 2, `${id}: once`);
     assert.match(d, /\nBusy streets report more\. A low count isn’t reassurance\./);
