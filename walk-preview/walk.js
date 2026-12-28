@@ -370,6 +370,21 @@ export function readReports(r) {
   return r;
 }
 
+// How the walk's late share compares with its own city's, or ''. The server decides
+// whether a difference is more than chance (verdict); this only says so. It compares
+// parts, never how many reports there are, and says nothing about risk, which the line
+// straight after it must repeat. Nothing for the evening: the city's figure is for
+// 10 p.m. to 5 a.m.
+export function cityShareLine(r, region) {
+  const c = r.cityShare;
+  if (!c || !Object.hasOwn(CITY, region) || !r.timed || !isNum(c.late) || c.late <= 0 || c.late >= 1) return '';
+  const says = { same: 'about the same', larger: 'a larger part than usual', smaller: 'a smaller part than usual' };
+  const all = `Across ${CITY[region]}, ${share(c.late)} of reports are from these hours.`;
+  if (c.verdict === 'tooFew') return `${all} There are too few reports near this walk to compare.`;
+  if (!Object.hasOwn(says, c.verdict)) return '';
+  return `${all} Near this walk it’s ${share(r.late / r.timed, r.late > 0, r.late === r.timed).toLowerCase()}, ${says[c.verdict]}.`;
+}
+
 export function reportsHtml(raw, region, when) {
   const r = readReports(raw);
   if (r.state === 'unavailable') return `<p class="say">${NO_REPORTS}</p>`;
@@ -404,7 +419,9 @@ export function reportsHtml(raw, region, when) {
     if (evening && r.timed) small('Sunset here means sunset on the day of each report.');
     if (r.startOfWindow) small('Where the exact time isn’t known, this city gives the start of the period it could have happened in, so some may have happened later than counted here.');
   }
-  small(`Busy streets report more; this counts reports, not risk. A low count isn’t reassurance.${Object.hasOwn(MISSING, region) ? ` ${MISSING[region]}` : ''}`);
+  const line = when.window === 'evening' ? '' : cityShareLine(r, region);
+  if (line) p(`${line} This counts reports, not risk.${r.cityShare.verdict === 'smaller' ? ' A smaller part doesn’t mean fewer reports, or less risk.' : ''}`);
+  small(`${line ? 'Busy streets report more.' : 'Busy streets report more; this counts reports, not risk.'} A low count isn’t reassurance.${Object.hasOwn(MISSING, region) ? ` ${MISSING[region]}` : ''}`);
   return out.join('');
 }
 

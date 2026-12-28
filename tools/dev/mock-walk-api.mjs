@@ -26,6 +26,7 @@ const window = { from: '2025-12-15', to: '2026-12-14', days: 365 };
 const shown = (o = {}) => ({ state: 'shown', kind: 'occurrence', noun: 'reports', total: 212, late: 37, evening: 41, timed: 205, untimed: 7,
   window, startOfWindow: false, source: 'Chicago Police Department (CLEARMAP)', licence: null, ...o });
 const hidden = (reason, source, o = {}) => ({ state: 'hidden', reason, source, licence: null, ...o });
+const city = verdict => ({ late: 0.2292, reports: 217068, from: '2025-12-28', to: '2026-12-19', verdict });
 const run = (kind, start, end) => ({ kind, start, end });
 
 // Lighting for a walk of `m` metres, from shares that add to 1.
@@ -111,6 +112,11 @@ export const SCENARIOS = {
   'stretches-60': ok(CHI, 1, lightMany(60), () => shown(), 4000),
   'stretches-90': ok(CHI, 1, lightMany(90), () => shown(), 4000),
   'lit-short-only': ok(CHI, 1, lightShort, () => shown()),
+  // The walk's late share beside the city's, one for every verdict.
+  'usual-same': ok(CHI, 1, lightUS, () => shown({ late: 47, cityShare: city('same') })),
+  'usual-larger': ok(CHI, 1, lightUS, () => shown({ late: 97, cityShare: city('larger') })),
+  'usual-smaller': ok(CHI, 1, lightUS, () => shown({ late: 14, cityShare: city('smaller') })),
+  'usual-too-few': ok(CHI, 1, lightUS, () => shown({ total: 14, late: 1, evening: 2, timed: 12, untimed: 2, cityShare: city('tooFew') })),
 };
 const ids = Object.keys(SCENARIOS);
 // The walk request carries no name, so each scenario's To has a latitude of its

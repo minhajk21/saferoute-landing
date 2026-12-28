@@ -288,6 +288,36 @@ test('reports: every hidden reason has its line', () => {
   for (const r of W.HIDDEN_REASONS) assert.ok(shown.has(r), `the mock has no ${r}`);
 });
 
+// ── the walk's own city ──
+test('the late share is set beside the city’s, in the designed words, with the note straight after', () => {
+  const line = id => detail(id).split('\n').find(l => l.startsWith('Across '));
+  const NOTE = ' This counts reports, not risk.';
+  assert.equal(line('usual-same'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 23%, about the same.${NOTE}`);
+  assert.equal(line('usual-larger'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 47%, a larger part than usual.${NOTE}`);
+  assert.equal(line('usual-smaller'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 7%, a smaller part than usual.${NOTE} A smaller part doesn’t mean fewer reports, or less risk.`);
+  assert.equal(line('usual-too-few'), `Across Chicago, 23% of reports are from these hours. There are too few reports near this walk to compare.${NOTE}`);
+  for (const id of ['usual-same', 'usual-larger', 'usual-smaller', 'usual-too-few']) {
+    const d = detail(id);
+    assert.equal(d.split('reports, not risk').length, 2, `${id}: once`);
+    assert.match(d, /\nBusy streets report more\. A low count isn’t reassurance\./);
+    assert.doesNotMatch(line(id), /\bsafe|better|worse|danger|score/i);
+    const a = ask(id);   // read out with the count when the time is changed
+    assert.ok(W.sayReports(a.walks[0].reports, a.region, when(a, 'late')).endsWith(line(id)));
+  }
+});
+test('no city share, one that can’t be read, or the evening: the walk looks as it did', () => {
+  const r = ask('usual-larger').walks[0].reports, before = reports({ ...r, cityShare: undefined });
+  assert.ok(before.endsWith(TAIL));
+  for (const c of [null, {}, 'x', { ...r.cityShare, verdict: 'safer' }, { ...r.cityShare, verdict: 'constructor' }, { ...r.cityShare, late: '0.2' }, { ...r.cityShare, late: 23 }, { ...r.cityShare, late: 0 }]) {
+    assert.equal(reports({ ...r, cityShare: c }), before, JSON.stringify(c));
+  }
+  assert.doesNotMatch(reports(r, 'evening'), /Across Chicago/, 'the city’s figure is for 10 p.m. to 5 a.m.');
+  assert.doesNotMatch(reports(r, 'late', 'atlantis'), /Across/);
+  assert.doesNotMatch(reports({ ...r, total: 0, late: 0, evening: 0, timed: 0, untimed: 0 }), /Across/);
+  assert.match(reports(r, 'other'), /covers 10 p\.m\. to 5 a\.m\.[^]*Across Chicago, 23% of reports are from these hours\./);
+  assert.match(reports({ ...r, late: 0 }), /Near this walk it’s 0%/);
+});
+
 // ── the whole panel ──
 test('only the selected walk’s reports are ever shown', () => {
   const a = ask('us');
