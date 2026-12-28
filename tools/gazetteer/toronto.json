@@ -177,8 +177,8 @@
    "name": "Etobicoke City Centre",
    "slug": "etobicoke-city-centre",
    "borough": "Etobicoke",
-   "lat": 43.625709,
-   "lng": -79.540778,
+   "lat": 43.64433,
+   "lng": -79.52929,
    "neighbors": [
     "alderwood",
     "islington",
@@ -401,8 +401,8 @@
    "name": "West Humber-Clairville",
    "slug": "west-humber-clairville",
    "borough": "Etobicoke",
-   "lat": 43.716186,
-   "lng": -79.596363,
+   "lat": 43.73258,
+   "lng": -79.601295,
    "neighbors": [
     "rexdale-kipling",
     "mount-olive-silverstone-jamestown",
@@ -583,8 +583,8 @@
    "name": "Downsview",
    "slug": "downsview",
    "borough": "North York",
-   "lat": 43.738702,
-   "lng": -79.474245,
+   "lat": 43.733585,
+   "lng": -79.48754,
    "neighbors": [
     "clanton-park",
     "maple-leaf",
@@ -919,8 +919,8 @@
    "name": "York University Heights",
    "slug": "york-university-heights",
    "borough": "North York",
-   "lat": 43.765738,
-   "lng": -79.488883,
+   "lat": 43.75584,
+   "lng": -79.495915,
    "neighbors": [
     "bathurst-manor",
     "black-creek",

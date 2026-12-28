@@ -79,8 +79,8 @@ test('Philadelphia night page: says dispatch times, never that incidents "happen
   const happen = html.match(/[^.>"]*\bhappen\w*[^.<"]*/g) || [];
   assert.deepEqual(happen.map(s => s.trim()), ['Philadelphia publishes when police were sent, not when an incident happened'],
     'every other "happen" on this page would claim an occurrence time');
-  assert.match(html, /<p class="lead"><strong>\d+%<\/strong> of Philadelphia's reported incidents have dispatch times between 6pm and 6am/);
-  assert.match(html, /<meta name="description" content="\d+% of Philadelphia reported incidents have dispatch times between 6pm and 6am/);
+  assert.match(html, /<p class="lead">About <strong>\d+%<\/strong> of Philadelphia's reported incidents have dispatch times between 6pm and 6am/);
+  assert.match(html, /<meta name="description" content="About \d+% of Philadelphia reported incidents have dispatch times between 6pm and 6am/);
   assert.match(html, /aria-label="When police were dispatched to reported incidents in Philadelphia:/);
   assert.match(html, /<figcaption>When police were dispatched to reported incidents across Philadelphia,/);
   assert.match(html, /These figures describe <strong>when police were dispatched to reported incidents<\/strong>/);
@@ -93,8 +93,8 @@ test('New Orleans night page: says when calls come in, never that they "happen" 
   const html = readFileSync(p, 'utf8');
   const happen = html.match(/[^.>"]*\bhappen\w*[^.<"]*/g) || [];
   assert.deepEqual(happen.map(s => s.trim()), ['New Orleans publishes when calls were logged, not when incidents happened']);
-  assert.match(html, /<p class="lead"><strong>\d+%<\/strong> of New Orleans's crime-related 911 calls come in between 6pm and 6am/);
-  assert.match(html, /<meta name="description" content="\d+% of New Orleans crime-related 911 calls come in between 6pm and 6am/);
+  assert.match(html, /<p class="lead">About <strong>\d+%<\/strong> of New Orleans's crime-related 911 calls come in between 6pm and 6am/);
+  assert.match(html, /<meta name="description" content="About \d+% of New Orleans crime-related 911 calls come in between 6pm and 6am/);
   assert.match(html, /\d+% of what is reported there comes in between 6pm and 6am/);
   assert.match(html, /That is a description of when calls come in, not a verdict/);
   assert.match(html, /aria-label="When crime-related 911 calls were logged in New Orleans:/);
@@ -161,8 +161,8 @@ test('Philadelphia and New Orleans area pages and /check/ do not say "When it ha
 
 test('Philadelphia and New Orleans area pages say what happened at those hours', () => {
   const SAYS = {
-    philly: /of severity-weighted incidents (in [^<"]+? )?have dispatch times /,
-    neworleans: /of severity-weighted calls (in [^<"]+? )?come in /,
+    philly: /of incidents (in [^<"]+? )?\(serious ones count for more\) have dispatch times /,
+    neworleans: /of calls (in [^<"]+? )?\(serious ones count for more\) come in /,
   };
   for (const [city, says] of Object.entries(SAYS)) {
     const dir = join(ROOT, 'safety', city);
@@ -174,7 +174,7 @@ test('Philadelphia and New Orleans area pages say what happened at those hours',
       if (!/between 6 p\.m\. and 6 a\.m\./.test(html)) continue;
       read++;
       assert.match(html, says, rel(p));
-      assert.doesNotMatch(html, /severity-weighted (incidents|calls)[^<".]* are (reported|dispatched) |come in the evening|calls happen/, rel(p));
+      assert.doesNotMatch(html, /(incidents|calls)[^<".]*\(serious ones count for more\) are (reported|dispatched) |come in the evening|calls happen/, rel(p));
       if (city === 'neworleans') assert.doesNotMatch(html, /Incidents spread across the day/, rel(p));
     }
     assert.ok(read > 0, `${city}: no area page says how much falls at night`);

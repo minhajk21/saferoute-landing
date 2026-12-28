@@ -16,15 +16,15 @@
     {
       "name": "Barrio Logan",
       "slug": "barrio-logan",
-      "lat": 32.690703,
-      "lng": -117.131487,
+      "lat": 32.685534,
+      "lng": -117.130554,
       "borough": "San Diego"
     },
     {
       "name": "Black Mountain Ranch",
       "slug": "black-mountain-ranch",
-      "lat": 32.998323,
-      "lng": -117.140475,
+      "lat": 33.013787,
+      "lng": -117.132908,
       "borough": "San Diego"
     },
     {
@@ -58,8 +58,8 @@
     {
       "name": "Del Mar Mesa",
       "slug": "del-mar-mesa",
-      "lat": 32.942019,
-      "lng": -117.179998,
+      "lat": 32.939653,
+      "lng": -117.196873,
       "borough": "San Diego"
     },
     {
@@ -107,8 +107,8 @@
     {
       "name": "La Jolla",
       "slug": "la-jolla",
-      "lat": 32.847,
-      "lng": -117.274,
+      "lat": 32.834018,
+      "lng": -117.273122,
       "borough": "San Diego"
     },
     {
@@ -233,8 +233,8 @@
     {
       "name": "Otay Mesa",
       "slug": "otay-mesa",
-      "lat": 32.565141,
-      "lng": -116.991162,
+      "lat": 32.580571,
+      "lng": -117.028101,
       "borough": "San Diego"
     },
     {
@@ -261,8 +261,8 @@
     {
       "name": "Peninsula",
       "slug": "peninsula",
-      "lat": 32.720673,
-      "lng": -117.236191,
+      "lat": 32.746305,
+      "lng": -117.228497,
       "borough": "San Diego"
     },
     {
@@ -275,8 +275,8 @@
     {
       "name": "Rancho Encantada",
       "slug": "rancho-encantada",
-      "lat": 32.929117,
-      "lng": -117.013435,
+      "lat": 32.926619,
+      "lng": -117.023371,
       "borough": "San Diego"
     },
     {
@@ -338,8 +338,8 @@
     {
       "name": "Tierrasanta",
       "slug": "tierrasanta",
-      "lat": 32.828503,
-      "lng": -117.081519,
+      "lat": 32.81181,
+      "lng": -117.104382,
       "borough": "San Diego"
     },
     {
@@ -366,8 +366,8 @@
     {
       "name": "Torrey Pines",
       "slug": "torrey-pines",
-      "lat": 32.932633,
-      "lng": -117.242897,
+      "lat": 32.949509,
+      "lng": -117.251421,
       "borough": "San Diego"
     },
     {

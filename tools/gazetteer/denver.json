@@ -79,8 +79,8 @@
     {
       "name": "Central Park",
       "slug": "central-park",
-      "lat": 39.77664,
-      "lng": -104.879122,
+      "lat": 39.757025,
+      "lng": -104.89127,
       "borough": "Denver"
     },
     {
@@ -303,8 +303,8 @@
     {
       "name": "Marston",
       "slug": "marston",
-      "lat": 39.627473,
-      "lng": -105.078934,
+      "lat": 39.629925,
+      "lng": -105.093532,
       "borough": "Denver"
     },
     {
@@ -338,8 +338,8 @@
     {
       "name": "Northeast Park Hill",
       "slug": "northeast-park-hill",
-      "lat": 39.77446,
-      "lng": -104.923319,
+      "lat": 39.766502,
+      "lng": -104.927586,
       "borough": "Denver"
     },
     {

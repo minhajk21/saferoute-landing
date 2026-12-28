@@ -30,14 +30,15 @@
 <nav class="site-nav" aria-label="Site">
 <a class="on" aria-current="page" href="/safety/">Safety<span class="nav-long"> index</span></a>
 <a href="/check/">Map</a>
-<a href="/tonight/">Tonight</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
 <a class="hide-sm" href="/transparency/">Transparency</a>
 <a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-safety-pages&mt=8">Get the app</a>
 </nav>
 </div></header><div class="crumbbar"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/safety/">Safety index</a> › Washington, D.C.</nav></div></div><main id="main"><div class="wrap">
 <p class="eyebrow">Neighborhood safety · Washington, D.C. · data through December 2026</p>
 <h1>How safe is your DC neighborhood?</h1>
-<p class="lead">SafeRoute scores every Washington, D.C. neighborhood 0–100 from incidents reported to the DC Metropolitan Police — severity-weighted, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.</p>
+<p class="lead">SafeRoute scores every Washington, D.C. neighborhood 0–100 from incidents reported to the DC Metropolitan Police, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.</p>
 
 <div class="checker">
 <input id="ckr" type="search" placeholder="Check a neighborhood — e.g. Georgetown, Columbia Heights, Anacostia…" aria-label="Search Washington, D.C. neighborhoods">
@@ -48,7 +49,7 @@
 <p class="notice">These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Note: the Metropolitan Police publish incident locations at block level for privacy, so dots mark blocks, not addresses. Citywide median index: <strong>56/100</strong>.</p>
 <p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/dc/night/">Is Washington, D.C. safe at night? See which neighborhoods see the most reported crime after dark →</a></p>
 <p class="notice"><a href="/walk-preview/">Preview a walk at night in Washington, D.C. →</a> Choose a start and an end to see how many reports near the walk are recorded in the evening and late at night, and the stretches OpenStreetMap maps as lit. Many streets have no lighting record.</p>
-<div class="citychips"><span>Feed current to December 2026</span><span>covers 10 months</span><span>6 offence categories</span><span><a href="/transparency/">data transparency 86/100</a></span></div>
+<div class="citychips"><span>These pages use data to December 2026</span><span>covers 10 months</span><span>6 offense categories</span><span><a href="/transparency/">data transparency 86/100</a></span></div>
 
 <div class="mapwrap">
   <div id="citymap" role="region" aria-label="Map of Washington, D.C. neighborhoods, coloured by safety index"></div>
@@ -60,6 +61,8 @@
     <span class="hint">Tap a neighborhood for its full report</span>
   </div>
 </div>
+
+<p class="notice"><strong>How to read this order.</strong> The index counts what's reported in each square kilometer, not per person. Busy places score lower partly because more people are there, many of them visitors. Neighborhoods with the same index are level with each other. Each index describes the kilometer around one point, not the whole neighborhood.</p>
 
 <h2 id="ward-1">Ward 1</h2>
 <table class="rank"><thead><tr><th>Neighborhood (safest first)</th><th style="text-align:right">Index</th><th>Band</th><th style="text-align:right">Incidents</th></tr></thead><tbody><tr><td><a href="/safety/dc/park-view/">Park View</a></td><td class="n" style="color:var(--band-elevated)">36/100</td><td><span class="band elevated">Elevated</span></td><td class="n">841</td></tr><tr><td><a href="/safety/dc/howard-university/">Howard University</a></td><td class="n" style="color:var(--band-elevated)">30/100</td><td><span class="band elevated">Elevated</span></td><td class="n">1,050</td></tr><tr><td><a href="/safety/dc/le-droit-park/">Le Droit Park</a></td><td class="n" style="color:var(--band-elevated)">29/100</td><td><span class="band elevated">Elevated</span></td><td class="n">1,114</td></tr><tr><td><a href="/safety/dc/adams-morgan/">Adams Morgan</a></td><td class="n" style="color:var(--band-elevated)">28/100</td><td><span class="band elevated">Elevated</span></td><td class="n">1,266</td></tr><tr><td><a href="/safety/dc/mount-pleasant/">Mount Pleasant</a></td><td class="n" style="color:var(--band-elevated)">28/100</td><td><span class="band elevated">Elevated</span></td><td class="n">1,263</td></tr><tr><td><a href="/safety/dc/lanier-heights/">Lanier Heights</a></td><td class="n" style="color:var(--band-elevated)">26/100</td><td><span class="band elevated">Elevated</span></td><td class="n">1,429</td></tr><tr><td><a href="/safety/dc/pleasant-plains/">Pleasant Plains</a></td><td class="n" style="color:var(--band-elevated)">26/100</td><td><span class="band elevated">Elevated</span></td><td class="n">1,326</td></tr><tr><td><a href="/safety/dc/cardozo-shaw/">Cardozo/<wbr>Shaw</a></td><td class="n" style="color:var(--band-high)">22/100</td><td><span class="band high">High risk</span></td><td class="n">1,656</td></tr><tr><td><a href="/safety/dc/columbia-heights/">Columbia Heights</a></td><td class="n" style="color:var(--band-high)">22/100</td><td><span class="band high">High risk</span></td><td class="n">1,647</td></tr></tbody></table>
@@ -86,7 +89,11 @@
 
 <h2>Methodology</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">Each incident reported to the DC Metropolitan Police (via Open Data DC) is weighted by severity — violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are DCGIS's 132 named neighborhoods, grouped by the 8 city wards. Time-of-day charts use MPD offense start times, severity-weighted. Locations are published at block level for privacy. Pages regenerate as new data is published.</p>
-<p style="font-size:15.5px;color:var(--ink-2)">The index compares areas <strong>within Washington, D.C.</strong>. It is not comparable between cities: each police force publishes a different set of offences over a different period — Washington, D.C.'s figures cannot be read against another city's on the same 0–100 scale.</p>
+<h3 id="how-the-score-works" style="scroll-margin-top:84px">How the score works</h3>
+<p style="font-size:15.5px;color:var(--ink-2)">Serious crimes count for more. Each report adds this many points:</p>
+<table class="rank"><thead><tr><th style="text-align:right">Points</th><th>Type</th></tr></thead><tbody><tr><td class="n">10</td><td>Sexual offenses, Violent crime</td></tr><tr><td class="n">9</td><td>Robbery</td></tr><tr><td class="n">7</td><td>Burglary, Criminal damage &amp; arson</td></tr><tr><td class="n">4</td><td>Other theft, Vehicle crime</td></tr></tbody></table>
+<p style="font-size:15.5px;color:var(--ink-2)">The points within 1 km of the center are added up per square kilometer and per 30 days, then turned into 0–100 on a scale set for Washington, D.C., so that a typical neighborhood lands near the middle.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">The index compares areas <strong>within Washington, D.C.</strong>. It is not comparable between cities: each police force publishes a different set of offenses over a different period — Washington, D.C.'s figures cannot be read against another city's on the same 0–100 scale.</p>
 </div></main><footer class="site"><div class="wrap">
 <p><strong>Sources.</strong> Crime data: DC Metropolitan Police crime incidents via <a href="https://opendata.dc.gov/">Open Data DC</a>, covering the 10 months to December 2026. Neighborhood and ward boundaries: DCGIS Open Data (132 named neighborhoods, 8 wards). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute.</p>
 <p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police within 1&nbsp;km of each neighborhood's center — reporting practices vary and not all crime is reported. This is informational only and not a guarantee of safety, a prediction, or a judgment of any community. Use it the way the app does: to pick better-lit, lower-incident routes and times.</p>
@@ -94,6 +101,7 @@
 <li><a href="/safety/dc/">All Washington, D.C. neighborhoods</a></li>
 <li><a href="/safety/">Safety index</a></li>
 <li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
 <li><a href="/tonight/">Tonight</a></li>
 <li><a href="/transparency/">Transparency</a></li>
 <li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>

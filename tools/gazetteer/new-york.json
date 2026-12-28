@@ -1855,8 +1855,8 @@
    "slug": "new-springville-willowbrook-bulls-head-travis",
    "borough": "Staten Island",
    "nta": "SI0204",
-   "lat": 40.603725,
-   "lng": -74.175454,
+   "lat": 40.586625,
+   "lng": -74.157405,
    "neighbors": [
     "mariners-harbor-arlington-graniteville",
     "westerleigh-castleton-corners",
@@ -2560,8 +2560,8 @@
    "slug": "todt-hill-emerson-hill-lighthouse-hill-manor-heights",
    "borough": "Staten Island",
    "nta": "SI0203",
-   "lat": 40.589654,
-   "lng": -74.128266,
+   "lat": 40.603382,
+   "lng": -74.129193,
    "neighbors": [
     "new-dorp-midland-beach",
     "westerleigh-castleton-corners",
@@ -2590,8 +2590,8 @@
    "slug": "tottenville-charleston",
    "borough": "Staten Island",
    "nta": "SI0305",
-   "lat": 40.524649,
-   "lng": -74.235482,
+   "lat": 40.507753,
+   "lng": -74.242091,
    "neighbors": [
     "annadale-huguenot-princes-bay-woodrow",
     "arden-heights-rossville",

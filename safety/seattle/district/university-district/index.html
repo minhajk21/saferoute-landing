@@ -29,7 +29,8 @@
 <nav class="site-nav" aria-label="Site">
 <a class="on" aria-current="page" href="/safety/">Safety<span class="nav-long"> index</span></a>
 <a href="/check/">Map</a>
-<a href="/tonight/">Tonight</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
 <a class="hide-sm" href="/transparency/">Transparency</a>
 <a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-safety-pages&mt=8">Get the app</a>
 </nav>
@@ -43,6 +44,7 @@
 <p class="notice">These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. 0 of 3 neighborhoods here rate low risk, 0 moderate, 1 elevated and 2 high risk.</p>
 
 <h2>Every neighborhood in University District, safest first</h2>
+<p class="notice"><strong>How to read this order.</strong> The index counts what's reported in each square kilometer, not per person. Busy places score lower partly because more people are there, many of them visitors. Neighborhoods with the same index are level with each other. Each index describes the kilometer around one point, not the whole neighborhood.</p>
 <table class="rank"><thead><tr><th>Neighborhood</th><th style="text-align:right">Index</th><th>Band</th><th style="text-align:right">Incidents</th></tr></thead><tbody><tr><td><span class="rk">1</span> <a href="/safety/seattle/university-of-washington/">University of Washington</a></td><td class="n" style="color:var(--band-elevated)">41/100</td><td><span class="band elevated">Elevated</span></td><td class="n">911</td></tr><tr><td><span class="rk">2</span> <a href="/safety/seattle/university-heights/">University Heights</a></td><td class="n" style="color:var(--band-high)">21/100</td><td><span class="band high">High risk</span></td><td class="n">2,072</td></tr><tr><td><span class="rk">3</span> <a href="/safety/seattle/university-district/">University District</a></td><td class="n" style="color:var(--band-high)">20/100</td><td><span class="band high">High risk</span></td><td class="n">2,153</td></tr></tbody></table>
 
 <div class="cta">
@@ -64,14 +66,15 @@
 
 <h2>Methodology</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">Each incident reported to the Seattle Police Department (via Seattle Open Data) is weighted by severity — violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are the Seattle City GIS Neighborhood Map Atlas — 94 neighborhoods grouped into 20 districts (so Capitol Hill and West Seattle, which are districts, appear as section headings). Because Seattle's dense downtown far outweighs its residential neighborhoods, the index is calibrated to the citywide median so a typical neighborhood reads mid-scale. Time-of-day charts use SPD incident timestamps, severity-weighted. Pages regenerate as new data is published.</p>
-<p style="font-size:15.5px;color:var(--ink-2)">The index compares neighborhoods <strong>within Seattle</strong>. It is not comparable between cities: each police force publishes a different set of offences over a different period — Seattle's figures cannot be read against another city's on the same 0–100 scale.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">The index compares neighborhoods <strong>within Seattle</strong>. It is not comparable between cities: each police force publishes a different set of offenses over a different period — Seattle's figures cannot be read against another city's on the same 0–100 scale.</p>
 </div></main><footer class="site"><div class="wrap">
 <p><strong>Sources.</strong> Crime data: SPD Crime Data (2008–present) via <a href="https://data.seattle.gov/">Seattle Open Data</a>, covering the 11 months to December 2026. Neighborhood boundaries: Seattle City GIS Neighborhood Map Atlas (94 neighborhoods, 20 districts). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute.</p>
-<p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police within 1&nbsp;km of each neighborhood's center — reporting practices vary and not all crime is reported. This is informational only and not a guarantee of safety, a prediction, or a judgment of any community. Use it the way the app does: to pick better-lit, lower-incident routes and times.</p>
+<p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police within 1&nbsp;km of each neighborhood's center — reporting practices vary and not all crime is reported. Drug, weapon and public-order figures partly show where police patrol, not only where harm is done. This is informational only and not a guarantee of safety, a prediction, or a judgment of any community. Use it the way the app does: to pick better-lit, lower-incident routes and times.</p>
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/seattle/">All Seattle neighborhoods</a></li>
 <li><a href="/safety/">Safety index</a></li>
 <li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
 <li><a href="/tonight/">Tonight</a></li>
 <li><a href="/transparency/">Transparency</a></li>
 <li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>

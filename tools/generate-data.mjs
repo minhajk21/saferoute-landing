@@ -19,7 +19,7 @@
 // site had withdrawn as too thin to score.
 //
 // Env:  SAFEROUTE_API_KEY (required) · SAFEROUTE_BASE_URL (default local :3111)
-// Run:  node tools/generate-data.mjs [--force] [--city new-york]
+// Run:  node tools/generate-data.mjs [--force] [--city new-york] [--only area,area]
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,6 +38,8 @@ if (!KEY) console.warn('[generate-data] no SAFEROUTE_API_KEY — using keyless /
 const FORCE = process.argv.includes('--force');
 const cityArg = process.argv[process.argv.indexOf('--city') + 1];
 const CITY = process.argv.includes('--city') ? cityArg : 'new-york';
+// --only a,b: those areas and no others, for a centre that has been moved.
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const RADIUS = 1000;           // metres — matches the app's Nearby default
 const MAX_POINTS = 500;        // incident points kept for the page SVG map
 // The backend rate-limits to 60 req/min — default pacing stays safely under it.
@@ -88,7 +90,7 @@ async function fetchArea(a, attempt = 1) {
   }
 }
 
-const queue = [...gaz.areas];
+const queue = gaz.areas.filter(a => !ONLY || ONLY.includes(a.slug));
 const failed = [];
 const tolerated = Math.max(3, Math.ceil(gaz.areas.length * 0.02));   // see the end of this file
 let done = 0, skipped = 0;
