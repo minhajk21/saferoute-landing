@@ -495,3 +495,17 @@ test('both ends are named in full, and a name cannot add markup', () => {
 test('the times offered are the ones the figures can tell apart', () => {
   assert.deepEqual(W.WHENS.map(w => w.id), ['now', 'evening', 'late']);
 });
+
+test('Greater Manchester is told its police publish almost nothing, not that they publish the month', () => {
+  const r = { state: 'hidden', reason: 'monthOnly', source: 'data.police.uk', noSupply: { force: 'greater-manchester', name: 'Greater Manchester Police', all: true } };
+  const t = plain(W.reportsHtml(r, 'uk', { window: 'late', time: '' }));
+  assert.match(t, /^Greater Manchester Police publishes almost no street-level reports, so this walk has no late-hour count\. That doesn’t mean nothing happens here\.$/);
+  assert.equal(W.reportsCredit(r), '', 'no credit for figures there are none of');
+  assert.match(plain(W.reportsHtml({ ...r, noSupply: { name: null, all: false } }, 'uk', { window: 'late', time: '' })), /^Part of this walk .* The police force there publishes/);
+  assert.match(plain(W.reportsHtml({ ...r, noSupply: undefined }, 'uk', { window: 'late', time: '' })), /only the month/, 'an older server');
+});
+test('a walk with a part that failed to load can be asked for again', () => {
+  const a = ask('us');
+  assert.equal(W.partMissing(a), false);
+  assert.equal(W.partMissing({ ...a, walks: [{ ...a.walks[0], lighting: { state: 'unavailable' } }] }), true);
+});

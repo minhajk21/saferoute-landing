@@ -207,6 +207,9 @@ export function readAnswer(httpStatus, body) {
   return walks.length ? { ...body, from, walks } : { status: 'unavailable' };
 }
 
+// Whether some walk's lighting or reports failed to load, so asking again may help.
+export const partMissing = a => a.walks.some(w => readLighting(w.lighting, w.distance).state === 'unavailable' || readReports(w.reports).state === 'unavailable');
+
 // ── the list of walks ──────────────────────────────────────────────────────
 export const minutes = s => `${fmt(Math.max(1, Math.round(s / 60)))} min`;
 export function distance(m, country) {
@@ -332,7 +335,13 @@ export function dateText(iso) {
 const NO_REPORTS = 'Couldn’t load reports for this walk.';
 const NO_COUNT = 'so this walk has no late-hour count.';
 export const HIDDEN_REASONS = ['monthOnly', 'dateOnly', 'filedTime', 'withheld', 'callTime', 'notUsed', 'shortWindow'];
-export function hiddenLine(reason, region, days) {
+// `none`: the police force there that publishes next to nothing, when the server
+// names one ({ name, all }, `all` when the whole walk is in its area).
+export function hiddenLine(reason, region, days, none) {
+  if (none) {
+    const who = typeof none.name === 'string' && none.name ? none.name : 'The police force there';
+    return `${none.all === true ? '' : 'Part of this walk is in an area with almost no police figures. '}${who} publishes almost no street-level reports, ${NO_COUNT} That doesn’t mean nothing happens here.`;
+  }
   switch (reason) {
     case 'monthOnly': return `Police in England, Wales and Northern Ireland publish only the month of each report, ${NO_COUNT}`;
     case 'dateOnly': return `${agency(region)} publishes the date of each report, not the time, ${NO_COUNT}`;
@@ -364,7 +373,7 @@ export function readReports(r) {
 export function reportsHtml(raw, region, when) {
   const r = readReports(raw);
   if (r.state === 'unavailable') return `<p class="say">${NO_REPORTS}</p>`;
-  if (r.state === 'hidden') return `<p class="say">${esc(hiddenLine(r.reason, region, r.days))}</p>`;
+  if (r.state === 'hidden') return `<p class="say">${esc(hiddenLine(r.reason, region, r.days, r.noSupply))}</p>`;
   const [one, many] = Object.hasOwn(NOUN, r.noun) ? NOUN[r.noun] : NOUN.reports;
   const dates = `${dateText(r.window.from)} to ${dateText(r.window.to)}`;
   const near = `within 150 m${Object.hasOwn(CITY, region) && inFeet(region) ? ' (500 ft)' : ''} of this walk`;
@@ -412,7 +421,7 @@ export const LIGHTING_CREDIT = 'Lighting: © <a href="https://www.openstreetmap.
 // The source as the backend words it, its licence linked. A licence written
 // into the credit as a bare address is dropped, because the link replaces it.
 export function reportsCredit(r) {
-  if (!r || typeof r.source !== 'string' || !r.source) return '';
+  if (!r || typeof r.source !== 'string' || !r.source || r.noSupply?.all === true) return '';
   const lic = r.licence && typeof r.licence === 'object' && r.licence.name && r.licence.url ? r.licence : null;
   if (!lic) return `Reports: ${esc(r.source)}`;
   const at = lic.attribution && lic.attribution.name && lic.attribution.url ? lic.attribution : null;
@@ -435,7 +444,7 @@ export const countryOfZone = zone => (/^Europe\/(London|Belfast)$/.test(zone || 
 export function helpHtml(country) {
   const call = n => `<a href="tel:${n}">${n}</a>`;
   const who = Object.hasOwn(DIAL, country || '') ? `call ${call(DIAL[country][0])}` : `call ${call('911')} in the US, Canada and Mexico, or ${call('999')} in the UK`;
-  return `<b>Need help now?</b> ${who[0].toUpperCase()}${who.slice(1)}. <b>Someone following you?</b> Go into a lit, open place with people, like a shop, and call someone. Don’t lead them home.`;
+  return `<b>In danger now?</b> ${who[0].toUpperCase()}${who.slice(1)}. <b>Someone following you?</b> Go somewhere lit with people, like an open shop, and stay there. Don’t lead them home.`;
 }
 
 // Both ends in full: the boxes cut long names short.

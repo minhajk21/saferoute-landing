@@ -37,6 +37,31 @@ test('“home” is not the Jones Funeral Home; “times sq” is Times Square',
   assert.equal(P.matches(at('Times Square', 'New York, New York, United States', 40.758, -73.985), 'times sq'), true);
   assert.equal(P.matches(at('46 Market Street', '', 39.9, -75.2), '4601 market st'), false, 'a number has to be the whole number');
 });
+test('a covered street does not push aside the town that was typed, nor open by itself', () => {
+  const az = at('Phoenix', 'Arizona, United States', 33.45, -112.07), st = at('Phoenix Street', 'Bronx, New York, United States', 40.85, -73.86);
+  assert.deepEqual(names([az, st], 'phoenix'), ['Phoenix', 'Phoenix Street']);
+  assert.equal(P.matches(st, 'phoenix'), false);
+  assert.equal(P.matches(at('Homerton', 'London, United Kingdom', 51.547, -0.042), 'home'), false);
+  assert.equal(P.matches(at('M6 6PU', 'Salford, United Kingdom', 53.49, -2.29), 'm66pu'), true);
+  assert.equal(P.matches(at('East 7th Street', 'New York, United States', 40.72, -73.98), 'e 7th st'), true);
+  assert.equal(P.matches(at('4601 Market St', 'Philadelphia, United States', 39.95, -75.2), '4601 market street'), true);
+});
+test('a street called after a city names no city', () => {
+  const ny = at('East Houston Street', 'New York, New York, United States', 40.72, -73.99), tx = at('Houston Street', 'Houston, Texas, United States', 29.76, -95.36);
+  assert.equal(names([ny, tx], 'east houston st')[0], 'East Houston Street');
+  const ldn = at('Charlotte Street', 'London, England, United Kingdom', 51.52, -0.135), nc = at('Charlotte Street', 'Charlotte, North Carolina, United States', 35.2, -80.8);
+  assert.equal(P.order([ldn, nc], 'charlotte street')[0].lat, 51.52);
+  const mo = at('48th and Baltimore', 'Kansas City, Missouri, United States', 39.04, -94.59), pa = at('Baltimore Avenue', 'Philadelphia, Pennsylvania, United States', 39.95, -75.21);
+  assert.equal(P.order([mo, pa], '48th and baltimore philadelphia pa 19143')[0].lat, 39.95);
+});
+test('Dublin, Calais and Dieppe are not in the UK; its edges are', () => {
+  for (const [lat, lng] of [[53.35, -6.26], [50.95, 1.85], [49.92, 1.08], [50.72, 1.6]]) assert.equal(P.countryOf({ lat, lng }), null, `${lat},${lng}`);
+  for (const [lat, lng] of [[54.6, -5.93], [54.18, -6.34], [51.13, 1.31], [50.12, -5.53], [51.88, -5.27], [51.38, 1.44], [50.72, -1.88]]) assert.equal(P.countryOf({ lat, lng }), 'uk', `${lat},${lng}`);
+});
+test('a station and a sandwich shop say which they are, when the server does', () => {
+  assert.equal(P.kindOf({ category: 'transit' }), 'Transport'); assert.equal(P.kindOf({ category: 'restaurant' }), 'Food and drink');
+  assert.equal(P.kindOf({}), ''); assert.equal(P.kindOf({ category: 'constructor' }), '');
+});
 test('Mexico City is not in the First Mexican Empire', () => {
   assert.equal(P.tidy(at('Zócalo', 'First Mexican Empire, Mexico', 19.4326, -99.1332)).address, 'Mexico City, Mexico');
   assert.equal(P.tidy(at('Zócalo', 'Mexico City, First Mexican Empire, Mexico', 19.4326, -99.1332)).address, 'Mexico City, Mexico');

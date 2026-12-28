@@ -242,12 +242,12 @@
 </template>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
-<script src="/assets/places.js?v=60fc73c1"></script>
+<script src="/assets/places.js?v=97dea217"></script>
 <script type="module">
 // ?v is a hash of walk.js, so a page cached just before a release never runs
 // with the other release's file. tools/test/walk-preview.test.mjs says what it
 // should be whenever walk.js changes.
-import * as W from './walk.js?v=2c17004d';
+import * as W from './walk.js?v=369f325d';
 
 const $ = id => document.getElementById(id);
 const API = W.apiBase(location);
@@ -411,7 +411,7 @@ function box(key) {
     close();
     items = found;
     const other = otherEnd(), notes = SRPlaces.twinNotes(items, other && { ...other, label: key === 'from' ? 'where you’re going' : 'your start' });
-    ac.innerHTML = items.map((r, i) => `<li id="${key}-opt-${i}" role="option" aria-selected="false"><span class="nm">${W.esc(r.name)}</span>${r.address ? `<span class="ad">${W.esc(r.address)}</span>` : ''}${notes[i] ? `<span class="ad">${W.esc(notes[i])}</span>` : ''}</li>`).join('');
+    ac.innerHTML = items.map((r, i) => `<li id="${key}-opt-${i}" role="option" aria-selected="false"><span class="nm">${W.esc(r.name)}</span>${r.address || SRPlaces.kindOf(r) ? `<span class="ad">${W.esc([SRPlaces.kindOf(r), r.address].filter(Boolean).join(' · '))}</span>` : ''}${notes[i] ? `<span class="ad">${W.esc(notes[i])}</span>` : ''}</li>`).join('');
     [...ac.children].forEach((li, i) => li.addEventListener('click', () => pick(items[i])));
     q.setAttribute('aria-expanded', 'true'); wrap.classList.add('open'); fit();
     say(`${items.length} result${items.length === 1 ? '' : 's'}. The first is ${items[0].name}${items[0].address ? ', ' + items[0].address : ''}.${TOUCH.matches ? '' : ' Up and down arrows choose; Enter picks.'}`);
@@ -588,7 +588,8 @@ $('form').addEventListener('submit', async e => {
   }
   // The walk on screen is already the one for these two places (choosing another
   // end clears it), so pressing again brings it into view and asks nobody.
-  if (answer && Date.now() - answeredAt < 36e5) {
+  // Unless a part of it didn't load: then pressing again is asking for that part.
+  if (answer && !W.partMissing(answer) && Date.now() - answeredAt < 36e5) {
     msg('This is the walk for these two places.');
     if (matchMedia('(max-width: 860px)').matches) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     return;

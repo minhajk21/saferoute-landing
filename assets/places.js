@@ -35,7 +35,11 @@
   const areaOf = p => Object.keys(AREAS).find(k => inBox(AREAS[k], p)) || null;
   const countryOfRegion = r => (r === 'uk' ? 'uk' : r === 'toronto' || r === 'vancouver' ? 'ca' : r === 'mexicocity' ? 'mx' : Object.hasOwn(AREAS, r || '') ? 'us' : null);
   const countryOf = r => COUNTRY[String(r.address || '').split(',').pop().trim().toLowerCase()] || countryOfRegion(areaOf(r))
-    || (r.lat > 49.8 && r.lat < 61 && r.lng > -8.7 && r.lng < 1.9 ? 'uk' : null);
+    || (inUK(r) ? 'uk' : null);
+  // Rough on purpose, but not Dublin, Calais or Dieppe: the walk preview picks the
+  // emergency number to show from this.
+  const inUK = p => p.lat > 49.8 && p.lat < 61 && p.lng > -8.7 && p.lng < 1.9
+    && !(p.lat < 54 && p.lng < -5.9) && !(p.lat < 51.05 && p.lng > 1.45) && !(p.lat < 50.4 && p.lng > -1);
   // Scotland publishes no street-level crime. A rough line is enough for order.
   const likelyCovered = r => (countryOf(r) === 'uk' ? !(r.lat > 55.85 || (r.lat > 55 && r.lng < -2.1 && r.lng > -5.2)) : !!areaOf(r));
 
@@ -54,31 +58,59 @@
     return { ...r, address: parts.join(', ') };
   }
 
+  // Is this result a place called just what was typed ("Phoenix", "M6 6PU")?
+  const same = (r, typed) => typed.length > 0 && words(r.name).join('') === typed.join('');
+  // The covered city that was typed as a town: at the end, with at most a state
+  // or postcode after it. "Houston Street", "Charlotte Street", "48th and
+  // Baltimore" and "East Houston" name streets, not towns.
+  const SIDE = new Set(['n', 's', 'e', 'w', 'north', 'south', 'east', 'west', 'and', 'at']);
+  const AFTER_TOWN = /^(\d{5}|usa|us|canada|mexico|ny|il|ca|ma|wa|pa|dc|co|tx|mi|md|tn|nc|mn|oh|az|ct|mo|la|nv|on|bc)$/;
+  function townTyped(typed) {
+    const t = [...typed];
+    while (t.length > 1 && AFTER_TOWN.test(t[t.length - 1])) t.pop();
+    return Object.keys(AREAS).find(k => {
+      const c = words(AREAS[k][0]), at = t.length - c.length;
+      return at > 0 && c.every((w, i) => t[at + i] === w) && !SIDE.has(t[at - 1]);
+    }) || null;
+  }
+
   // Best first, keeping the server's order between equals:
+  //   6  the server's own first answer, when its name is all that was typed and no
+  //      covered place has that name ("Phoenix" is not Phoenix Street in the Bronx)
   //   4  in the covered city whose name was typed ("McPherson Square, Philadelphia")
   //   2  has the house number that was typed, above the bare street
   //   1.5 has every word that was typed
   //   1  somewhere SafeRoute is likely to have data for
   function order(items, text) {
-    const typed = words(text), flat = ` ${typed.join(' ')} `;
-    const city = Object.keys(AREAS).find(k => flat.includes(` ${words(AREAS[k][0]).join(' ')} `)) || null;
+    const typed = words(text), city = townTyped(typed);
+    const itself = items[0] && same(items[0], typed) && !items.some(r => likelyCovered(r) && same(r, typed)) ? items[0] : null;
     const house = /^\d+$/.test(typed[0] || '') && typed.length > 1 ? typed[0] : null;
     const worth = r => {
       const all = words(`${r.name} ${r.address || ''}`);
       return (city && inBox(AREAS[city], r) ? 4 : 0) + (house && words(r.name).includes(house) ? 2 : 0)
         + (typed.length && typed.every(w => has(all, w)) ? 1.5 : 0) + (likelyCovered(r) ? 1 : 0);
     };
-    return items.map(tidy).map((r, i) => ({ r, i, w: worth(r) })).sort((a, b) => b.w - a.w || a.i - b.i).map(x => x.r);
+    return items.map((r, i) => ({ r: tidy(r), i, w: worth(tidy(r)) + (r === itself ? 6 : 0) })).sort((a, b) => b.w - a.w || a.i - b.i).map(x => x.r);
   }
 
   // Is this result what was typed, or only something that shares a word with
-  // it? "Times Square" is; "Jones Funeral Home" for "home" is not. Every typed
-  // word has to be in it, and they have to make up at least half of its name.
+  // it? "Times Square" is; "Jones Funeral Home" for "home" is not, nor is "Home
+  // Street", nor Homerton. Every typed word has to be in it, whole but for the usual
+  // short forms ("st", "ave", "n"), and they have to make up most of its name.
+  const SHORTENED = ['street', 'saint', 'avenue', 'drive', 'place', 'mount', 'fort', 'station', 'north', 'south', 'east', 'west', 'northwest', 'northeast', 'southwest', 'southeast'];
+  const SHORT = { nw: 'northwest', ne: 'northeast', sw: 'southwest', se: 'southeast', mt: 'mount', ft: 'fort', dr: 'drive' };
+  const is = (x, w) => x === w || SHORT[w] === x || SHORT[x] === w || (SHORTENED.includes(x) && x.startsWith(w)) || (SHORTENED.includes(w) && x.length > 1 && w.startsWith(x));
   function matches(r, text) {
     const typed = words(text), name = words(r.name), all = [...name, ...words(r.address)];
-    if (!typed.length || !name.length || !typed.every(w => has(all, w))) return false;
-    return name.filter(n => typed.some(w => has([n], w))).length * 2 >= name.length;
+    if (same(r, typed)) return true;                      // "M66PU" is M6 6PU
+    if (!typed.length || !name.length || !typed.every(w => all.some(x => is(x, w)))) return false;
+    return name.filter(n => typed.some(w => is(n, w))).length * 2 > name.length;
   }
+
+  // What kind of place a result is, where the server says and it helps: a station and
+  // a sandwich shop can both be called "Subway".
+  const KIND = { transit: 'Transport', shop: 'Shop', restaurant: 'Food and drink' };
+  const kindOf = r => (Object.hasOwn(KIND, r.category || '') ? KIND[r.category] : '');
 
   function metresBetween(a, b) {
     const rad = Math.PI / 180, s = Math.sin((b.lat - a.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lng - a.lng) * rad / 2) ** 2;
@@ -110,5 +142,5 @@
     });
   }
 
-  root.SRPlaces = { AREAS, areaOf, countryOf, countryOfRegion, likelyCovered, tidy, order, matches, metresBetween, dist, wayTo, twinNotes };
+  root.SRPlaces = { AREAS, areaOf, countryOf, countryOfRegion, likelyCovered, tidy, order, matches, kindOf, metresBetween, dist, wayTo, twinNotes };
 })(globalThis);

@@ -840,7 +840,7 @@
 </main>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
-<script src="/assets/places.js?v=60fc73c1"></script>
+<script src="/assets/places.js?v=97dea217"></script>
 <script>
 const API = 'https://saferoute-backend-w5yf.onrender.com';
 // A visitor's point never leaves this page finer than its answer needs
@@ -3397,7 +3397,7 @@ function paintAc(prompt, near){
   acItems.forEach((r,i)=>{
     const li=document.createElement('li');
     li.id='ac-opt-'+i; li.setAttribute('role','option'); li.setAttribute('aria-selected','false');
-    li.innerHTML = `<span class="nm">${esc(r.name)}</span>${r.address?`<span class="ad">${esc(r.address)}</span>`:''}${notes[i]?`<span class="ad">${esc(notes[i])}</span>`:''}`;
+    li.innerHTML = `<span class="nm">${esc(r.name)}</span>${r.address||SRPlaces.kindOf(r)?`<span class="ad">${esc([SRPlaces.kindOf(r), r.address].filter(Boolean).join(' · '))}</span>`:''}${notes[i]?`<span class="ad">${esc(notes[i])}</span>`:''}`;
     li.addEventListener('click', ()=>pick(r));
     ac.appendChild(li);
   });
@@ -3770,7 +3770,7 @@ function todHtml(tod, calls){
 // data is not good news. The police force's name comes from the answer itself,
 // so nothing typed here goes out of date.
 function uncoveredWhy(d, at){
-  if(d.policeForce) return `SafeRoute has no crime data here. The police force for this area, ${esc(forceName(d.policeForce))}, hasn’t published the street-level figures SafeRoute needs.`;
+  if(d.policeForce) return `SafeRoute has no crime data here. The police force for this area, ${esc(d.noSupply?.name || forceName(d.policeForce))}, hasn’t published the street-level figures SafeRoute needs.`;
   const area = SRPlaces.AREAS[SRPlaces.areaOf(at)];
   if(area) return `SafeRoute has no crime data here. Its ${esc(area[0])} figures come from the city’s own police and stop at the city line.`;
   return 'SafeRoute has no crime data here. It covers most of England, Wales and Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City.';
