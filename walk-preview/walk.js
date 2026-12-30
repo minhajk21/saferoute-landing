@@ -317,8 +317,9 @@ const wordsHtml = (l, country) => {
 const pathsHtml = (l, country) => (l.paths && isNum(l.paths.metres) && l.paths.metres > 0
   ? `<p class="say">${l.paths.atLeast === false ? '' : 'At least '}${long1(l.paths.metres, country)} on paths.</p>` : '');
 // The longest unlit stretch by its street, where one line of the words holds all of it.
+// A corner on another street is inside the line but not in its metres: then no name.
 const unlitWhere = (l, u, country) => {
-  const w = (readWords(l) || []).find(x => x.kind === 'unlit' && x.start <= u.start + 1 && x.end >= u.start + u.metres - 1);
+  const w = (readWords(l) || []).find(x => x.kind === 'unlit' && x.start <= u.start + 1 && x.end >= u.start + u.metres - 1 && x.metres >= u.metres - 1);
   return w ? place({ ...w, metres: u.metres, start: u.start }, country) : stretch(u, country);
 };
 export function lightingHtml(raw, metres, country) {

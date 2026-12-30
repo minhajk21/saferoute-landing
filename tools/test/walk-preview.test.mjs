@@ -471,6 +471,8 @@ test('the walk in words: behind a tap, the server’s streets, unlit named, and 
   // A line that can't be read is never dropped by itself: it might be the unlit one.
   assert.doesNotMatch(lighting({ words: [...words, { kind: 'unlit', metres: 'x' }] }), /Street by street/);
   assert.match(lighting({ words: [{ kind: 'unlit', metres: 152, start: 608, end: 760, street: 'Mill Lane', path: false }] }), /Longest mapped as unlit: 152 m on Mill Lane\./);
+  // 20 m of it are a corner on another street, so the whole is not said to be on this one.
+  assert.match(lighting({ words: [{ kind: 'unlit', metres: 132, start: 608, end: 760, street: 'Mill Lane', path: false }] }), /Longest mapped as unlit: 152 m, starting 608 m in\./);
   assert.match(lighting({ words: [{ kind: 'noRecord', metres: 152, start: 608, end: 760, street: 'Mill Lane', path: true }] }), /\n152 m, starting 608 m in, no record/, 'a stretch with no record is never named');
   assert.doesNotMatch(W.lightingHtml({ ...ask('uk-words').walks[0].lighting, words: [{ ...words[0], street: '<img src=x>' }] }, 1520, 'uk'), /<img/);
 });
