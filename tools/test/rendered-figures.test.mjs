@@ -34,8 +34,9 @@ const hours = a => ({ kind: 'occurrence', day: a.totalIncidents - 2 * Math.floor
 test('the night page counts reports when every area has a count, and estimates when one has none', () => {
   const real = text(render('sf', a => { a.hourCounts = hours(a); })('night'));
   assert.doesNotMatch(real, /≈|\(est\.\)|estimate/);
-  assert.match(real, /About 50% of San Francisco's reported incidents happen between 6pm and 6am, and 25% fall/);
-  assert.match(real, /Counts, not per resident\. Reports with no recorded time are left out/);
+  assert.match(real, /About 50% of San Francisco's reported incidents with a recorded time happen between 6pm and 6am, and 25% fall/);
+  assert.match(real, /Counts, not per resident\. Reports with no recorded time are left out: under 1% here/);
+  assert.doesNotMatch(real, /Every incident reported to the SFPD carries/, 'some have no time');
   const one = text(render('sf', a => { if (a.slug !== 'mission') a.hourCounts = hours(a); })('night'));
   assert.match(one, /6pm–6am \(est\.\)/); assert.match(one, /≈/);
 });
