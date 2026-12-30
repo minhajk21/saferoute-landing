@@ -35,7 +35,7 @@ test('release notes and corrections moved whole, and old links to them arrive', 
   assert.doesNotMatch(NEW, /src="assets\//);
 });
 test('Walk is in the menu and footer of every page that is not generated', () => {
-  for (const p of ['index.html', 'check/index.html', 'walk-preview/index.html', 'tonight/index.html', 'transparency/index.html', 'whats-new/index.html', 'privacy-choices/index.html', '404.html']) {
+  for (const p of ['index.html', 'check/index.html', 'walk-preview/index.html', 'tonight/index.html', 'transparency/index.html', 'whats-new/index.html', 'privacy/index.html', 'privacy-choices/index.html', '404.html']) {
     const h = read(p), nav = h.slice(h.indexOf('<nav class="site-nav"'), h.indexOf('</nav>'));
     assert.match(nav, /href="\/walk-preview\/"[^>]*>Walk<\/a>/, p);
     assert.match(h.slice(h.lastIndexOf('<footer')), /href="\/walk-preview\/"[^>]*>Preview a walk<\/a>/, p);

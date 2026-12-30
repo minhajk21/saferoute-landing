@@ -13,7 +13,8 @@ import { render } from '../render-es.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const hash = f => createHash('sha256').update(readFileSync(join(ROOT, f))).digest('hex').slice(0, 8);
 // walk.js first: it carries words.js's stamp, and the page carries walk.js's.
-for (const [page, files] of Object.entries({ 'walk-preview/walk.js': ['walk-preview/words.js'], 'check/index.html': ['assets/places.js'], 'walk-preview/index.html': ['assets/places.js', 'walk-preview/walk.js'] })) {
+for (const [page, files] of Object.entries({ 'walk-preview/walk.js': ['walk-preview/words.js'], 'check/index.html': ['assets/places.js'], 'walk-preview/index.html': ['assets/places.js', 'walk-preview/walk.js'],
+  'w/index.html': ['assets/places.js', 'walk-preview/walk.js', 'w/link.js'] })) {
   let html = readFileSync(join(ROOT, page), 'utf8');
   for (const f of files) html = html.replace(new RegExp(`(${f.split('/').pop().replace('.', '\\.')}\\?v=)\\w+`), `$1${hash(f)}`);
   writeFileSync(join(ROOT, page), html);
