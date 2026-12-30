@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [ "JAW852KL49.com.minhajkhan.SafeRoute" ],
+        "components": [
+          {
+            "/": "/w/",
+            "#": "v=1&?*",
+            "comment": "A shared walk, link version 1. The walk is in the fragment, which browsers never send to a server. /w/ without a walk stays on the web."
+          }
+        ]
+      }
+    ]
+  }
+}
