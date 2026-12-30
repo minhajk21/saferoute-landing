@@ -86,7 +86,10 @@
   .say b{color:var(--ink);font-weight:640}
   .say b.n{font-size:1.25rem;font-variant-numeric:tabular-nums}
   .say+.lkey{margin-top:8px}
-  .more p{margin-top:6px;font-size:0.875rem;line-height:1.5;color:var(--ink-2)}
+  .more :is(p,ol){margin-top:6px;font-size:0.875rem;line-height:1.5;color:var(--ink-2)}
+  .more ol{padding-left:1.6em}
+  .more li+li{margin-top:4px}
+  .more .kinds{margin-top:6px;gap:3px;font-size:.875rem;color:var(--ink-2)}
   .walks{display:grid;gap:7px}
   .walks legend{font-size:1.25rem;font-weight:680;letter-spacing:-.02em;margin-bottom:9px;padding:0}
   .walk{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(92px,auto);align-items:baseline;gap:12px;border:1px solid var(--line-2);border-radius:10px;padding:11px 14px;cursor:pointer}
@@ -151,7 +154,7 @@
     <div id="ask" hidden>
       <button class="go" id="go" type="button">Show this walk</button>
       <p class="tiny">The route may differ from the sender’s. Private places in this link, like a home, are shown only to the nearest point on a grid about 200–330 m apart.</p>
-      <p class="tiny">Showing it sends both ends, to about 100 m, to SafeRoute. We ask Mapbox for the walk and, in some cities, the city’s crime-data source for reports around it. <a href="https://minhajk21.github.io/saferoute-privacy/">Privacy</a></p>
+      <p class="tiny">Showing it sends both ends, to about 100 m, to SafeRoute. We ask Mapbox for the walk and, in some places, the police or city data source for reports around it. <a href="https://minhajk21.github.io/saferoute-privacy/">Privacy</a></p>
     </div>
     <p class="msg" id="msg" role="status"></p>
     <fieldset class="when" id="when" aria-labelledby="when-l" hidden>
@@ -189,7 +192,7 @@
 <script src="/assets/places.js?v=97dea217"></script>
 <script type="module">
 // ?v is a hash of each file (tools/dev/stamp.mjs).
-import * as W from '/walk-preview/walk.js?v=ea9fed2a';
+import * as W from '/walk-preview/walk.js?v=7c7ad7ea';
 import { parseWalkLink } from './link.js?v=1f5257ee';
 
 const $ = id => document.getElementById(id);
@@ -301,9 +304,10 @@ function paintDetail() {
   const c = context(), html = W.detailHtml(answer, selected, c), el = $('detail');
   shownWindow = c.window;
   if (el.dataset.html === html) return;
-  const open = el.querySelector('details')?.open;      // the clock alone must not close it
+  const lists = () => [...el.querySelectorAll('details')], key = d => d.firstChild.textContent;
+  const open = lists().filter(d => d.open).map(key);   // the clock alone must not close one
   el.innerHTML = html; el.dataset.html = html;
-  if (open) el.querySelector('details')?.setAttribute('open', '');
+  for (const d of lists()) d.open = open.includes(key(d));
 }
 function select(i, spoken = true) {
   selected = i;

@@ -58,7 +58,7 @@ test('until 1.5 is out it never offers to open the app, not even in the banner',
 test('it says what the link and the press give away, and that the route may differ', () => {
   assert.match(PAGE, /The route may differ/);
   assert.match(PAGE, /Private places in this link, like a home, are shown only to the nearest point on a grid about 200–330 m apart/);
-  assert.match(PAGE, /sends both ends, to about 100 m, to SafeRoute\. We ask Mapbox for the walk and, in some cities, the city’s crime-data source/);
+  assert.match(PAGE, /sends both ends, to about 100 m, to SafeRoute\. We ask Mapbox for the walk and, in some places, the police or city data source/);
 });
 test('the walk is drawn as on the planner: the same code, rules, map and token', () => {
   for (const [from, to] of [['function paintDetail() {', 'function showWalks(a) {'], ['const streets = L.tileLayer(', 'new Logo().addTo(map);'], ["let choice = 'now';", '// ── results ──']])
