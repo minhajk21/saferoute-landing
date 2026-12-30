@@ -30,6 +30,8 @@ test('a UK police area without its own scale is told so, one with it is not', ()
   assert.match(W.scaleNote({ region: 'uk', policeForce: null }), /no scale of its own/, 'unknown force: the careful answer');
   assert.match(W.scaleNote({ region: 'uk', policeForce: 'constructor' }), /no scale of its own/);
   assert.match(W.scaleNote({ region: 'philly' }), /other places in Philadelphia/);
+  assert.doesNotMatch(W.scaleNote({ region: 'philly' }), /high-impact/);
+  assert.match(W.scaleNote({ region: 'mexicocity' }), /figures cover high-impact crimes only\.$/, 'the same words as the walk preview');
 });
 test('the kinds listed add up to the total, and always name robbery and sexual offences', () => {
   const kinds = [['other-theft', 900], ['drugs', 500], ['burglary', 400], ['vehicle-crime', 300], ['public-order', 200], ['shoplifting', 100], ['robbery', 9], ['sexual-offences', 4]];

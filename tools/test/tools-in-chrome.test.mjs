@@ -114,3 +114,22 @@ test('a name with no report offers the Map, and sends nothing until pressed', op
   const old = await b.page('/#since-1-4-3', { w: 393, h: 852 });
   try { assert.equal(await old.until(`location.pathname === '/whats-new/' && location.hash`), '#since-1-4-3'); } finally { await old.close(); }
 });
+test('an area page’s schools and home-values links stay on that place, in its country’s words', opts, async () => {
+  const at = { chicago: [41.8781, -87.6298], london: [51.5072, -0.1276], toronto: [43.6532, -79.3832] };
+  for (const [city, layer, says] of [['chicago', 'schools', /Preschool.*Elementary.*Middle \/ high/s], ['london', 'schools', /Nursery.*Primary.*Secondary/s], ['toronto', 'schools', /Elementary.*Secondary/s], ['chicago', 'prices', null]]) {
+    // A visitor at home in London, so a jump to the "home region" would show.
+    const p = await b.page(`/check/?${layer}&lat=${at[city][0]}&lng=${at[city][1]}&name=X`, { w: 1280, h: 800, tz: 'Europe/London', api: mapApi([]) });
+    try {
+      await sleep(1200);
+      const c = await p.ev('(()=>{const c=map.getCenter();return [c.lat,c.lng]})()');
+      assert.ok(Math.abs(c[0] - at[city][0]) < .05 && Math.abs(c[1] - at[city][1]) < .05, `${city} ${layer}: ${c}`);
+      if (says) {
+        const key = await p.ev(`document.getElementById('schkey').textContent`), list = await p.ev(`document.getElementById('sPhase').textContent`);
+        assert.match(key, says, city); assert.match(list, says, city);
+        assert.equal(await p.ev(`document.querySelector('#sSector [data-v=state]').textContent`), city === 'london' ? 'State' : 'Public');
+        assert.deepEqual(await p.ev(`[...document.getElementById('sPhase').options].map(o=>o.value)`), ['', 'Nursery', 'Primary', 'Secondary']);
+      } else assert.equal(await p.ev(`document.getElementById('prkey').hidden`), false);
+      assert.deepEqual(p.errors, []);
+    } finally { await p.close(); }
+  }
+});

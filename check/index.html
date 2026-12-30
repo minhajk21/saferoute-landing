@@ -483,6 +483,7 @@
   .schkey span{display:inline-flex;align-items:center;gap:6px}
   .schkey i{width:9px;height:9px;border-radius:50%;background:var(--c);border:1.5px solid var(--c)}
   .schkey i.hollow{background:none}
+  .schkey b{font-weight:inherit}
   /* The home-values legend: which scale the colours are, in that place's own
      money, and the one swatch for "no figure". Text in ink tokens, never the
      swatch colours. The blocks are drawn at the map's 0.8 fill opacity so
@@ -515,7 +516,7 @@
   .prkey.compact .seam .short{display:inline}
   /* The smallest maps (a 320px phone, a phone on its side) can't hold both keys
      at 12px without covering each other or the zoom control. */
-  @media(max-width:359px),(max-height:430px){ .schkey,.prkey{font-size:.656rem} }
+  @media(max-width:359px),(max-height:430px){ .schkey,.prkey{font-size:.6875rem;line-height:1.3;padding:5px 9px} .schkey{gap:2px 10px;letter-spacing:0} }
   /* The keys let the map take clicks; the credit's link takes its own. */
   .prkey .cr a{pointer-events:auto;color:var(--ink-2)}
   .prkey .cr a:hover{color:var(--teal)}
@@ -648,7 +649,7 @@
           <button type="button" data-v="state" aria-pressed="false">State</button>
           <button type="button" data-v="private" aria-pressed="false">Private</button>
         </div>
-        <select id="sPhase" aria-label="Phase"><option value="">Any phase</option><option>Nursery</option><option>Primary</option><option>Secondary</option></select>
+        <select id="sPhase" aria-label="Phase or level"><option value="">Any phase</option><option value="Nursery">Nursery</option><option value="Primary">Primary</option><option value="Secondary">Secondary</option></select>
         <!-- Optional filters (Gender, Boarding, …) are added here from
              index.json's filters: only those some source publishes, each shown
              only while the schools in view publish it. -->
@@ -660,9 +661,9 @@
     <div class="mapkeys">
       <div class="prkey" id="prkey" hidden></div>
       <div class="schkey" id="schkey">
-        <span><i style="--c:#C77DFF"></i>Nursery</span>
-        <span><i style="--c:#3FD9C0"></i>Primary</span>
-        <span><i style="--c:#F2B13C"></i>Secondary</span>
+        <span><i style="--c:#C77DFF"></i><b data-stage="Nursery">Nursery</b></span>
+        <span><i style="--c:#3FD9C0"></i><b data-stage="Primary">Primary</b></span>
+        <span><i style="--c:#F2B13C"></i><b data-stage="Secondary">Secondary</b></span>
         <span><i style="--c:#8A96A3"></i>Not published</span>
         <span><i class="hollow" style="--c:var(--ink-2)"></i>Private</span>
       </div>
@@ -1487,6 +1488,24 @@ mapPills.append(schBtn);
 
 const schEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Stage colours: the only colour function. The same four as the key.
+// A stage's and a sector's words where the map is: British English by default
+// (it is what the data calls them), American, Canadian and Mexican there.
+const SCH_WORDS = {
+  gb: { '':'Any phase', Nursery:'Nursery', Primary:'Primary', Secondary:'Secondary', state:'State' },
+  us: { '':'Any level', Nursery:'Preschool', Primary:'Elementary', Secondary:'Middle / high', state:'Public' },
+  ca: { '':'Any level', Nursery:'Preschool', Primary:'Elementary', Secondary:'Secondary', state:'Public' },
+  mx: { '':'Any level', Nursery:'Preschool', Primary:'Primary', Secondary:'Secondary', state:'Public' },
+};
+function sayStages(country) {
+  const w = SCH_WORDS[country]; if (!w) return;
+  for (const o of document.getElementById('sPhase').options) o.textContent = w[o.value];
+  for (const b of document.querySelectorAll('#schkey [data-stage]')) b.textContent = w[b.dataset.stage];
+  const sector = document.getElementById('sSector');
+  sector.querySelector('[data-v=state]').textContent = w.state;
+  sector.setAttribute('aria-label', `${w.state} or private`);
+}
+sayStages(REGION === 'both' ? 'gb' : REGION);
+const schCountry = c => schIndex.regions.find(r => c.lat >= r.bbox[0] && c.lat <= r.bbox[2] && c.lng >= r.bbox[1] && c.lng <= r.bbox[3])?.country;
 const schColour = st => ({ 'Nursery':'#C77DFF', 'Primary':'#3FD9C0', 'Secondary':'#F2B13C' }[st] || '#8A96A3');
 
 // index.json, once. A failed fetch is not cached, so the next redraw retries.
@@ -1918,6 +1937,7 @@ async function drawSchools() {
   try {
     await loadSchIndex();
     if (!schOn) return;
+    sayStages(schCountry(map.getCenter()));
     const want = cellsInView();
     if (schLayer) { map.removeLayer(schLayer); schLayer = null; }
 
@@ -2037,16 +2057,17 @@ map.on('moveend', drawSchools);
 // quarters of visits are from the US), at a zoom where pins are actually
 // drawn, rather than on an overview that draws none. Europe, and any zone no
 // region names, get central London; if index.json cannot be read the map
-// stays where it opened. The pane's hint names where it started.
+// stays where it opened. The pane's hint names where it started. A link with
+// a place in it (the /safety/ pages' "Schools near …") stays on that place.
 if (IS_SCHOOLS) setTimeout(async () => {
   let reg = null;
-  try { await loadSchIndex(); reg = schHomeRegion(); } catch {}
+  try { await loadSchIndex(); reg = START_AT ? null : schHomeRegion(); } catch {}
   if (reg?.view) map.fitBounds(reg.view, { padding: [16, 16], animate: false });
   const start = document.querySelector('.sch-hint .sch-start');
   if (start && reg?.viewName) start.textContent = `Starting in ${reg.viewName}. `;
   // The hint says where it started only if that is true: the map went to a
   // region, or it opened over central London (the hint's own default text).
-  document.body.classList.toggle('sch-london', !!reg?.view || REGION === 'gb' || REGION === 'both');
+  document.body.classList.toggle('sch-london', !!reg?.view || !START_AT && (REGION === 'gb' || REGION === 'both'));
   schBtn.click();
 }, 0);
 
@@ -3036,7 +3057,7 @@ function prSourcesHtml() {
 // layer's note says so.
 if (IS_PRICES) setTimeout(async () => {
   let reg = null;
-  try { await loadPrIndex(); reg = prHomeRegion(); } catch {}
+  try { await loadPrIndex(); reg = START_AT ? null : prHomeRegion(); } catch {}
   if (reg?.view && !IS_SCHOOLS) map.fitBounds(reg.view, { padding: [16, 16], animate: false });
   const start = document.querySelector('.pr-hint .pr-start');
   if (start && reg?.viewName) start.textContent = prStartText(reg);
@@ -3742,7 +3763,7 @@ const forceName = slug => String(slug||'').split('-').filter(Boolean).map(w => [
 function scaleNote(d){
   if(d.region !== 'uk'){
     const city = SRPlaces.AREAS[d.region]?.[0];
-    return `Higher means fewer ${isCalls(d) ? 'calls' : 'reports'}. Compare only with other places in ${city ? esc(city === 'Washington' ? 'Washington, DC' : city) : 'the same city'}.`;
+    return `Higher means fewer ${isCalls(d) ? 'calls' : 'reports'}. Compare only with other places in ${city ? esc(city === 'Washington' ? 'Washington, DC' : city) : 'the same city'}.${d.region === 'mexicocity' ? ' Mexico City’s figures cover high-impact crimes only.' : ''}`;
   }
   const own = Object.hasOwn(UK_OWN_SCALE, d.policeForce||'') ? UK_OWN_SCALE[d.policeForce] : null;
   if(own) return `Higher means fewer reports. Compare only with other places in ${own}, which has its own scale.`;
