@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A0D12">
+<!-- The same title and preview for every link: the walk is in the part after
+     the #, which no server or link preview is ever sent. -->
+<title>A walk at night — SafeRoute</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="See where street lights are on record along this walk.">
+<meta property="og:title" content="A walk at night — SafeRoute">
+<meta property="og:description" content="See where street lights are on record along this walk.">
+<meta property="og:image" content="https://safe-route.app/assets/og-preview.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://safe-route.app/w/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6768244297">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/fonts/ibm-plex-mono.css">
+<link rel="stylesheet" href="/assets/sr.css">
+<link href="/assets/vendor/leaflet-1.9.4/leaflet.css" rel="stylesheet" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
+<!-- No visit counter and nothing kept in the browser, for the reasons in
+     /walk-preview/. And before "Show this walk" is pressed, no map and no
+     request to anyone but this site: opening a link must tell nobody where the
+     walk is. The names in a link are only ever written as text. -->
+<style>
+  /* The planner's own rules (walk-preview/index.html), less its form: the walk
+     looks the same on both pages. tools/test/walk-link.test.mjs compares them. */
+  :root{--maxw:none;--gutter:clamp(16px,1.6vw,28px);--rail:clamp(368px,calc(18vw + 120px),540px);
+    /* LINE in walk.js, where the reasons are; a test keeps the two in step. */
+    --lit:#F2CF7A;--unlit:#8F9BFF;--norec:#A8B6C4}
+  .head{position:relative;z-index:5;padding:18px var(--gutter) 18px}
+  .head h1{font-size:clamp(1.5rem,calc(.9vw + 0.8125rem),2rem);line-height:1.12;margin:0 0 6px}
+  .head .lead{font-size:0.9062rem;line-height:1.5;margin:0}
+  .stage{position:relative;isolation:isolate;z-index:0;display:flex;flex-direction:column;background:var(--cream-deep)}
+  #map{width:100%;background:var(--cream-deep)}
+  aside{padding:18px var(--gutter) 24px;border-top:1px solid var(--line)}
+  @media(min-width:861px){
+    .shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto 1fr}
+    .head{grid-area:1/1/2/2}
+    .stage{grid-area:1/2/3/3;position:sticky;top:var(--hdr,61px);align-self:start;height:calc(100vh - var(--hdr,61px));height:calc(100dvh - var(--hdr,61px));border-left:1px solid var(--line)}
+    #map{flex:1 1 auto;min-height:0}
+    aside{grid-area:2/1/3/2}
+  }
+  /* Short of the full screen, so a thumb can still scroll past the map and the
+     walks show under it. svh: no resize as the browser's toolbar hides. */
+  @media(max-width:860px){
+    .stage{border-top:1px solid var(--line);scroll-margin-top:var(--hdr,61px)}
+    #map{height:56vh;height:56svh;min-height:220px;max-height:640px}
+    main :is(a,button,input){scroll-margin-top:calc(var(--hdr,61px) + 8px)}
+  }
+  fieldset{border:0;min-width:0}
+  .when{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px;margin:12px 0}
+  .when>span{font-size:0.875rem;color:var(--ink-2)}
+  /* Three across at any phone width; with larger text they wrap. */
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5em),1fr));gap:6px}
+  .opts label{position:relative;display:block;text-align:center;border:1px solid var(--line-2);border-radius:10px;padding:7px 2px 6px;cursor:pointer;
+    font-size:0.9375rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  .opts small{display:block;font-size:0.75rem;color:var(--ink-2)}
+  .opts input,.walk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  /* Only for a pointer that hovers: a phone leaves :hover on what was last tapped. */
+  @media(hover:hover){ .opts label:hover,.walk:hover{border-color:var(--ink-3)} }
+  .opts label:has(:checked){border-color:var(--teal);background:rgba(63,217,192,.1);box-shadow:inset 0 0 0 1px var(--teal)}
+  .go{width:100%;font-family:var(--sans);font-size:1rem;font-weight:680;color:#04231E;background:var(--teal);border:0;border-radius:10px;padding:13px;cursor:pointer}
+  .go:hover{background:#5CE8D2}
+  .go[aria-busy="true"]{opacity:.7;cursor:progress}
+  .msg{font-size:0.9375rem;line-height:1.45;color:var(--ink)}
+  .msg:not(:empty){margin-top:12px;padding:11px 13px;border:1px solid var(--line-2);border-radius:10px;background:var(--paper)}
+  .help{margin-top:12px;font-size:.875rem;line-height:1.5;color:var(--ink-2)}
+  .help b{color:var(--ink);font-weight:640}
+  .help a{color:var(--teal);font-weight:640;padding:11px 4px;margin:0 -4px}
+  .tiles{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:1100;pointer-events:none;padding:6px 12px;border-radius:999px;
+    background:rgba(10,13,18,.88);border:1px solid var(--line-2);font-size:.8125rem;line-height:1.4;color:var(--ink)}
+  .tiles[hidden]{display:none}
+  @media(pointer:coarse){ .leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px} .opts label{min-height:48px} }
+  .tiny{font-size:0.7812rem;line-height:1.5;color:var(--ink-2)}
+  .tiny a,.notes a{color:var(--ink-2)}
+  .tiny a:hover,.notes a:hover{color:var(--teal)}
+  #out,#detail{display:flex;flex-direction:column;gap:22px}
+  .h3{font-family:var(--mono);font-size:0.75rem;font-weight:500;letter-spacing:.09em;line-height:1.4;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px}
+  .say{font-size:0.9375rem;line-height:1.55;color:var(--ink-2)}
+  :is(.say,.tiny)+:is(.say,.tiny){margin-top:8px}
+  .say b{color:var(--ink);font-weight:640}
+  .say b.n{font-size:1.25rem;font-variant-numeric:tabular-nums}
+  .say+.lkey{margin-top:8px}
+  .more p{margin-top:6px;font-size:0.875rem;line-height:1.5;color:var(--ink-2)}
+  .walks{display:grid;gap:7px}
+  .walks legend{font-size:1.25rem;font-weight:680;letter-spacing:-.02em;margin-bottom:9px;padding:0}
+  .walk{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(92px,auto);align-items:baseline;gap:12px;border:1px solid var(--line-2);border-radius:10px;padding:11px 14px;cursor:pointer}
+  .walk:has(:checked){border-color:var(--teal);background:rgba(63,217,192,.08);box-shadow:inset 3px 0 0 var(--teal)}
+  .wn{font-size:0.9375rem}
+  .wt{font-size:1.0625rem;font-weight:640;font-variant-numeric:tabular-nums}
+  .wd{font-size:0.8125rem;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+  .walks+.tiny{margin-top:8px}
+  /* Lit is solid, unlit hollow, no record broken: the same three on the map. */
+  .k-lit{background:var(--lit)}
+  .k-unlit{background:#0A0D12;box-shadow:inset 0 0 0 2.5px var(--unlit)}
+  .k-noRecord{background:repeating-linear-gradient(90deg,var(--norec) 0 7px,transparent 7px 12px)}
+  .k-plain{background:#DCE5EC}
+  .k-other{background:#6F7E8F}
+  /* Strictly in proportion: no gap and no minimum width (see lightingBar). */
+  .lbar{display:flex;height:12px;margin:12px 0 9px}
+  .lbar i{flex-basis:0;min-width:0}
+  .lkey{list-style:none;display:grid;gap:5px;margin:0;font-size:0.9375rem;line-height:1.4;color:var(--ink)}
+  .lkey li{display:flex;align-items:center;gap:10px}
+  .lkey i,.mapkey i{flex:none;width:30px;height:8px;border-radius:2px}
+  .mapkey i.k-other{height:3px}
+  .lkey b{margin-left:auto;font-weight:640;color:var(--ink);font-variant-numeric:tabular-nums}
+  .mapkey{flex:none;display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 12px;background:var(--paper);border-top:1px solid var(--line);font-size:0.7812rem;line-height:1.4;color:var(--ink-2)}
+  .mapkey[hidden]{display:none}
+  .mapkey span{display:inline-flex;align-items:center;gap:7px}
+  .notes{padding-top:16px;border-top:1px solid var(--line);font-size:0.7812rem;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+  .notes p+p{margin-top:7px}
+  .colophon{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:0.75rem;line-height:1.6;color:var(--ink-3)}
+  .pin{display:grid;place-items:center;width:auto!important;height:22px!important;margin:-11px 0 0 -19px!important;min-width:38px;padding:0 8px;border-radius:999px;
+    background:#F3F7FA;color:#0A0D12;font:600 0.75rem/22px var(--sans);box-shadow:0 0 0 2px #0A0D12}
+  #map:focus-visible{outline:none}
+  #map:focus-visible::after{content:"";position:absolute;inset:0;z-index:1000;pointer-events:none;box-shadow:inset 0 0 0 2px var(--teal)}
+  .go:focus-visible,.opts label:has(:focus-visible),.walk:has(:focus-visible){outline:2px solid var(--teal);outline-offset:2px}
+  /* Only on this page. Until there is a walk there is one column. */
+  .ends{font-size:.9375rem;line-height:1.45;color:var(--ink-2);margin:8px 0 0;overflow-wrap:anywhere}
+  .ends b{color:var(--ink);font-weight:640}
+  .stage[hidden],#when[hidden],#ask[hidden]{display:none}
+  .shell:has(.stage[hidden]){display:block;max-width:560px;margin:0 auto}
+  .go{margin-top:14px}
+  #ask .tiny{margin-top:10px}
+  #other{margin-top:12px;font-size:.9375rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="wordmark" href="/"><span class="shield" aria-hidden="true"></span><span>SAFEROUTE</span></a>
+<nav class="site-nav" aria-label="Site">
+<a href="/safety/">Safety<span class="nav-long"> index</span></a>
+<a href="/check/">Map</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
+<a class="hide-sm" href="/transparency/">Transparency</a>
+<a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-walk&mt=8">Get the app</a>
+</nav>
+</div></header>
+
+<main class="shell" id="main">
+  <div class="head">
+    <h1>A walk at night</h1>
+    <p class="ends" id="ends"></p>
+    <div id="ask" hidden>
+      <button class="go" id="go" type="button">Show this walk</button>
+      <p class="tiny">The route may differ from the sender’s. Private places in this link, like a home, are shown only to the nearest point on a grid about 200–330 m apart.</p>
+      <p class="tiny">Showing it sends both ends, to about 100 m, to SafeRoute. We ask Mapbox for the walk and, in some cities, the city’s crime-data source for reports around it. <a href="https://minhajk21.github.io/saferoute-privacy/">Privacy</a></p>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <fieldset class="when" id="when" aria-labelledby="when-l" hidden>
+      <span id="when-l">When</span>
+      <div class="opts" id="opts"></div>
+    </fieldset>
+    <p id="other"><a href="/walk-preview/">Preview another walk</a></p>
+    <p class="help" id="help"></p>
+    <p id="say" class="sr-only" role="status"></p>
+  </div>
+
+  <div class="stage" id="stage" hidden>
+    <div id="map" role="region" aria-label="Map of the walk"></div>
+    <p class="tiles" id="tiles" hidden></p>
+    <div class="mapkey" id="mapkey" hidden></div>
+  </div>
+
+  <aside id="side" aria-label="The walk">
+    <div id="out"></div>
+    <footer class="colophon">
+      <nav class="footlinks" aria-label="Footer"><ul>
+<li><a href="/safety/">Safety index</a></li>
+<li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
+<li><a href="/tonight/">Tonight</a></li>
+<li><a href="/transparency/">Transparency</a></li>
+<li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>
+<li><a href="https://minhajk21.github.io/saferoute-privacy/">Privacy</a></li>
+</ul></nav>
+    </footer>
+  </aside>
+</main>
+
+<script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="/assets/places.js?v=97dea217"></script>
+<script type="module">
+// ?v is a hash of each file (tools/dev/stamp.mjs).
+import * as W from '/walk-preview/walk.js?v=ea9fed2a';
+import { parseWalkLink } from './link.js?v=1f5257ee';
+
+const $ = id => document.getElementById(id);
+const API = W.apiBase(location);
+const HERE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const say = t => { $('say').textContent = $('say').textContent === t ? t + '\u00a0' : t; };
+const msg = t => { $('msg').textContent = t; };
+
+const header = document.querySelector('header.site');
+const setHdr = () => document.documentElement.style.setProperty('--hdr', (getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0) + 'px');
+setHdr();
+addEventListener('resize', setHdr);
+
+// ── state ──
+let ends = null;                           // { from, to } as the link gave them
+let answer = null, selected = 0, asking = null;
+let map = null, lines = null, pins = null;
+
+// ── the link: read once, then cleared from the address ──
+// So the walk isn't left in the history. A reload loses it, on purpose.
+function openLink() {
+  const hash = location.hash;
+  if (hash === '#main') return;
+  if (hash) history.replaceState(null, '', location.pathname + location.search);
+  asking?.abort(); asking = null;
+  $('go').removeAttribute('aria-busy');
+  answer = null; selected = 0;
+  lines?.clearLayers(); pins?.clearLayers();
+  $('stage').hidden = true; $('mapkey').hidden = true; $('when').hidden = true;
+  $('out').replaceChildren();
+  ends = parseWalkLink(hash);
+  $('ask').hidden = !ends;
+  $('ends').innerHTML = ends && ends.from.name && ends.to.name ? `From <b>${W.esc(ends.from.name)}</b> to <b>${W.esc(ends.to.name)}</b>` : '';
+  msg(ends ? '' : hash ? 'This walk link is incomplete.' : 'Open the link again to see the walk.');
+  $('help').innerHTML = W.helpHtml(ends ? SRPlaces.countryOf(ends.from) : W.countryOfZone(HERE));
+}
+
+// ── the map: made only once there is a walk to draw ──
+function startMap() {
+  if (map) return;
+  map = L.map('map', { zoomControl: true, attributionControl: true, fadeAnimation: false }).setView(ends.from, 15);
+  if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+  pins = L.layerGroup().addTo(map); lines = L.layerGroup().addTo(map);
+}
+// Added after the view is on the walk, so no tile is asked for anywhere else.
+let streetsOn = false;
+function addStreets() {
+  if (streetsOn) return;
+  streetsOn = true;
+  // Mapbox's public token, the same line as /check/'s (public by design).
+const MB_TOKEN = ['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
+const streets = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token=' + MB_TOKEN, {
+  tileSize: 512, zoomOffset: -1, maxZoom: 19,
+  attribution: '© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>',
+}).addTo(map);
+// On a slow phone the walk is drawn before the streets under it: say so.
+{
+  let timer = 0, failed = false;
+  const line = t => { $('tiles').textContent = t; $('tiles').hidden = !t; };
+  const start = () => { failed = false; clearTimeout(timer); timer = setTimeout(line, 700, 'Loading the street map…'); };
+  streets.on('loading', start).on('tileerror', () => { failed = true; })
+    .on('load', () => { clearTimeout(timer); line(failed ? 'Some of the street map didn’t load.' : ''); });
+  if (streets.isLoading()) start();
+}
+const Logo = L.Control.extend({
+  options: { position: 'bottomleft' },
+  onAdd() {
+    const a = L.DomUtil.create('a', 'mapbox-logo');
+    a.href = 'https://www.mapbox.com/'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Mapbox');
+    L.DomEvent.disableClickPropagation(a);
+    return a;
+  },
+});
+new Logo().addTo(map);
+}
+function drawPins() {
+  pins.clearLayers();
+  for (const [key, label] of [['from', 'From'], ['to', 'To']]) {
+    L.marker([ends[key].lat, ends[key].lng], { interactive: false, keyboard: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'pin', html: label, iconSize: null }) }).addTo(pins);
+  }
+}
+
+// ── when: only ever read here, never sent ──
+let choice = 'now';
+$('opts').innerHTML = W.WHENS.map(w => `<label><input type="radio" name="when" value="${w.id}"${w.id === choice ? ' checked' : ''}>${w.label}<small>${w.hint || ''}</small></label>`).join('');
+const nowLabel = $('opts').querySelector('small');
+$('opts').addEventListener('change', e => {
+  choice = e.target.value;
+  if (!answer) return;
+  paintDetail();
+  say(W.sayReports(answer.walks[selected].reports, answer.region, context()));
+});
+const context = () => W.whenContext(choice, new Date(), answer || {}, HERE);
+let shownWindow = null;
+// "Now" moves on while the page is open: 9:59 p.m. and 10 p.m. read different
+// counts. Someone on a link in the results is left alone until that changes.
+function tick() {
+  const c = context();
+  nowLabel.textContent = W.clock(c.now);
+  if (answer && (c.window !== shownWindow || !$('detail').contains(document.activeElement))) paintDetail();
+}
+setInterval(tick, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+
+// ── results ──
+function paintDetail() {
+  const c = context(), html = W.detailHtml(answer, selected, c), el = $('detail');
+  shownWindow = c.window;
+  if (el.dataset.html === html) return;
+  const open = el.querySelector('details')?.open;      // the clock alone must not close it
+  el.innerHTML = html; el.dataset.html = html;
+  if (open) el.querySelector('details')?.setAttribute('open', '');
+}
+function select(i, spoken = true) {
+  selected = i;
+  const radio = document.querySelector(`input[name="walk"][value="${i}"]`);
+  if (radio) radio.checked = true;
+  paintDetail(); drawWalks();
+  if (spoken) say(W.sayWalk(answer, i));
+}
+function drawWalks() {
+  lines.clearLayers();
+  const line = (pts, o) => L.polyline(pts, { interactive: false, lineCap: 'butt', ...o }).addTo(lines);
+  answer.walks.forEach((w, i) => {
+    if (i === selected) return;
+    const pts = w.coordinates.map(c => [c[1], c[0]]);
+    line(pts, { color: '#6F7E8F', weight: 3 });
+    // An unseen wide line on top, so a thumb can hit a thin one.
+    L.polyline(pts, { color: '#000', opacity: 0, weight: 24 }).on('click', () => select(i)).bindTooltip(`Walk ${i + 1}`, { sticky: true }).addTo(lines);
+  });
+  const w = answer.walks[selected], parts = W.stretches(w.coordinates, w.lighting, w.distance);
+  line(w.coordinates.map(c => [c[1], c[0]]), { color: '#0A0D12', weight: 11, opacity: 0.75 });
+  for (const p of parts) {
+    if (p.kind === 'lit') line(p.points, { color: W.LINE.lit, weight: 6 });
+    else if (p.kind === 'unlit') { line(p.points, { color: W.LINE.unlit, weight: 9 }); line(p.points, { color: '#0A0D12', weight: 4 }); }
+    else if (p.kind === 'noRecord') line(p.points, { color: W.LINE.noRecord, weight: 5, dashArray: '8 6' });
+    else line(p.points, { color: '#DCE5EC', weight: 5 });
+  }
+  const plain = parts[0].kind == null;
+  $('mapkey').innerHTML = (plain ? '<span><i class="k-plain"></i>This walk, street lights not shown</span>'
+    : W.KINDS.map(k => `<span><i class="k-${k}"></i>${W.KIND_LABEL[k]}</span>`).join(''))
+    + (answer.walks.length > 1 ? '<span><i class="k-other"></i>Other walks</span>' : '');
+  $('mapkey').hidden = false;
+}
+function showWalks(a) {
+  answer = a; selected = 0;
+  msg('');
+  // Asked again only if a part of it didn't load.
+  $('ask').hidden = !W.partMissing(a);
+  $('stage').hidden = false; $('when').hidden = false;
+  $('out').innerHTML = `<div>${W.walkListHtml(a, 0)}</div><div id="detail"></div>`;
+  $('out').querySelector('.walks').addEventListener('change', e => select(+e.target.value));
+  nowLabel.textContent = W.clock(context().now);
+  startMap();
+  select(0, false);
+  map.invalidateSize();
+  map.fitBounds(a.walks.flatMap(w => w.coordinates.map(c => [c[1], c[0]])), { padding: [36, 36], maxZoom: 17, animate: false });
+  drawPins(); addStreets();
+  if (matchMedia('(max-width: 860px)').matches) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  say(`${a.walks.length === 1 ? 'One walk' : `${a.walks.length} walks`} found. ${W.sayWalk(a, 0)}`);
+}
+
+// ── the one request, and the only thing that makes it ──
+$('go').addEventListener('click', async () => {
+  if (asking || !ends) return;
+  const mine = asking = new AbortController(), t = setTimeout(() => mine.abort(), 30000);
+  $('go').setAttribute('aria-busy', 'true');
+  msg('Working out the walk…');
+  let a;
+  try {
+    const r = await fetch(W.walkUrl(API, ends.from, ends.to, 'link'), { signal: mine.signal, credentials: 'omit', cache: 'no-store' });
+    a = W.readAnswer(r.status, await r.json().catch(() => null));
+  } catch { a = { status: 'failed' }; }
+  clearTimeout(t);
+  if (asking !== mine) return;             // another link was opened while we waited
+  asking = null;
+  $('go').removeAttribute('aria-busy');
+  if (a.status === 'ok') return showWalks(a);
+  msg(W.statusLine(a, { from: ends.from, to: ends.to, country: SRPlaces.countryOf(ends.from) }));
+});
+
+openLink();
+// A second link opened into a page that is already open.
+addEventListener('hashchange', openLink);
+</script>
+</body>
+</html>
