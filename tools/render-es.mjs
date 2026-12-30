@@ -75,11 +75,18 @@ export function spanish(english) {
   return html.replace('<!DOCTYPE html>\n', `<!DOCTYPE html>\n<!-- Written by tools/render-es.mjs from /${EN}. Edit that page, not this one. -->\n`);
 }
 
-const want = spanish(readFileSync(join(ROOT, EN), 'utf8')), file = join(ROOT, ES);
-const same = existsSync(file) && readFileSync(file, 'utf8') === want;
-if (process.argv.includes('--check')) {
-  if (!same) { console.error(`${ES} is out of date: run node tools/render-es.mjs`); process.exitCode = 1; }
-} else if (!same) {
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, want);
+// Run only when asked for: a test that imports spanish() must find the page as it was
+// committed, not one it has just remade.
+export function render({ check = false } = {}) {
+  const want = spanish(readFileSync(join(ROOT, EN), 'utf8')), file = join(ROOT, ES);
+  const same = existsSync(file) && readFileSync(file, 'utf8') === want;
+  if (!same && !check) {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, want);
+  }
+  return same;
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const check = process.argv.includes('--check');
+  if (!render({ check }) && check) { console.error(`${ES} is out of date: run node tools/render-es.mjs`); process.exitCode = 1; }
 }

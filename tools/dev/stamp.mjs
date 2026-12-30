@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { render } from '../render-es.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const hash = f => createHash('sha256').update(readFileSync(join(ROOT, f))).digest('hex').slice(0, 8);
@@ -17,4 +18,4 @@ for (const [page, files] of Object.entries({ 'walk-preview/walk.js': ['walk-prev
   for (const f of files) html = html.replace(new RegExp(`(${f.split('/').pop().replace('.', '\\.')}\\?v=)\\w+`), `$1${hash(f)}`);
   writeFileSync(join(ROOT, page), html);
 }
-await import('../render-es.mjs');   // the Spanish page is made from the English one
+render();   // the Spanish page is made from the English one
