@@ -1184,6 +1184,7 @@ const monthName = ym => {
 };
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][Math.min(n % 10, 4)] || 'th');
 const fmt = n => Number(n).toLocaleString('en-US');
+const howMany = (n, noun) => `${fmt(n)} ${n === 1 ? noun.replace(/\b(incident|call)s\b/, '$1') : noun}`;
 
 // How long a period a page's incident counts cover, in words.
 //
@@ -1541,19 +1542,19 @@ function todSVG(a, cfg, label = `When ${cfg.incidentNoun ?? 'reported incidents'
   const tod = a.timeOfDay;
   if (!tod || tod.length < 6) return '';
   const max = Math.max(...tod, 0.0001);
-  const W = 300, H = 130, bw = 30, gap = 12, groupGap = 44, base = H - 34;
+  const W = 300, H = 130, bw = 34, gap = 14, groupGap = 22, base = H - 34;
   const labels = ['6a–6p', '6p–12a', '12a–6a'];
-  let x = 14, out = '';
+  let x = 9, out = '';
   const group = (idx0, title) => {
     const x0 = x;
     for (let i = 0; i < 3; i++) {
       const t = tod[idx0 + i] / max, h = Math.max(3, t * 72);
       const col = `rgb(${Math.round(232 - t * 92)},${Math.round(146 - t * 90)},${Math.round(134 - t * 82)})`;
       out += `<rect x="${x}" y="${(base - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="3" fill="${col}"/>`;
-      out += `<text x="${x + bw / 2}" y="${base + 13}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#717F7A">${labels[i]}</text>`;
+      out += `<text x="${x + bw / 2}" y="${base + 13}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#717F7A">${labels[i]}</text>`;
       x += bw + gap;
     }
-    out += `<text x="${(x0 + x - gap) / 2}" y="${base + 27}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" font-weight="600" fill="#3C514C" letter-spacing="1">${title}</text>`;
+    out += `<text x="${(x0 + x - gap) / 2}" y="${base + 27}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="600" fill="#3C514C" letter-spacing="1">${title}</text>`;
     x += groupGap - gap;
   };
   group(0, 'MON–FRI'); group(3, 'SAT–SUN');
@@ -1628,7 +1629,7 @@ function makeProse(a, ctx) {
   // actually judge, where the bare count plus an end date was not.
   const span = windowPhrase(windowDays);
   const period = span ? `over ${span} to ${through}` : `(data through ${through})`;
-  const lead = `${bandLead} Its SafeRoute safety index is <strong>${a.safetyScore} out of 100</strong> — ${cmp}, ranking ${rankWord(place)} of ${count} ${cfg.rankPool} — based on ${fmt(a.totalIncidents)} ${cfg.countNoun ?? 'incidents'} ${cfg.reportedTo} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${period}.${sparse}${thin}`;
+  const lead = `${bandLead} Its SafeRoute safety index is <strong>${a.safetyScore} out of 100</strong> — ${cmp}, ranking ${rankWord(place)} of ${count} ${cfg.rankPool} — based on ${howMany(a.totalIncidents, cfg.countNoun ?? 'incidents')} ${cfg.reportedTo} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${period}.${sparse}${thin}`;
 
   // Counts, and nothing the data cannot show. Until 27 December 2026 this said
   // property crime was "rather than violence against strangers" (no source says
@@ -1651,7 +1652,7 @@ function makeProse(a, ctx) {
 
   // What has an hour, and what it does then: reports are reported, but New
   // Orleans' calls come in and Philadelphia's times are when police were sent.
-  const timedNoun = cfg.timedNoun ?? 'incidents', timedVerb = cfg.timedVerb ?? 'are reported';
+  const timedNoun = cfg.timedNoun ?? 'incidents', timedVerb = cfg.timedVerb ?? 'happen';
   let when = '';
   if (night != null) {
     const nightPct = Math.round(night * 100), evePct = Math.round(evening * 100);
@@ -1659,7 +1660,7 @@ function makeProse(a, ctx) {
       ? `About ${nightPct}% of ${timedNoun} (serious ones count for more) ${timedVerb} overnight (midnight–6 a.m.).`
       : night <= 0.15
         ? `${cfg.incidentNounCap ?? 'Reported incidents'} here skew to daytime and evening hours — only about ${nightPct}% of ${reports} (serious ones count for more) fall overnight (midnight–6 a.m.).`
-        : `${cfg.incidentNounCap ?? 'Incidents'} spread across the day here — roughly ${evePct}% of ${reports} (serious ones count for more) ${cfg.timedVerb ? 'fall' : 'come'} in the evening (6 p.m.–midnight) and ${nightPct}% overnight.`;
+        : `${cfg.incidentNounCap ?? 'Incidents'} spread across the day here — roughly ${evePct}% of ${reports} (serious ones count for more) fall in the evening (6 p.m.–midnight) and ${nightPct}% overnight.`;
   }
 
   const neighbors = (lateral.get(a.slug) || []).map(s => bySlug.get(s)).filter(Boolean);
@@ -1683,7 +1684,7 @@ function makeProse(a, ctx) {
       // "Other" is a remainder, not a crime, so it is never the answer.
       q: cfg.commonQ?.(a.name) ?? `What is the most common crime in ${a.name}?`,
       a: common
-        ? `${common === top ? '' : 'Leaving “Other” aside: '}${catName(common.category, cfg)} — ${fmt(common.count)} of ${fmt(a.totalIncidents)} ${cfg.countNoun ?? 'incidents'} (${pctOf(common.count, a.totalIncidents)}) ${cfg.recordedWord ?? 'reported'} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${span ? `over ${span} to` : 'through'} ${through}.`
+        ? `${common === top ? '' : 'Leaving “Other” aside: '}${catName(common.category, cfg)} — ${fmt(common.count)} of ${howMany(a.totalIncidents, cfg.countNoun ?? 'incidents')} (${pctOf(common.count, a.totalIncidents)}) ${cfg.recordedWord ?? 'reported'} within 1 km of the ${cfg.areaWord} ${cfg.centre} ${span ? `over ${span} to` : 'through'} ${through}.`
         : `No dominant category in the current data.`,
     },
     {
@@ -1811,7 +1812,7 @@ ${footRow()}
 // 2026), so these pages do not promise one. Same for the night pages' FAQ.
 const cta = (name) => `<div class="cta">
 <h2>Walking in ${esc(name)} at night?</h2>
-<p>The app compares routes by the same crime data and shows how much of each is mapped as lit. Free, no account.</p>
+<p>The app shows the street lights on record along each route and compares routes by the same crime data. Free, no account.</p>
 <a class="btn" href="${APP_URL}">Get SafeRoute on the App&nbsp;Store</a>
 </div>`;
 
@@ -2002,7 +2003,7 @@ function renderCity(citySlug) {
   // The night page's only inbound link used to be its hub. Area and district
   // pages carry it too, below the time-of-day chart it expands on. It brings
   // its own line breaks, so a city with no night page gets no stray blank line.
-  const nightLink = nightPage ? `\n<p style="margin:14px 0 0;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most reported crime after dark →</a></p>\n` : '';
+  const nightLink = nightPage ? `\n<p style="margin:14px 0 0;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most ${cfg.incidentNoun ?? 'reported crime'} after dark →</a></p>\n` : '';
 
   for (const a of areas) {
     const areaDays = ((cfg.ownWindow || apart(a)) && a.windowDays) || windowDays;
@@ -2049,7 +2050,7 @@ function renderCity(citySlug) {
       // worth losing — the number is the whole point of the variant.
       return long.length <= 60 ? long : `Is ${display} Safe? Safety Index ${a.safetyScore}/100`;
     })();
-    const descFull = `${display} safety index: ${a.safetyScore}/100 (${bandWord[a.band].toLowerCase()}) — ${fmt(a.totalIncidents)} ${cfg.incidentNoun ?? 'reported incidents'} within 1 km (through ${through}). Crime map, ${cfg.whatReported ?? "what's reported"}, and how it compares ${cfg.acrossCity}.`;
+    const descFull = `${display} safety index: ${a.safetyScore}/100 (${bandWord[a.band].toLowerCase()}) — ${howMany(a.totalIncidents, cfg.incidentNoun ?? 'reported incidents')} within 1 km (through ${through}). Crime map, ${cfg.whatReported ?? "what's reported"}, and how it compares ${cfg.acrossCity}.`;
     const desc = TRIM_AREA_SNIPPETS ? fitDesc(descFull) : descFull;
     // The district, where one has a page, is a real level of the hierarchy and
     // belongs in both the visible crumb trail and the structured one — it is
@@ -2117,10 +2118,10 @@ function renderCity(citySlug) {
 ${p.mix ? `<p>${p.mix}</p>` : ''}
 ${p.when ? `<p>${p.when}</p>` : ''}
 
-<h2>Where incidents cluster</h2>
+<h2>Where ${cfg.timedNoun ?? 'incidents'} cluster</h2>
 <figure class="map">
 ${mapSVG(a, shape, bm, cfg)}
-<figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 ${cfg.reportsNoun === 'calls' ? 'call' : 'report'} · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${fmt(a.totalIncidents)} ${cfg.figIncidents ?? 'incidents reported'} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < ym ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : drawn ? ' · the streets are not drawn yet' : ''}.${clusterNote}</figcaption>
+<figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 ${cfg.reportsNoun === 'calls' ? 'call' : 'report'} · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${howMany(a.totalIncidents, cfg.figIncidents ?? 'incidents reported')} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < ym ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : drawn ? ' · the streets are not drawn yet' : ''}.${clusterNote}</figcaption>
 </figure>
 <a class="checkmap" href="/check/?lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>
 <p style="margin:0 0 10px;font-size:15.5px">The live map may have newer ${cfg.reportsNoun ?? 'reports'}, so its figure can differ. It also shows schools and, where published, home values.</p>${areaLine(citySlug, a)}
@@ -2191,7 +2192,7 @@ ${footer(cfg, through, citySlug, areaDays, patrol)}`;
 </div>
 
 <p class="notice">${cfg.hub.notice(median)}</p>
-${nightPage ? `<p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most reported crime after dark →</a></p>` : ''}${hubBox(citySlug, cfg.name)}
+${nightPage ? `<p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most ${cfg.incidentNoun ?? 'reported crime'} after dark →</a></p>` : ''}${hubBox(citySlug, cfg.name)}
 ${(() => {
   // D: the city's data, described in chips — feed recency, window, and the
   // transparency score for the city's own feed, linking to the index.
@@ -2286,7 +2287,7 @@ inp.addEventListener('input',()=>{
   // deploy; this is not secrecy and must never be treated as any.
   var MB=['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
   L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token='+MB,{
-    tileSize:512,zoomOffset:-1,maxZoom:18,detectRetina:true,
+    tileSize:512,zoomOffset:-1,maxZoom:18,
     // Final addresses, not the redirects Mapbox's docs print (about/maps/ and
     // map-feedback/ both 301), so a retired redirect cannot break the credit.
     attribution:'© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>'
@@ -2344,7 +2345,6 @@ inp.addEventListener('input',()=>{
     const safest = list[0], worst = list[list.length - 1];
     const bands = { low: 0, moderate: 0, elevated: 0, high: 0 };
     for (const a of list) bands[a.band]++;
-    const incidents = list.reduce((s, a) => s + (a.totalIncidents || 0), 0);
     const noun = cfg.incidentNoun ?? 'reported incidents';
     const rate = n => n === 1 ? 'rates' : 'rate';
 
@@ -2371,9 +2371,9 @@ inp.addEventListener('input',()=>{
 
     const faq = [
       { q: `What is the safest ${cfg.areaWord} in ${display}?`,
-        a: `${safest.name} has the highest SafeRoute safety index in ${display}, at ${safest.safetyScore}/100 (${bandWord[safest.band].toLowerCase()}), from ${fmt(safest.totalIncidents)} ${noun} within 1 km of its ${cfg.centre}.${list.length > 2 ? ` ${list[1].name} (${list[1].safetyScore}/100) and ${list[2].name} (${list[2].safetyScore}/100) follow.` : ''}` },
+        a: `${safest.name} has the highest SafeRoute safety index in ${display}, at ${safest.safetyScore}/100 (${bandWord[safest.band].toLowerCase()}), from ${howMany(safest.totalIncidents, noun)} within 1 km of its ${cfg.centre}.${list.length > 2 ? ` ${list[1].name} (${list[1].safetyScore}/100) and ${list[2].name} (${list[2].safetyScore}/100) follow.` : ''}` },
       { q: `Which ${cfg.areaWord} in ${display} has the most reported crime?`,
-        a: `${worst.name} has the lowest index in ${display}, at ${worst.safetyScore}/100, with ${fmt(worst.totalIncidents)} ${noun} within 1 km of its ${cfg.centre}. A low score means more is reported around that ${cfg.centre}, which busy commercial and transport areas produce simply by having more people in them — it is not a measure of how dangerous a resident's street is.` },
+        a: `${worst.name} has the lowest index in ${display}, at ${worst.safetyScore}/100, with ${howMany(worst.totalIncidents, noun)} within 1 km of its ${cfg.centre}. A low score means more is reported around that ${cfg.centre}, which busy commercial and transport areas produce simply by having more people in them — it is not a measure of how dangerous a resident's street is.` },
       { q: `Is ${display} safe?`,
         a: `Across its ${list.length} ${cfg.areaWordPlural} the median SafeRoute safety index is ${d.median}/100, against ${median} ${cfg.acrossCity}. ${bands.low} ${rate(bands.low)} low risk, ${bands.moderate} moderate, ${bands.elevated} elevated and ${bands.high} high risk. These describe reported crime only and vary widely within the ${cfg.districtWord ?? 'district'} — check the individual ${cfg.areaWord} rather than reading one number for the whole of it.` },
       // faqCalc is written for a single area scored from a single centre, so it
@@ -2401,7 +2401,7 @@ inp.addEventListener('input',()=>{
 <h1>How safe is ${esc(display)}?</h1>
 <p class="lead">${esc(display)} covers ${list.length} ${cfg.areaWordPlural} in SafeRoute's ${esc(cfg.hubName)} index. Its median safety index is ${cmp}. ${esc(safest.name)} scores highest at ${safest.safetyScore}/100; ${esc(worst.name)} lowest at ${worst.safetyScore}/100.</p>
 
-<div class="citychips"><span>${list.length} ${cfg.areaWordPlural}</span><span>median ${d.median}/100</span><span>${fmt(incidents)} ${noun}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
+<div class="citychips"><span>${list.length} ${cfg.areaWordPlural}</span><span>median ${d.median}/100</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
 
 <p class="notice">${bands.low} of ${list.length} ${cfg.areaWordPlural} here ${rate(bands.low)} low risk, ${bands.moderate} moderate, ${bands.elevated} elevated and ${bands.high} high risk.</p>
 
@@ -2487,7 +2487,7 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
       happen: 'happen',                       // "38% of X's {noun} ___ between 6pm and 6am"
       happens: 'happens',                     // "53% of what is reported there ___ between 6pm and 6am"
       atNight: 'mostly happen at night',      // "a quiet {area} whose few incidents ___"
-      means: 'when incidents are reported',   // "That is a description of ___, not a verdict"
+      means: 'when incidents happen',         // "That is a description of ___, not a verdict"
       label: `When ${noun} happen`,           // the chart's label and caption: "___ across X"
       notice: `when ${noun} happen`,          // "These figures describe ___, not how dangerous"
       ...cfg.nightWhen,
@@ -2496,12 +2496,12 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
     const faq = [
       { q: `Is ${cfg.name} safe to walk at night?`,
         a: `About ${pct(cityShare)} of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, with serious ones counting for more, and ${pct(lateShare)} fall in the small hours between midnight and 6am. That is a description of ${when.means}, not a verdict on the city: the figure varies far more between ${cfg.areaWordPlural} than it does between cities, from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} here. The useful question is which ${cfg.areaWord} and which route, not whether a whole city is safe.` },
-      { q: `Which ${cfg.areaWord} in ${cfg.name} has the most reported crime at night?`,
+      { q: `Which ${cfg.areaWord} in ${cfg.name} has the most ${cfg.incidentNoun ?? 'reported crime'} at night?`,
         a: `${top.a.name}, with an estimated ${est(top.nightInc)} ${noun} between 6pm and 6am, about ${pct(top.share)} of its total. The estimate is its total times its night share, in which serious ones count for more; it is not a count. Somewhere busy usually tops this list because more people are out, so read it alongside the daytime picture on its own page rather than on its own.` },
       { q: `Which ${cfg.areaWord} changes most after dark?`,
-        a: `${conc.a.name} is the most night-concentrated in ${cfg.name}: ${pct(conc.share)} of what is reported there ${when.happens} between 6pm and 6am, against a ${cfg.name} median of ${pct(medShare)}. A high share does not mean a high total — a quiet ${cfg.areaWord} whose few incidents ${when.atNight} will rank high here — which is why the table shows the count beside it.` },
+        a: `${conc.a.name} is the most night-concentrated in ${cfg.name}: ${pct(conc.share)} of ${cfg.whatReported ?? 'what is reported'} there ${when.happens} between 6pm and 6am, against a ${cfg.name} median of ${pct(medShare)}. A high share does not mean a high total — a quiet ${cfg.areaWord} whose few ${cfg.timedNoun ?? 'incidents'} ${when.atNight} will rank high here — which is why the table shows the count beside it.` },
       { q: `How does SafeRoute use this at night?`,
-        a: `The app scores each walking route against the same ${cfg.dataName}, and can weight it toward the time you are actually walking rather than a flat all-day average. It also shows how much of each route is mapped as lit, and lets you share a walk.` },
+        a: `The app scores each walking route against the same ${cfg.dataName}, and can weight it toward the time you are actually walking rather than a flat all-day average. It also shows how much of each route has street lights on record, and lets you share a walk.` },
     ];
 
     const title = fitTitle(`Is ${cfg.name} Safe at Night? Night-Time Crime Map — SafeRoute`);
@@ -2537,7 +2537,7 @@ ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg, when.label)}
 ${cta(cfg.name)}
 
 <h2>Changes most after dark</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">Ranked by the share between 6pm and 6am; the ${esc(cfg.name)} median is ${pct(medShare)}. A high share is not a high total: a quiet ${cfg.areaWord} whose few incidents ${when.atNight} sits near the top.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">Ranked by the share between 6pm and 6am; the ${esc(cfg.name)} median is ${pct(medShare)}. A high share is not a high total: a quiet ${cfg.areaWord} whose few ${cfg.timedNoun ?? 'incidents'} ${when.atNight} sits near the top.</p>
 <table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">Night share</th><th style="text-align:right">${counted}</th><th style="text-align:right">Index</th></tr></thead><tbody>${concRows}</tbody></table>
 
 <h2>Least night-weighted</h2>

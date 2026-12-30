@@ -99,7 +99,7 @@
 
 <div class="cta">
 <h2>Walking in Minneapolis at night?</h2>
-<p>The app compares routes by the same crime data and shows how much of each is mapped as lit. Free, no account.</p>
+<p>The app shows the street lights on record along each route and compares routes by the same crime data. Free, no account.</p>
 <a class="btn" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-safety-pages&mt=8">Get SafeRoute on the App&nbsp;Store</a>
 </div>
 
@@ -183,7 +183,7 @@ inp.addEventListener('input',()=>{
   // deploy; this is not secrecy and must never be treated as any.
   var MB=['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
   L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token='+MB,{
-    tileSize:512,zoomOffset:-1,maxZoom:18,detectRetina:true,
+    tileSize:512,zoomOffset:-1,maxZoom:18,
     // Final addresses, not the redirects Mapbox's docs print (about/maps/ and
     // map-feedback/ both 301), so a retired redirect cannot break the credit.
     attribution:'© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>'

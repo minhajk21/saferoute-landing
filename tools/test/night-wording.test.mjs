@@ -8,7 +8,7 @@
 //     time". Philadelphia publishes when police were dispatched, and New
 //     Orleans when each 911 call was logged, not when the incident happened.
 //   - /tonight/: its app card promised "lit-street routing, and safe places
-//     open now". The app shows how much of each route is mapped as lit but
+//     open now". The app shows how much of each route has lights on record but
 //     neither routes nor ranks by lighting, and checks no opening hours.
 // And of 10 December 2026 (owner: "fix both wording issues"):
 //   - Philadelphia's night page still said its reported incidents "happen"
@@ -95,7 +95,7 @@ test('New Orleans night page: says when calls come in, never that they "happen" 
   assert.deepEqual(happen.map(s => s.trim()), ['New Orleans publishes when calls were logged, not when incidents happened']);
   assert.match(html, /<p class="lead">About <strong>\d+%<\/strong> of New Orleans's crime-related 911 calls come in between 6pm and 6am/);
   assert.match(html, /<meta name="description" content="About \d+% of New Orleans crime-related 911 calls come in between 6pm and 6am/);
-  assert.match(html, /\d+% of what is reported there comes in between 6pm and 6am/);
+  assert.match(html, /\d+% of what police were called to there comes in between 6pm and 6am/);
   assert.match(html, /That is a description of when calls come in, not a verdict/);
   assert.match(html, /aria-label="When crime-related 911 calls were logged in New Orleans:/);
   assert.match(html, /<figcaption>When crime-related 911 calls were logged across New Orleans,/);
@@ -127,12 +127,12 @@ test('/tonight/: does not say there are no alerts or notifications', () => {
 // Neither city's times are when incidents happened, so neither night page
 // says a quiet area's few incidents "mostly happen at night".
 test('night pages: Philadelphia and New Orleans say incidents "fall" at night, not "happen"', () => {
-  for (const city of ['philly', 'neworleans']) {
+  for (const [city, noun] of [['philly', 'incidents'], ['neworleans', 'calls']]) {
     const p = join(ROOT, 'safety', city, 'night', 'index.html');
     if (!existsSync(p)) continue;
     const html = readFileSync(p, 'utf8');
-    assert.doesNotMatch(html, /incidents mostly happen/, `${city}: still says incidents "mostly happen at night"`);
-    assert.match(html, /whose few incidents mostly fall at night/, `${city}: the ranking note`);
+    assert.doesNotMatch(html, /(incidents|calls) mostly happen/, `${city}: still says incidents "mostly happen at night"`);
+    assert.match(html, new RegExp(`whose few ${noun} mostly fall at night`), `${city}: the ranking note`);
   }
 });
 

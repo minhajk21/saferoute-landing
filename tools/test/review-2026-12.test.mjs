@@ -33,7 +33,8 @@ const areas = Object.keys(BUSY).flatMap(city => json('gazetteer', `${city}.json`
 test('sentences the data cannot support are on no page', () => {
   assert.ok(pages.length > 2500);
   const GONE = [/rather than violence against strangers/i, /worth taking seriously when walking/i, /Feed current to/,
-    /severity-weighted (reports|incidents|calls)/i, /normalises against national crime rates/, /the full mix is broken down/, /More city pages are on the way/];
+    /severity-weighted (reports|incidents|calls)/i, /normalises against national crime rates/, /the full mix is broken down/, /More city pages are on the way/,
+    /\(serious ones count for more\) are reported/, /reports \(serious ones count for more\) come in/, /[^\d,]1 (reported )?incidents\b/, /mapped as lit/, /detectRetina/];
   const bad = pages.flatMap(p => GONE.filter(g => g.test(p.html)).map(g => `${p.rel}: ${g}`));
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} pages`);
 });
@@ -98,6 +99,17 @@ test('sexual offences are only added up where the police data has them, and thei
   }
   assert.ok(areas.some(x => /Violence, sexual offences and robbery together are \d+%/.test(x.html)));
   assert.match(page('leeds'), /Violence and sexual offences/);
+});
+test('New Orleans is never said to have reported crime or incidents of its own', () => {
+  const of = pages.filter(p => p.rel.startsWith('safety/neworleans/'));
+  assert.ok(of.length > 60);
+  for (const p of of) assert.doesNotMatch(p.html, /most reported crime|what is reported there|Where incidents cluster|whose few incidents/, p.rel);
+  assert.match(page('neworleans/algiers-point'), /see the most crime-related 911 calls after dark/);
+});
+test('a district page adds nothing up: its areas’ circles overlap', () => {
+  const of = pages.filter(p => /\/district\//.test(p.rel));
+  assert.ok(of.length > 50);
+  for (const p of of) assert.doesNotMatch(/<div class="citychips">.*?<\/div>/.exec(p.html)[0], /incidents|calls/, p.rel);
 });
 test('New Orleans counts calls in every table', () => {
   for (const p of ['neworleans', 'neworleans/night']) assert.doesNotMatch(page(p), />Incidents<\/th>/, p);

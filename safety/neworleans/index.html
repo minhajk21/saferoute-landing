@@ -47,7 +47,7 @@
 </div>
 
 <p class="notice">Citywide median index: <strong>56/100</strong>.</p>
-<p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/neworleans/night/">Is New Orleans safe at night? See which neighborhoods see the most reported crime after dark →</a></p>
+<p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/neworleans/night/">Is New Orleans safe at night? See which neighborhoods see the most crime-related 911 calls after dark →</a></p>
 <div class="citychips"><span>These pages use data to December 2026</span><span>covers 11 months</span><span>11 offense categories</span><span><a href="/transparency/">data transparency 96/100</a></span><span><a href="/tonight/#new-orleans" class="tonight">⏺ recent 911 calls, live</a></span></div>
 
 <div class="mapwrap">
@@ -68,7 +68,7 @@
 
 <div class="cta">
 <h2>Walking in New Orleans at night?</h2>
-<p>The app compares routes by the same crime data and shows how much of each is mapped as lit. Free, no account.</p>
+<p>The app shows the street lights on record along each route and compares routes by the same crime data. Free, no account.</p>
 <a class="btn" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-safety-pages&mt=8">Get SafeRoute on the App&nbsp;Store</a>
 </div>
 
@@ -152,7 +152,7 @@ inp.addEventListener('input',()=>{
   // deploy; this is not secrecy and must never be treated as any.
   var MB=['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
   L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token='+MB,{
-    tileSize:512,zoomOffset:-1,maxZoom:18,detectRetina:true,
+    tileSize:512,zoomOffset:-1,maxZoom:18,
     // Final addresses, not the redirects Mapbox's docs print (about/maps/ and
     // map-feedback/ both 301), so a retired redirect cannot break the credit.
     attribution:'© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>'
