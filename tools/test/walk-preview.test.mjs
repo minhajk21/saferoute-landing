@@ -504,6 +504,12 @@ test('two walks: in the answer’s order, neither preferred', () => {
   const a = ask('uk-words');
   assert.match(plain(W.walkListHtml(a, 0)), /^2 walks\nWalk 1 20 min[^\n]*\nWalk 2 22 min[^\n]*\nNot scored or ranked\.$/);
 });
+test('a place’s name comes through the tab, never the address, and only with its own point', () => {
+  const at = '#from=51.539,-0.143&src=search', held = W.NAME_KEY + JSON.stringify([at, '221B Baker Street', 'London']);
+  assert.deepEqual(W.handedName(held, at), { name: '221B Baker Street', address: 'London' });
+  for (const [h, hash] of [[held, '#from=51.540,-0.143&src=search'], ['', at], ['someone else’s', at], [W.NAME_KEY + '{', at], [W.NAME_KEY + JSON.stringify([at, 7]), at]]) assert.equal(W.handedName(h, hash), null);
+});
+
 test('drawing: the line is cut where the stretches change, end to end', () => {
   const coords = [[0, 0], [0.01, 0], [0.02, 0]];
   const l = { state: 'ok', lit: .25, unlit: .25, noRecord: .5, recorded: .5, headline: true, runs: [run('lit', 0, 250), run('unlit', 250, 500), run('noRecord', 500, 1000)] };

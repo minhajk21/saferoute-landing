@@ -66,6 +66,17 @@ export function apiBase(loc) {
 }
 
 const HANDOVER = /^#from=(-?\d{1,2}(?:\.\d{1,8})?)(?:,|%2[Cc])(-?\d{1,3}(?:\.\d{1,8})?)&src=(location|search|centre)$/;
+// The name of that place, handed over in the browser tab itself (window.name), never
+// in the address: it can be someone's home, and an address is copied and kept in the
+// history. It must belong to this same fragment. The page empties it as it reads it.
+export const NAME_KEY = 'saferoute-walk-from:';
+export function handedName(held, hash) {
+  if (!String(held || '').startsWith(NAME_KEY)) return null;
+  try {
+    const [at, name, address] = JSON.parse(held.slice(NAME_KEY.length));
+    return at === hash && typeof name === 'string' && name.trim() ? { name: name.slice(0, 200), address: typeof address === 'string' ? address.slice(0, 200) : '' } : null;
+  } catch { return null; }
+}
 export function parseHandover(hash) {
   const m = HANDOVER.exec(String(hash || ''));
   if (!m) return null;

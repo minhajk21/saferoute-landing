@@ -159,6 +159,41 @@ test('an area page’s schools and home-values links stay on that place, in its 
     } finally { await p.close(); }
   }
 });
+test('the planner opens with the address you checked, and the link and the tab keep no name', opts, async () => {
+  const p = await b.page('/check/', { w: 393, h: 852, api: mapApi([MARKET]) });
+  try {
+    await typeIn(p, 'q', '4601 Market St');
+    await p.until(`document.querySelector('#ac [role=option]')`);
+    await p.ev(`document.querySelector('#ac [role=option]').click()`);
+    const href = await p.until(`document.querySelector('a[href^="/walk-preview/#"]')?.getAttribute('href')`);
+    assert.equal(href, '/walk-preview/#from=39.957,-75.213&src=search');
+    await p.ev(`document.querySelector('a[href^="/walk-preview/#"]').click()`);
+    assert.equal(await p.until(`document.getElementById('from-q')?.value`), '4601 Market Street');
+    assert.deepEqual(await p.ev(`[location.href.includes('Market'), location.hash, window.name, Object.keys(localStorage).length + Object.keys(sessionStorage).length]`), [false, '', '', 0]);
+    assert.ok(!p.requests.some(r => /walk/.test(r)), 'nothing asked');
+    assert.deepEqual(p.errors, []);
+    // The same link with no name in the tab, as one pasted would be.
+    await p.goto('/check/'); await p.goto(href);
+    assert.equal(await p.ev(`document.getElementById('from-q').value`), 'The place you checked');
+  } finally { await p.close(); }
+});
+test('a map moved since hands over the point and no name', opts, async () => {
+  const api = u => (u.pathname === '/public/reverse' ? { body: { name: 'Spruce Hill' } } : mapApi([MARKET])(u));
+  const p = await b.page('/check/', { w: 1440, h: 900, api });
+  try {
+    await typeIn(p, 'q', '4601 Market St');
+    await p.until(`document.querySelector('#ac [role=option]')`);
+    await p.ev(`document.querySelector('#ac [role=option]').click()`);
+    await p.until(`document.querySelector('a[href^="/walk-preview/#"]')`);
+    await sleep(1500);
+    await p.ev(`void map.fire('dragstart').panBy([600, 0], { animate: false })`);
+    await p.until(`/Spruce Hill/.test(document.querySelector('.place')?.textContent)`);
+    await p.ev(`document.querySelector('a[href^="/walk-preview/#"]').click()`);
+    assert.equal(await p.until(`document.getElementById('from-q')?.value`), 'The place you checked');
+    assert.equal(await p.ev('window.name'), '');
+    assert.deepEqual(p.errors, []);
+  } finally { await p.close(); }
+});
 test('the Map with schools and home values both on is never wider than the phone', opts, async () => {
   for (const tz of ['America/New_York', 'Europe/London']) for (const w of [320, 360]) {
     const p = await b.page('/check/?schools&prices', { w, h: 568, tz, settle: 1500 });

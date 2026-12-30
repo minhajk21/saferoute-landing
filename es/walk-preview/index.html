@@ -255,7 +255,7 @@
 // ?v is a hash of walk.js, so a page cached just before a release never runs
 // with the other release's file. tools/test/walk-preview.test.mjs says what it
 // should be whenever walk.js changes.
-import * as W from '/walk-preview/walk.js?v=004516f9';
+import * as W from '/walk-preview/walk.js?v=b5c0b8b2';
 
 W.speak(document.documentElement.lang);     // before anything is said
 const T = W.T;
@@ -268,8 +268,11 @@ const HERE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZ
 // it isn't left in the history or copied with the address. #main is the skip
 // link's own.
 function takeHandover() {
+  const held = window.name;
+  if (held.startsWith(W.NAME_KEY)) window.name = '';
   if (!location.hash || location.hash === '#main') return null;
   const end = W.parseHandover(location.hash);
+  if (end) Object.assign(end, W.handedName(held, location.hash));
   history.replaceState(null, '', location.pathname + location.search);
   return end;
 }

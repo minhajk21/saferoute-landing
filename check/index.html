@@ -3691,6 +3691,12 @@ function clearArea(){
 // Connect can tell the placements apart. Where the walk preview is promoted the
 // report's button opens that instead, so web-check-result counts the rest.
 function render(d, name, address, from){
+  // Only for a place someone looked up: address is null once the map has been moved.
+  // And a plain press only: one that opens a new tab leaves this one's name alone.
+  panel.onclick = e => {
+    const a = e.target.closest('a[href^="/walk-preview/#"]');
+    if(a && address !== null && !['This area','Location'].includes(name) && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) handName(a.getAttribute('href'), name, address);
+  };
   const title = `<h2 class="place">${esc(name)}${address?`<small>${esc(address)}</small>`:''}</h2>`;
   if(d.available===false){
     // A fact about the moment, not the place, so never the coverage copy
@@ -3854,6 +3860,10 @@ function walkHref({ lat, lng, src }){
   const at = x => (Math.round(x * 1000) / 1000 || 0).toFixed(3);
   return `/walk-preview/#from=${at(lat)},${at(lng)}&src=${src}`;
 }
+// The place's name goes with it inside the tab (window.name), so the planner can
+// say "221B Baker Street" and the address still can't. handedName in
+// walk-preview/walk.js reads it and empties it.
+const handName = (href, name, address) => { window.name = 'saferoute-walk-from:' + JSON.stringify([href.slice(href.indexOf('#')), name, address || '']); };
 // Is a London point in one of the boroughs above? Read from the home-prices
 // areas around it, which every report already loads (fillPrices): each is named
 // after its borough, "Islington 011". The point is rounded, so the corners of
@@ -3927,7 +3937,7 @@ async function refetchAt(lat, lng){
     lastName = name;
     const from = { lat, lng, src: UNKNOWN_SRC };   // the middle of a moved map: nobody chose it by name
     forgetPlaceInUrl(lat, lng);
-    render(d, name, '', from);
+    render(d, name, null, from);   // null: not a place anyone looked up
     sayResult(resultSentence(d, name));
     if(hasScore(d)){ drawHex(d); addPubLink(lat, lng, reqId); fillPrices(lat, lng, reqId, d.region); offerLondonWalk(d.region, from, reqId); } else { clearArea(); if(!d.covered) offerLayers(lat, lng, reqId); }
     fetchRecent(lat, lng, reqId, d.region);
