@@ -161,6 +161,9 @@ test('compare: two or three areas of one city, in the order picked, no winner, a
     await pick(p, 0, 'marigny'); await pick(p, 1, 'french-quarter');
     assert.match(await p.ev(`document.querySelector('main').innerText`), /911 calls within 1 km[\s\S]*A call is not a confirmed crime/);
     assert.deepEqual(p.errors, []);
+    await p.goto('/compare/#cardiff/pentyrch-and-st-fagans,cathays'); await p.until(`document.querySelector('table.side')`);
+    const none = await p.ev(`document.querySelector('main').innerText`);
+    if (/Reports within 1 km\s+0\b/.test(none)) assert.match(none, /Most reported\s+—[^]*No reports doesn’t mean safe\./);
     await p.goto('/compare/#nowhere/x'); assert.equal(await p.ev(`document.getElementById('city').value`), '');
   } finally { await p.close(); }
 });

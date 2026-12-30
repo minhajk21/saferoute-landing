@@ -24,8 +24,8 @@
     out.innerHTML = `<table class="side"><thead><tr>${list.map(a => `<th scope="col"><a href="/safety/${esc(city.value)}/${esc(a[0])}/">${esc(a[1])}</a>${a[7] ? '*' : ''}</th>`).join('')}</tr></thead><tbody>${
       row('Safety index, higher is safer', a => `<span class="v">${Number(a[2])}<small>/100</small></span><br><span class="band ${esc(a[3])}">${BAND[a[3]] || ''}</span>`)
       + row(`${data.calls ? '911 calls' : 'Reports'} within 1 km`, a => `<span class="v">${Number(a[4]).toLocaleString('en-US')}</span>${samePeriod ? '' : `<br>${esc(a[6])}`}`)
-      + row(data.calls ? 'Most calls' : 'Most reported', a => esc(a[5]))}</tbody></table>
-<p class="notice">${samePeriod ? `${esc(list[0][6])}. ` : ''}${data.calls ? 'A call is not a confirmed crime. ' : ''}In the order you picked. Counted by area, not per resident, so busy places read lower. Small differences mean little.${list.some(a => a[7]) ? ' *Under half the residents live inside this circle.' : ''}${data.note ? ` ${data.note}` : ''}</p>`;
+      + row(data.calls ? 'Most calls' : 'Most reported', a => esc(a[5] || '—'))}</tbody></table>
+<p class="notice">${samePeriod ? `${esc(list[0][6])}. ` : ''}${data.calls ? 'A call is not a confirmed crime. ' : ''}In the order you picked. Counted by area, not per resident, so busy places read lower. Small differences mean little.${list.some(a => !a[4]) ? ' No reports doesn’t mean safe.' : ''}${list.some(a => a[7]) ? ' *Under half the residents live inside this circle.' : ''}${data.note ? ` ${data.note}` : ''}</p>`;
   }
 
   async function open(slug, areas = []) {
