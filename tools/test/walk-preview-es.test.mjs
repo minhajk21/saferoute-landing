@@ -90,7 +90,7 @@ test('small words agree', () => {
   W.speak('es');
   assert.equal(W.T.notThisHour('1:05 p.m.'), 'No es una cifra para la 1:05 p.m.');
   assert.equal(W.T.notThisHour('10 p.m.'), 'No es una cifra para las 10 p.m.');
-  assert.equal(W.T.recorded('Menos del 1%', true), 'Menos del 1% de esta caminata está registrado.');
+  assert.equal(W.T.recorded('Menos del 1%', true), 'Menos del 1% de esta caminata tiene registro de alumbrado.');
   assert.match(W.T.zone('el Reino Unido'), /local del Reino Unido/);
   assert.equal(W.T.counted({ n: 0, of: '3 denuncias', noun: W.T.noun.prosecutorReports, near: 'x', dates: 'y' }).slice(0, 7), 'Ninguna');
   const P = globalThis.SRPlaces, two = [{ name: 'A', address: 'B, United States', lat: 41.9, lng: -87.6 }, { name: 'A', address: 'B, United States', lat: 41.901, lng: -87.6 }];

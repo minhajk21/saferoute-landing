@@ -21,7 +21,7 @@
 // end. The page reads the fragment once, then clears it with
 // history.replaceState. Anything that does not match exactly is ignored whole.
 
-import { WORDS } from './words.js?v=7947dc6b';
+import { WORDS } from './words.js?v=a86b15f4';
 
 // The words, all of them in words.js. The page says once, before anything else,
 // which language it is in; English until then.
