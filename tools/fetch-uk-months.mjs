@@ -38,10 +38,12 @@ export const yearTo = ym => {
 };
 
 const sleep = ms => new Promise(done => setTimeout(done, ms));
+const until = Date.now() + 60_000 * Number(process.env.UK_MONTHS_MINUTES || Infinity);
 let asked = 0;
 // Null when there are too many reports in the tile (the feed says so with a 503).
 async function ask(path) {
   for (let tries = 0; ; tries++) {
+    if (Date.now() > until) throw new Error('time is up');
     await sleep(DELAY * (tries + 1) ** 2);
     asked++;
     let status = 0;
