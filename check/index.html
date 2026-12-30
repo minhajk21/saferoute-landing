@@ -1487,7 +1487,6 @@ L.DomEvent.disableClickPropagation(schBtn);
 mapPills.append(schBtn);
 
 const schEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-// Stage colours: the only colour function. The same four as the key.
 // A stage's and a sector's words where the map is: British English by default
 // (it is what the data calls them), American, Canadian and Mexican there.
 const SCH_WORDS = {
@@ -1506,6 +1505,7 @@ function sayStages(country) {
 }
 sayStages(REGION === 'both' ? 'gb' : REGION);
 const schCountry = c => schIndex.regions.find(r => c.lat >= r.bbox[0] && c.lat <= r.bbox[2] && c.lng >= r.bbox[1] && c.lng <= r.bbox[3])?.country;
+// Stage colours: the only colour function. The same four as the key.
 const schColour = st => ({ 'Nursery':'#C77DFF', 'Primary':'#3FD9C0', 'Secondary':'#F2B13C' }[st] || '#8A96A3');
 
 // index.json, once. A failed fetch is not cached, so the next redraw retries.
