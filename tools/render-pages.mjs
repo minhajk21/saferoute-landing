@@ -2099,6 +2099,7 @@ function renderCity(citySlug) {
 <p style="font-size:14px;color:var(--ink-3);margin-top:8px">Share of ${cfg.incidentNoun ?? 'reported incidents'} by time of day, with serious ones counting for more, from ${cfg.todTimestamps ?? (cfg.dataName === 'NYPD data' ? 'NYPD incident timestamps' : 'police incident timestamps')}.${cfg.todCorrection ? ` ${cfg.todCorrection}` : ''}</p>
 </section>` : '';
 
+    const at = `lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}`;
     const html = `${head(title, desc, url, jsonld, '', { lat: a.lat, lng: a.lng, name: display })}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a>${dist ? ` › <a href="${districtHref(dist)}">${esc(dist.name)}</a>` : ''} › ${esc(a.name)}`)}
 <p class="eyebrow">Safety index · ${a.borough === cfg.name ? '' : esc(a.borough) + ', '}${cfg.name} · data through ${through}</p>
 <h1>Is ${esc(display)} safe?</h1>
@@ -2123,8 +2124,9 @@ ${p.when ? `<p>${p.when}</p>` : ''}
 ${mapSVG(a, shape, bm, cfg)}
 <figcaption><span class="dotkey"><i class="lo"></i><i class="hi"></i>1 dot = 1 ${cfg.reportsNoun === 'calls' ? 'call' : 'report'} · darker = more severe · rings every 250 m from the ${cfg.centreLabel}</span>${howMany(a.totalIncidents, cfg.figIncidents ?? 'incidents reported')} within 1 km of ${nameCentre(esc(a.name), cfg)}${(a.incidents || []).length < a.totalIncidents ? ` (${fmt((a.incidents || []).length)} shown)` : ''} · ${cfg.dataName} through ${through}${a.crimeDate && a.crimeDate < ym ? `, latest report in this area ${monthName(a.crimeDate)}` : ''}${bm ? ` · ${cfg.basemapCredit}` : drawn ? ' · the streets are not drawn yet' : ''}.${clusterNote}</figcaption>
 </figure>
-<a class="checkmap" href="/check/?lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>
-<p style="margin:0 0 10px;font-size:15.5px">The live map may have newer ${cfg.reportsNoun ?? 'reports'}, so its figure can differ. It also shows schools and, where published, home values.</p>${areaLine(citySlug, a)}
+<a class="checkmap" href="/check/?${at}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>
+<p style="margin:0 0 10px;font-size:15.5px">The live map may have newer ${cfg.reportsNoun ?? 'reports'}, so its figure can differ.</p>
+<p class="alsohere"><a href="/check/?schools&${at}">Schools near ${esc(a.name)} →</a><a href="/check/?prices&${at}">Home values near ${esc(a.name)} →</a></p>${areaLine(citySlug, a)}
 
 <div class="grid2">
 <section>

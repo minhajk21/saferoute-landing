@@ -106,6 +106,9 @@ table.rank tr.self td:first-child{box-shadow:inset 3px 0 0 var(--teal)}
 @media(max-width:359px){ table.rank th,table.rank .band{font-size:10px} }
 .notice{background:var(--cream-deep);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--ink-2);margin:18px 0}
 
+.alsohere{display:flex;flex-wrap:wrap;gap:2px 22px;margin:0 0 6px;font-size:15.5px}
+.alsohere a{padding:9px 0}
+
 /* City-facts chips on hubs (D) + the recency chip on area pages (E). */
 .citychips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .citychips span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--ink-2);border:1px solid var(--line-2);background:var(--paper);padding:6px 11px;border-radius:999px}

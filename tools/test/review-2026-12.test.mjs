@@ -150,6 +150,10 @@ test('patrol: said wherever such figures are shown, and only there', () => {
     assert.equal(/partly show where police patrol/.test(page(city)), has, city);
   }
 });
+test('every area page links to its schools and home values', () => {
+  const bad = areas.filter(x => !['schools', 'prices'].every(k => x.html.includes(`<a href="/check/?${k}&lat=${x.a.lat}&lng=${x.a.lng}&name=`))).map(x => `${x.city}/${x.slug}`);
+  assert.deepEqual(bad, []);
+});
 test('every hub explains the score, and its area pages point there', () => {
   for (const city of Object.keys(BUSY)) assert.match(page(city), /<h3 id="how-the-score-works" style="scroll-margin-top:/, city);
   const bad = areas.filter(x => !x.html.includes(`/safety/${x.city}/#how-the-score-works`)).map(x => x.slug);
