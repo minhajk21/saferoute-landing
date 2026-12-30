@@ -3731,7 +3731,6 @@ function render(d, name, address, from){
 // New Orleans publishes 911 calls, not confirmed reports, so nothing in its
 // report may say "reported" or "incidents".
 const isCalls = d => d.region === 'neworleans';
-const inMiles = region => ['us','uk'].includes(SRPlaces.countryOfRegion(region));
 // What the score may be compared with. Every US, Canadian and Mexican city has
 // a scale of its own. In the UK only these police areas do; the rest are scored
 // on the one set for inner London, and mostly read better on it than they

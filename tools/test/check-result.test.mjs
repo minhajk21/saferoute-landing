@@ -20,7 +20,7 @@ const W = new Function('fmt', `
   ${line(/^const TOD3 = .*$/m)}
   ${line(/^function esc\(.*$/m)}
   ${page.slice(a, b)}
-  return { scaleNote, mixRows, patrolNote, todHtml, uncoveredWhy, resultSentence, inMiles, UK_OWN_SCALE };`)(n => Number(n).toLocaleString('en-US'));
+  return { scaleNote, mixRows, patrolNote, todHtml, uncoveredWhy, resultSentence, UK_OWN_SCALE };`)(n => Number(n).toLocaleString('en-US'));
 const plain = h => h.replace(/<[^>]*>/g, ' ');
 
 test('a UK police area without its own scale is told so, one with it is not', () => {
