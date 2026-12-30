@@ -460,6 +460,29 @@ test('the UK month: its number only when the server sends it, always with “no 
   }
   assert.match(reports({ ...month, noSupply: { name: 'Greater Manchester Police', all: true } }, 'late', 'uk'), /^Greater Manchester Police publishes almost no/);
 });
+test('reports without a position: one line under the month’s count, most of all under a 0, and only there', () => {
+  const LINE = 'Some reports here have no position and aren’t counted.';
+  assert.ok(read('check/index.html').includes(LINE), 'the words /check/ uses');
+  const some = ask('uk-no-position').walks[0].reports, zero = ask('uk-no-position-zero').walks[0].reports;
+  assert.equal(reports(some, 'late', 'uk'), `41 reports within 150 m in October 2026. Police publish no times.\n${LINE}${TAIL}`);
+  assert.equal(reports(zero, 'late', 'uk'), `No reports within 150 m in October 2026. That doesn’t mean it’s safe. Police publish no times.\n${LINE}${TAIL}`);
+  for (const id of ['uk-no-position', 'uk-no-position-zero']) {
+    assert.equal(detail(id).split(LINE).length - 1, 1, id);
+    assert.ok(W.sayReports(ask(id).walks[0].reports, 'uk', { window: 'late', time: '' }).endsWith(LINE), 'read out too');
+  }
+  // The field decides, not the force: another name, no name or an unreadable field says the same, and none of it is printed.
+  for (const noPosition of [{ force: 'kent', name: 'Kent Police' }, { force: 'avon-and-somerset', name: null }, {}, [], true, 7, '<img src=x>', { force: 3, name: { x: '<img src=x>' } }]) {
+    const r = { ...some, noPosition };
+    assert.equal(reports(r, 'late', 'uk'), reports(some, 'late', 'uk'), JSON.stringify(noPosition));
+    assert.doesNotMatch(W.reportsHtml(r, 'uk', { window: 'late', time: '' }), /<img/);
+  }
+  for (const noPosition of [undefined, null, false]) assert.ok(!reports({ ...some, noPosition }, 'late', 'uk').includes(LINE));
+  for (const id of OK.filter(k => !k.startsWith('uk-no-position'))) assert.ok(!detail(id).includes(LINE), id);
+  // No month that can be read: no count for it to be missing from.
+  for (const month of [undefined, null, {}, { ...some.month, total: null }]) assert.ok(!reports({ ...some, month }, 'late', 'uk').includes(LINE));
+  assert.ok(!reports({ ...some, noSupply: { name: 'Greater Manchester Police', all: true } }, 'late', 'uk').includes(LINE));
+  assert.ok(!reports({ ...SHOWN, noPosition: some.noPosition }).includes(LINE));
+});
 test('the walk in words: behind a tap, the server’s streets, unlit named, and nothing when it sends none', () => {
   const html = W.detailHtml(ask('uk-words'), 0, when(ask('uk-words'), 'late')), text = plain(html);
   assert.match(text, /Longest mapped as unlit: 152 m on a path\.\nAt least 150 m on paths\./);

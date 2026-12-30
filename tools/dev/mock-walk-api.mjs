@@ -64,7 +64,9 @@ function walks(from, to, n, lighting, reports, metres = 1520) {
 const CHI = { lat: 41.881, lng: -87.633, region: 'chicago', country: 'us', timeZone: 'America/Chicago' };
 const at = (lat, lng, region, country, timeZone) => ({ lat, lng, region, country, timeZone });
 const LON = at(51.520, -0.119, 'uk', 'uk', 'Europe/London');
+const BRI = at(51.454, -2.588, 'uk', 'uk', 'Europe/London');
 const uk = () => hidden('monthOnly', 'data.police.uk');
+const noPosition = month => hidden('monthOnly', 'data.police.uk', { month: { from: '2026-10-01', to: '2026-10-31', ...month }, noPosition: { force: 'avon-and-somerset', name: 'Avon and Somerset Constabulary' } });
 const ok = (place, n, lighting, reports, metres) => ({ place, http: 200, body: (from, to) => ({ status: 'ok', region: place.region, country: place.country, timeZone: place.timeZone, from, to, walks: walks(from, to, n, lighting, reports, metres) }) });
 const fails = (http, body, headers) => ({ place: CHI, http, headers, body: () => body });
 
@@ -127,6 +129,9 @@ export const SCENARIOS = {
     { kind: 'lit', metres: 470, start: Math.round(m * .5), end: Math.round(m * .81), street: null, path: false },
     { kind: 'noRecord', metres: Math.round(m * .19), start: Math.round(m * .81), end: Math.round(m), street: null, path: false }],
     paths: { metres: 150, atLeast: true } }), uk),
+  // A force that publishes some reports without a position: said beside the month, most of all beside a 0.
+  'uk-no-position': ok(BRI, 1, lightUK, () => noPosition({ total: 41, kinds: [{ category: 'violent-crime', count: 30 }, { category: 'shoplifting', count: 11 }] })),
+  'uk-no-position-zero': ok(BRI, 1, lightUK, () => noPosition({ total: 0, kinds: [] })),
 };
 const ids = Object.keys(SCENARIOS);
 // The walk request carries no name, so each scenario's To has a latitude of its

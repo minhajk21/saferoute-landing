@@ -112,6 +112,8 @@ const en = {
   hiddenOther: 'There’s no late-night count here.',
   // The UK's one number: b(n) sets the figure.
   month1: (n, count, near, month) => `${n ? `${count} report${n === 1 ? '' : 's'} ${near} in ${month}.` : `No reports ${near} in ${month}. That doesn’t mean it’s safe.`} Police publish no times.`,
+  // Reports the police publish without a place, so no count has them: /check/'s words.
+  noPosition: 'Some reports here have no position and aren’t counted.',
   noneNear: (noun, near, dates) => `No ${noun[1]} ${near}, ${dates}. That doesn’t mean it’s safe.`,
   allUntimed: (of, noun, near, dates, evening) => `${of} ${near}, ${dates}. ${/^1 /.test(of) ? 'It has no' : 'None has a'} recorded time, so there’s no ${evening ? 'evening' : 'late-night'} count.`,
   // One sentence for each count: how many of how many, and in which hours.
@@ -262,6 +264,7 @@ const es = {
   },
   hiddenOther: 'Aquí no hay cifra nocturna.',
   month1: (n, count, near, month) => `${n ? `${count} reporte${n === 1 ? '' : 's'} ${near} en ${month}.` : `Sin reportes ${near} en ${month}. Eso no significa que sea seguro.`} La policía no publica las horas.`,
+  noPosition: 'Algunos reportes de aquí no tienen ubicación y no se cuentan.',
   noneNear: (noun, near, dates) => `Sin ${noun[1]} ${near}, ${dates}. Eso no significa que sea seguro.`,
   allUntimed: (of, noun, near, dates, evening) => `${of} ${near}, ${dates}. ${/^1 /.test(of) ? 'No' : she(noun) ? 'Ninguna' : 'Ninguno'} tiene hora registrada, así que no hay cifra ${evening ? 'del anochecer' : 'nocturna'}.`,
   counted: ({ n, count, of, noun, near, dates, evening, sent }) => {

@@ -105,6 +105,19 @@ for (const [size, w, h] of [['phone', 393, 852], ['small phone', 320, 568], ['de
     } finally { await p.close(); }
   });
 }
+test('reports without a position are said here too, under a count and under a 0', opts, async () => {
+  for (const [id, says] of [['uk-no-position', '41 reports'], ['uk-no-position-zero', 'No reports']]) {
+    const p = await b.page(link(id), { w: 320, h: 568, api: api(id) });
+    try {
+      await p.ev(`document.getElementById('go').click()`);
+      await p.until(`document.querySelector('#detail section')`);
+      const lines = JSON.parse(await p.ev(`JSON.stringify([...document.querySelectorAll('#detail p.say')].map(e => e.textContent))`)), i = lines.indexOf('Some reports here have no position and aren’t counted.');
+      assert.ok(i > 0 && lines[i - 1].startsWith(says), lines.join(' | '));
+      assert.ok(await p.ev('document.documentElement.scrollWidth') <= 320);
+      assert.deepEqual(p.errors, []);
+    } finally { await p.close(); }
+  }
+});
 test('a bad or newer link says so and leads to the planner; a reload asks for the link again', opts, async () => {
   for (const [path, says] of [['/w/#v=2&from=1,1&to=2,2', 'This walk link is incomplete.'], ['/w/#v=1&from=1,1', 'This walk link is incomplete.'], ['/w/', 'Open the link again to see the walk.']]) {
     const p = await b.page(path, { w: 393, h: 852 });

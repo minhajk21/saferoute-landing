@@ -21,7 +21,7 @@
 // end. The page reads the fragment once, then clears it with
 // history.replaceState. Anything that does not match exactly is ignored whole.
 
-import { WORDS } from './words.js?v=40462a34';
+import { WORDS } from './words.js?v=a3208b53';
 
 // The words, all of them in words.js. The page says once, before anything else,
 // which language it is in; English until then.
@@ -410,7 +410,7 @@ export function reportsHtml(raw, region, when) {
   if (r.state === 'hidden') {
     const m = monthOf(r);
     if (!m) return `<p class="say">${esc(hiddenLine(r.reason, region, r.days, r.noSupply))}</p>`;
-    return `<p class="say">${T.month1(m.total, big(m.total), near, m.name)}</p>${notRisk(region)}`;
+    return `<p class="say">${T.month1(m.total, big(m.total), near, m.name)}</p>${r.noPosition ? `<p class="say">${T.noPosition}</p>` : ''}${notRisk(region)}`;
   }
   const noun = nounOf(r), dates = T.dates(dateText(r.window.from), dateText(r.window.to));
   const out = [], p = t => out.push(`<p class="say">${t}</p>`);
