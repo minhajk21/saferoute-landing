@@ -46,7 +46,7 @@ if (REPORT_CARD_AREAS.map(cardKey).join() !== RC_FIELDS.join()) {
 // Leaving them in put Falmouth University on a schools map — found by clicking
 // a pin, not by reading the data. Further education and post-16 institutions
 // stay, because 16-19 provision is a real choice a family makes.
-const NOT_A_SCHOOL = new Set([
+export const NOT_A_SCHOOL = new Set([
   'Higher education institutions',
   'Miscellaneous',
   'Offshore schools',          // outside England and Wales entirely
@@ -54,6 +54,11 @@ const NOT_A_SCHOOL = new Set([
   // registers them to one Canary Wharf postcode, so they were four pins in
   // east London for schools thousands of miles away.
   "Service children's education",
+  // Children held by order of a court: not schools a family looks for, and GIAS
+  // puts many at another address (Adel Beck was a pin in the middle of Leeds, at
+  // LS1). The app leaves out the same two types (OverlayStore.swift).
+  'Secure units',
+  'Academy secure 16 to 19',
 ]);
 
 // "Boarders (name)" values that count as boarding. FE residential accommodation
