@@ -20,7 +20,7 @@ const W = new Function('fmt', `
   ${line(/^const TOD3 = .*$/m)}
   ${line(/^function esc\(.*$/m)}
   ${page.slice(a, b)}
-  return { scaleNote, mixRows, patrolNote, todHtml, uncoveredWhy, resultSentence, UK_OWN_SCALE };`)(n => Number(n).toLocaleString('en-US'));
+  return { scaleNote, missingNote, mixRows, patrolNote, todHtml, uncoveredWhy, resultSentence, UK_OWN_SCALE };`)(n => Number(n).toLocaleString('en-US'));
 const plain = h => h.replace(/<[^>]*>/g, ' ');
 
 test('a UK police area without its own scale is told so, one with it is not', () => {
@@ -32,6 +32,13 @@ test('a UK police area without its own scale is told so, one with it is not', ()
   assert.match(W.scaleNote({ region: 'philly' }), /other places in Philadelphia/);
   assert.doesNotMatch(W.scaleNote({ region: 'philly' }), /high-impact/);
   assert.match(W.scaleNote({ region: 'mexicocity' }), /figures cover high-impact crimes only\.$/, 'the same words as the walk preview');
+});
+test('what a UK count leaves out is said when the server says so, and only then', () => {
+  assert.equal(W.missingNote({}), '');
+  assert.equal(W.missingNote({ noPosition: { force: 'avon-and-somerset', name: 'Avon and Somerset Constabulary' } }), ' Some reports here have no position and aren’t counted.');
+  assert.match(W.missingNote({ noSupplyPart: { name: 'Greater Manchester Police', share: 0.11 } }), /^ About 11% of this circle belongs to Greater Manchester Police, .* reports there are missing\.$/);
+  assert.doesNotMatch(W.missingNote({ noSupplyPart: { name: '<img src=x>', share: 0.5 } }), /<img/);
+  assert.equal(W.missingNote({ noSupplyPart: {} }), '');
 });
 test('the kinds listed add up to the total, and always name robbery and sexual offences', () => {
   const kinds = [['other-theft', 900], ['drugs', 500], ['burglary', 400], ['vehicle-crime', 300], ['public-order', 200], ['shoplifting', 100], ['robbery', 9], ['sexual-offences', 4]];

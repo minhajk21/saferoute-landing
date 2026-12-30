@@ -1561,6 +1561,9 @@ function todSVG(a, cfg, label = `When ${cfg.incidentNoun ?? 'reported incidents'
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label} in ${esc(a.name)}: severity-weighted share by time of day, weekdays versus weekends">${out}</svg>`;
 }
 
+// The one police force that leaves the position off some reports (the backend's LOSES_POSITIONS).
+const unplaced = a => (a.policeForce === 'avon-and-somerset' ? ' Some reports have no position and aren’t counted.' : '');
+
 // ── prose (deterministic from data — the content IS the data) ───────────────
 function makeProse(a, ctx) {
   const { cfg, bySlug, rankOf, median, count, windowDays, through, lateral, violentNames } = ctx;
@@ -2114,7 +2117,7 @@ function renderCity(citySlug) {
   </div>
 </div>
 <p class="recency-chip">DATA THROUGH ${through.toUpperCase()}${windowPhrase(areaDays) ? ` · ${windowPhrase(areaDays).replace(/^the month$/, '1 month').replace(/^the /, '').toUpperCase()} OF DATA` : ''}</p>
-<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">Compare only within ${esc(cfg.name)}, where a typical ${cfg.areaWord} sits near ${median}. This counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per resident.${isBusy(citySlug, a.slug) ? ' Many people come here who do not live here, so a high count reflects crowds as well as risk.' : ''}${small}</p>${homesNote}${gapNote}
+<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">Compare only within ${esc(cfg.name)}, where a typical ${cfg.areaWord} sits near ${median}. This counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per resident.${isBusy(citySlug, a.slug) ? ' Many people come here who do not live here, so a high count reflects crowds as well as risk.' : ''}${small}${unplaced(a)}</p>${homesNote}${gapNote}
 
 ${p.mix ? `<p>${p.mix}</p>` : ''}
 ${p.when ? `<p>${p.when}</p>` : ''}
@@ -2193,7 +2196,7 @@ ${footer(cfg, through, citySlug, areaDays, patrol)}`;
 <ul id="ckr-out"></ul>
 </div>
 
-<p class="notice">${cfg.hub.notice(median)}</p>
+<p class="notice">${cfg.hub.notice(median)}${unplaced(areas[0])}</p>
 ${nightPage ? `<p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most ${cfg.incidentNoun ?? 'reported crime'} after dark →</a></p>` : ''}${hubBox(citySlug, cfg.name)}
 ${(() => {
   // D: the city's data, described in chips — feed recency, window, and the

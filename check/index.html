@@ -3735,7 +3735,7 @@ function render(d, name, address, from){
       <span class="band ${b}">${BAND[b]}</span>
     </div>
     <div class="meta"><b>${fmt(d.totalIncidents)}</b> ${isCalls(d) ? 'crime-related 911 calls police were sent to' : 'incidents reported to police'} within 1&nbsp;km${span?` over ${span}${d.crimeDate?` to ${monthName(d.crimeDate)}`:''}`:d.crimeDate?` in the data through ${monthName(d.crimeDate)}`:''}. ${isCalls(d) ? 'A call is not a confirmed crime. ' : ''}${realTimes&&d.safetyScoreNow!=null&&d.safetyScoreNow!==d.safetyScore?`Right now it reads <b>${d.safetyScoreNow}</b>.`:''}</div>
-    <p class="tiny scalenote">${scaleNote(d)}</p>
+    <p class="tiny scalenote">${scaleNote(d)}${missingNote(d)}</p>
     <div id="pub"></div>
     <div id="nearby"></div>
     <div id="recent"></div>
@@ -3770,6 +3770,12 @@ function scaleNote(d){
   const own = Object.hasOwn(UK_OWN_SCALE, d.policeForce||'') ? UK_OWN_SCALE[d.policeForce] : null;
   if(own) return `Higher means fewer reports. Compare only with other places in ${own}, which has its own scale.`;
   return `${d.policeForce ? `The ${esc(forceName(d.policeForce))} police area` : 'This police area'} has no scale of its own yet, so this uses the one for inner London. Most places here read better than they would on their own scale. Don’t compare it with another police area.`;
+}
+// What the count leaves out, when the server says so.
+function missingNote(d){
+  const { noPosition: p, noSupplyPart: s } = d;
+  return (p ? ' Some reports here have no position and aren’t counted.' : '')
+    + (s?.name && s.share > 0 ? ` About ${Math.max(1, Math.round(s.share * 100))}% of this circle belongs to ${esc(s.name)}, which publishes almost no street-level figures, so reports there are missing.` : '');
 }
 // The five most common kinds, always robbery and sexual offences too, and the
 // rest as one line, so the list adds up to the total above it.
