@@ -38,7 +38,7 @@
 </div></header><div class="crumbbar"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/safety/">Safety index</a> › Minneapolis</nav></div></div><main id="main"><div class="wrap">
 <p class="eyebrow">Neighborhood safety · Minneapolis · data through December 2026</p>
 <h1>How safe is your Minneapolis neighborhood?</h1>
-<p class="lead">SafeRoute scores every Minneapolis neighborhood 0–100 from incidents reported to the Minneapolis Police Department, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer. The same data powers the SafeRoute app's crime-aware walking routes.</p>
+<p class="lead">SafeRoute scores every Minneapolis neighborhood 0–100 from incidents reported to the Minneapolis Police Department, with serious crimes counting for more, within 1 km of each neighborhood's center, normalized citywide. Higher is safer.</p>
 
 <div class="checker">
 <input id="ckr" type="search" placeholder="Check a neighborhood — e.g. Uptown, Linden Hills, Powderhorn Park…" aria-label="Search Minneapolis neighborhoods">
@@ -46,7 +46,7 @@
 <ul id="ckr-out"></ul>
 </div>
 
-<p class="notice">These figures describe <strong>reported</strong> crime around each neighborhood's center — they are informational, not a judgment of any community. Citywide median index: <strong>56/100</strong>.</p>
+<p class="notice">Citywide median index: <strong>56/100</strong>.</p>
 
 <div class="citychips"><span>These pages use data to December 2026</span><span>covers 10 months</span><span>11 offense categories</span><span><a href="/transparency/">data transparency 97/100</a></span><span><a href="/tonight/#minneapolis" class="tonight">⏺ recent 911 calls, live</a></span></div>
 
@@ -61,7 +61,7 @@
   </div>
 </div>
 
-<p class="notice"><strong>How to read this order.</strong> The index counts what's reported in each square kilometer, not per person. Busy places score lower partly because more people are there, many of them visitors. Neighborhoods with the same index are level with each other. Each index describes the kilometer around one point, not the whole neighborhood.</p>
+<p class="notice"><strong>How to read this order.</strong> It counts what's reported in each square kilometer, not per person. Busy places score lower partly because more people are there. The same index means level. Each covers the kilometer around one point, not the whole neighborhood.</p>
 
 <h2 id="calhoun-isle"><a href="/safety/minneapolis/district/calhoun-isle/">Calhoun Isle</a></h2>
 <table class="rank"><thead><tr><th>Neighborhood (safest first)</th><th style="text-align:right">Index</th><th>Band</th><th style="text-align:right">Incidents</th></tr></thead><tbody><tr><td><a href="/safety/minneapolis/kenwood/">Kenwood</a></td><td class="n" style="color:var(--band-low)">92/100</td><td><span class="band low">Low risk</span></td><td class="n">47</td></tr><tr><td><a href="/safety/minneapolis/bryn-mawr/">Bryn - Mawr</a></td><td class="n" style="color:var(--band-low)">89/100</td><td><span class="band low">Low risk</span></td><td class="n">63</td></tr><tr><td><a href="/safety/minneapolis/west-maka-ska/">West Maka Ska</a></td><td class="n" style="color:var(--band-moderate)">74/100</td><td><span class="band moderate">Moderate</span></td><td class="n">180</td></tr><tr><td><a href="/safety/minneapolis/cedar-isles-dean/">Cedar - Isles - Dean</a></td><td class="n" style="color:var(--band-moderate)">71/100</td><td><span class="band moderate">Moderate</span></td><td class="n">216</td></tr><tr><td><a href="/safety/minneapolis/lowry-hill/">Lowry Hill</a></td><td class="n" style="color:var(--band-moderate)">56/100</td><td><span class="band moderate">Moderate</span></td><td class="n">354</td></tr><tr><td><a href="/safety/minneapolis/east-bde-maka-ska/">East Bde Maka Ska</a></td><td class="n" style="color:var(--band-moderate)">50/100</td><td><span class="band moderate">Moderate</span></td><td class="n">504</td></tr><tr><td><a href="/safety/minneapolis/east-isles/">East Isles</a></td><td class="n" style="color:var(--band-elevated)">40/100</td><td><span class="band elevated">Elevated</span></td><td class="n">768</td></tr><tr><td><a href="/safety/minneapolis/south-uptown/">South Uptown</a></td><td class="n" style="color:var(--band-elevated)">28/100</td><td><span class="band elevated">Elevated</span></td><td class="n">1,260</td></tr><tr><td><a href="/safety/minneapolis/lowry-hill-east/">Lowry Hill East</a></td><td class="n" style="color:var(--band-elevated)">25/100</td><td><span class="band elevated">Elevated</span></td><td class="n">1,407</td></tr></tbody></table>
@@ -99,20 +99,23 @@
 
 <div class="cta">
 <h2>Walking in Minneapolis at night?</h2>
-<p>SafeRoute scores every walking route against the same official crime data on this page — and shows how much of each route runs on lit streets. Compare the routes and share your walk. Free, no account.</p>
+<p>The app compares routes by the same crime data and shows how much of each is mapped as lit. Free, no account.</p>
 <a class="btn" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-safety-pages&mt=8">Get SafeRoute on the App&nbsp;Store</a>
 </div>
 
 <h2>Methodology</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">Each incident reported to the Minneapolis Police Department (via Minneapolis Open Data) is weighted by severity — violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are the city's own 87 neighborhoods, grouped by its own 11 communities. Minneapolis wraps its neighborhoods around real lakes, so a centre that would otherwise land on open water is moved to the built-up part of the same neighborhood — never onto a neighbouring one. The time SafeRoute reads is when an incident was reported, not when it occurred, so time-of-day patterns are not shown. Pages regenerate as new data is published.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">Compare neighborhoods <strong>within Minneapolis</strong> only. Each police force publishes a different set of offenses over a different period.</p>
+<details><summary>How the index is made</summary><p>Each incident reported to the Minneapolis Police Department (via Minneapolis Open Data) is weighted by severity — violence counts for more than shoplifting. For every neighborhood we sum weighted incidents within 1 km of its center, and normalize against citywide rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are the city's own 87 neighborhoods, grouped by its own 11 communities. Minneapolis wraps its neighborhoods around real lakes, so a centre that would otherwise land on open water is moved to the built-up part of the same neighborhood — never onto a neighbouring one. The time SafeRoute reads is when an incident was reported, not when it occurred, so time-of-day patterns are not shown. Pages regenerate as new data is published.</p></details>
 <h3 id="how-the-score-works" style="scroll-margin-top:84px">How the score works</h3>
-<p style="font-size:15.5px;color:var(--ink-2)">Serious crimes count for more. Each report adds this many points:</p>
+<p style="font-size:15.5px;color:var(--ink-2)">Serious crimes count for more.</p>
+<details><summary>Points for each type of crime</summary>
+<p style="font-size:15.5px;color:var(--ink-2)">Each report adds this many points:</p>
 <table class="rank"><thead><tr><th style="text-align:right">Points</th><th>Type</th></tr></thead><tbody><tr><td class="n">10</td><td>Sexual offenses, Violent crime</td></tr><tr><td class="n">9</td><td>Robbery</td></tr><tr><td class="n">7</td><td>Burglary, Criminal damage &amp; arson</td></tr><tr><td class="n">6</td><td>Theft from a person</td></tr><tr><td class="n">4</td><td>Other theft, Vehicle crime</td></tr><tr><td class="n">3</td><td>Other</td></tr><tr><td class="n">2</td><td>Bicycle theft, Shoplifting</td></tr></tbody></table>
 <p style="font-size:15.5px;color:var(--ink-2)">The points within 1 km of the center are added up per square kilometer and per 30 days, then turned into 0–100 on a scale set for Minneapolis, so that a typical neighborhood lands near the middle. “Other” is whatever fits none of the other types.</p>
-<p style="font-size:15.5px;color:var(--ink-2)">The index compares areas <strong>within Minneapolis</strong>. It is not comparable between cities: each police force publishes a different set of offenses over a different period — Minneapolis's figures cannot be read against another city's on the same 0–100 scale.</p>
+</details>
 </div></main><footer class="site"><div class="wrap">
 <p><strong>Sources.</strong> Crime data: Minneapolis Police Department incidents via <a href="https://opendata.minneapolismn.gov/">Minneapolis Open Data</a>, covering the 10 months to December 2026. Neighborhood boundaries: City of Minneapolis official neighborhoods (87), grouped by the city's 11 communities. Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute.</p>
-<p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police within 1&nbsp;km of each neighborhood's center — reporting practices vary and not all crime is reported. This is informational only and not a guarantee of safety, a prediction, or a judgment of any community. Use it the way the app does: to pick better-lit, lower-incident routes and times.</p>
+<p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police within 1&nbsp;km of each neighborhood's center — reporting practices vary and not all crime is reported. Informational only: not a guarantee of safety, a prediction, or a judgment of any community.</p>
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/minneapolis/">All Minneapolis neighborhoods</a></li>
 <li><a href="/safety/">Safety index</a></li>

@@ -53,7 +53,7 @@ test('two, with nobody late', () => {
 test('none: nothing is said of forces that publish nothing', () => {
   const { description, text } = page([], { 'south-wales': '2026-09' });
   assert.doesNotMatch(description + text, /essentially nothing|league table|South Wales|undefined/);
-  assert.match(text, / looks flawless\. The same problem /);
+  assert.match(text, / looks flawless\. What each city leaves out The same problem /);
 });
 
 test('every force that is counted neither way is named, with the reason', () => {

@@ -218,7 +218,7 @@ ${CF_BEACON_TOKEN ? `<script defer src="/assets/analytics.js"></script>` : ''}
 
 <p class="eyebrow">Crime-data transparency · ${d.regions.length} cities · 4 countries · ${esc(d.generatedAt)}</p>
 <h1>Which cities let you see their crime?</h1>
-<p class="lead">This is <strong>not</strong> a ranking of how safe places are. It measures something different and rarely looked at: how well each police force actually publishes its crime data — how current it is, how much detail each record carries, how much of the criminal code is visible, and how far back you can look.</p>
+<p class="lead">This is <strong>not</strong> a ranking of how safe places are. It measures how well each police force publishes its crime data: how current, how detailed, how much of the criminal code, and how far back.</p>
 
 ${silent.length ? `<div class="headline">
 <h2>${silentSays}</h2>
@@ -228,12 +228,14 @@ ${silent.length ? `<div class="headline">
 </div>` : ''}
 
 <h2>Why this matters more than it sounds</h2>
-<p>Anyone building a "safest cities" ranking from open data — and plenty of people do — is quietly ranking <em>publishing practice</em> alongside crime. A city that releases nothing looks flawless.${silent.length ? ` ${list(silent.map(f => esc(f.name.replace(/ (Police|Constabulary)$/, ''))))} would top a UK safety league table built this way, purely because there is nothing to count.` : ''}</p>
+<p>A "safest cities" ranking built from open data is quietly ranking <em>publishing practice</em> alongside crime. A city that releases nothing looks flawless.${silent.length ? ` ${list(silent.map(f => esc(f.name.replace(/ (Police|Constabulary)$/, ''))))} would top a UK safety league table built this way, purely because there is nothing to count.` : ''}</p>
+<details class="more"><summary>What each city leaves out</summary>
 <p>The same problem runs through the detail. Washington D.C. publishes only Part I offences, so no simple assault, drugs, vandalism or public-order incidents appear at all. Toronto publishes five categories. New Orleans publishes 911 dispatches rather than confirmed reports. London's feed covers a rolling month; Dallas's covers a year. Put those side by side on one scale and the narrower feed always wins.</p>
 <p>That is why each city on SafeRoute's own <a href="/safety/">safety pages</a> has its <strong>own</strong> scale and none is ranked against another. (Most UK places without pages of their own share one scale, set by inner London, so outside it they tend to read safer than they would against their own area.) And it is why the honest thing to publish globally is this: not who is safest, but who lets you check.</p>
+</details>
 
 <h2>The index</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">Scored out of 100 across four equally weighted measures. Every bar below is the score taken apart — a number you cannot decompose is exactly what this page argues against.</p>
+<p style="font-size:15.5px;color:var(--ink-2)">Out of 100, from four equally weighted measures. Each bar is the score taken apart.</p>
 
 <div class="legend">
 ${COMP.map(([, label, colour]) => `<span><b style="background:${colour}"></b>${label}</span>`).join('')}
@@ -245,7 +247,7 @@ ${COMP.map(([, label, colour]) => `<span><b style="background:${colour}"></b>${l
 ${table(full)}
 
 <h3 style="font-size:17px;margin:30px 0 4px">Measured on three of four</h3>
-<p style="font-size:14.5px;color:var(--ink-3);margin-bottom:6px">These ${partial.length} feeds report only the <em>month</em> of their newest record, not the date, so freshness could not be tested. They are scored on the other three and shown separately — <strong>ranking them against the group above would compare different measurements</strong>, which is the error this page exists to point out.</p>
+<p style="font-size:14.5px;color:var(--ink-3);margin-bottom:6px">These ${partial.length} feeds report only the <em>month</em> of their newest record, not the date, so freshness could not be tested. They are scored on the other three and shown separately: <strong>ranking them against the group above would compare different measurements</strong>.</p>
 ${table(partial)}
 ${(d.unmeasurable?.length ?? 0) ? `
 <!-- A city we could not measure must be SAID, not silently dropped — a missing
@@ -255,6 +257,7 @@ ${(d.unmeasurable?.length ?? 0) ? `
 <p style="font-size:14.5px;color:var(--ink-3);margin-top:14px"><strong>Not measured this time:</strong> ${d.unmeasurable.map(u => esc(u.name)).join(', ')} — ${d.unmeasurable.length === 1 ? 'its feed' : 'their feeds'} could not be reached when this snapshot was taken. No score is shown rather than a wrong one.</p>` : ''}
 
 <h2>How it is measured</h2>
+<details class="more"><summary>The four measures, and what’s left out</summary>
 <p>Each city's live feed is queried directly — a ${probe}. Nothing here is taken on trust or from documentation; every value comes from asking the feed what it actually returns today.</p>
 <ul style="font-size:15.5px;color:var(--ink-2);padding-left:20px;margin:10px 0">
 <li><strong>Freshness</strong> — how many days since the newest incident.</li>
@@ -265,10 +268,11 @@ ${(d.unmeasurable?.length ?? 0) ? `
 <p><strong>Publishing at all is a gate, not a scored category.</strong> A force that releases nothing is not "40% of a good feed": it is excluded from the table rather than given a low score.</p>
 <p><strong>Where something could not be measured, it is excluded and the score normalised over the rest</strong>, marked with a hatched segment. ${d.regions.filter(r => !r.freshnessMeasured).length} of the ${d.regions.length} feeds report only the month of their newest record rather than the date, so freshness is not scored for those — scoring it would rank cities on our own summarising rather than on their data.</p>
 <p style="font-size:15px;color:var(--ink-3)">Weights: ${COMP.map(([k]) => `${k} ${d.method.weights[k]}`).join(' · ')}. Disagree with them? The underlying components are all shown, so any row can be recomputed by hand.</p>
+</details>
 
 <div class="cta">
 <h2>Walking somewhere tonight?</h2>
-<p>SafeRoute scores every walking route against this same live crime data, and shows how much of each route runs on lit streets. Free, no account.</p>
+<p>The app compares routes by this same crime data and shows how much of each is mapped as lit. Free, no account.</p>
 <a class="btn" href="${APP_URL}">Get SafeRoute on the App&nbsp;Store</a>
 </div>
 
