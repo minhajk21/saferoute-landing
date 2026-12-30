@@ -212,7 +212,7 @@ const median = sorted[Math.floor(sorted.length / 2)];
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({
   city: CFG.city, citySlug: KEY, country: 'GB',
-  source: `ONS Wards (December 2025) Boundaries UK BSC — local authority "${CFG.lad}", ONS population-weighted centroids`,
+  source: `ONS Wards (December 2025) Boundaries UK BSC — local authority "${CFG.lad}", ONS geometric centroids, some moved to where people live (tools/centre-on-homes.mjs)`,
   purpose: 'Safety pages + calibration.',
   generatedAt: new Date().toISOString().slice(0, 10),
   areas,

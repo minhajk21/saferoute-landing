@@ -3,7 +3,7 @@
   "citySlug": "vancouver",
   "country": "CA",
   "source": "City of Vancouver Open Data — 22 official local areas",
-  "purpose": "CALIBRATION ONLY — no /safety/ pages are generated from this set",
+  "purpose": "Safety pages + calibration.",
   "generatedAt": "2026-08-06",
   "areas": [
     {

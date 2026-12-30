@@ -2,7 +2,7 @@
   "city": "Cardiff",
   "citySlug": "cardiff",
   "country": "GB",
-  "source": "ONS Wards (December 2025) Boundaries UK BSC — local authority \"Cardiff\", ONS population-weighted centroids",
+  "source": "ONS Wards (December 2025) Boundaries UK BSC — local authority \"Cardiff\", ONS geometric centroids, some moved to where people live (tools/centre-on-homes.mjs)",
   "purpose": "Safety pages + calibration.",
   "generatedAt": "2026-12-03",
   "areas": [

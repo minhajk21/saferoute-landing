@@ -3,7 +3,7 @@
   "citySlug": "denver",
   "country": "US",
   "source": "City and County of Denver — 78 official statistical neighborhoods",
-  "purpose": "CALIBRATION ONLY — no /safety/ pages are generated from this set",
+  "purpose": "Safety pages + calibration.",
   "generatedAt": "2026-08-06",
   "areas": [
     {
