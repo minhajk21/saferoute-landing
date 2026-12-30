@@ -611,3 +611,9 @@ test('a walk with a part that failed to load can be asked for again', () => {
   assert.equal(W.partMissing(a), false);
   assert.equal(W.partMissing({ ...a, walks: [{ ...a.walks[0], lighting: { state: 'unavailable' } }] }), true);
 });
+test('Open in Maps: both ends to 3 decimals, no names, and it says the route may differ', () => {
+  const from = { lat: 51.523789, lng: -0.158611, name: '221B Baker Street' }, to = { lat: 51.5, lng: -0.1, name: 'Home' };
+  assert.match(W.mapsHtml(from, to, true), /href="https:\/\/maps\.apple\.com\/\?saddr=51\.524,-0\.159&amp;daddr=51\.500,-0\.100&amp;dirflg=w"/);
+  assert.match(W.mapsHtml(from, to, false), /href="https:\/\/www\.google\.com\/maps\/dir\/\?api=1&amp;origin=51\.524,-0\.159&amp;destination=51\.500,-0\.100&amp;travelmode=walking"/);
+  for (const apple of [true, false]) { assert.doesNotMatch(W.mapsHtml(from, to, apple), /Baker|Home/); assert.match(W.mapsHtml(from, to, apple), /rel="noopener noreferrer"[^]*It picks its own route/); }
+});

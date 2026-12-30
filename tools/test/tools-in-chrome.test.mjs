@@ -87,6 +87,8 @@ for (const [size, w, h] of SIZES) {
       assert.ok(!p.requests.some(r => r.startsWith('/public/walk')), 'nothing is asked before Preview');
       await p.ev(`document.getElementById('go').click()`);
       await p.until(`document.querySelector('#out .ends')`);
+      assert.match(await p.ev(`document.querySelector('#out a.maps').textContent + document.querySelector('#out a.maps').href`), /^Open in Mapshttps:\/\/(maps\.apple|www\.google)\.com\/(\?|maps)/);
+      assert.ok(!p.requests.some(r => /maps/.test(r)), 'no maps service hears of the walk before a press');
       offline = true;
       // The same ends an hour on: the page asks again, and gets nothing.
       await p.ev(`(()=>{const d=Date.now.bind(Date);Date.now=()=>d()+2*3600e3})()`);
@@ -120,6 +122,7 @@ test('the Spanish planner speaks Spanish from the list to the walk, and each pag
     await p.until(`document.querySelector('#out .ends')`);
     assert.match(await p.ev(`document.getElementById('detail').textContent`), /de 212 denuncias ante la fiscalía \(FGJ\)/);
     assert.match(await p.ev(`document.getElementById('mapkey').textContent`), /Alumbrado registrado/);
+    assert.equal(await p.ev(`document.querySelector('#out a.maps').textContent`), 'Abrir en Mapas');
     assert.equal(p.requests.filter(r => r.startsWith('/public/walk')).length, 1);
     assert.deepEqual(p.errors, []);
     await p.ev(`document.querySelector('a.lang').click()`);

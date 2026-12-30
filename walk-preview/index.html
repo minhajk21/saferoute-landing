@@ -114,6 +114,7 @@
   .tiny{font-size:0.7812rem;line-height:1.5;color:var(--ink-2)}
   form .tiny{margin-top:10px}
   .tiny a,.notes a{color:var(--ink-2)}
+  .tiny .maps{display:inline-block;padding:13px 6px 13px 0}
   .tiny a:hover,.notes a:hover{color:var(--teal)}
 
   #out,#detail{display:flex;flex-direction:column;gap:22px}
@@ -254,7 +255,7 @@
 // ?v is a hash of walk.js, so a page cached just before a release never runs
 // with the other release's file. tools/test/walk-preview.test.mjs says what it
 // should be whenever walk.js changes.
-import * as W from '/walk-preview/walk.js?v=b5c0b8b2';
+import * as W from '/walk-preview/walk.js?v=ce1b4174';
 
 W.speak(document.documentElement.lang);     // before anything is said
 const T = W.T;
@@ -579,7 +580,7 @@ function drawWalks() {
 function showWalks(a) {
   answer = a; selected = 0; answeredAt = Date.now();
   msg(''); paintHelp();
-  $('out').innerHTML = `<div>${W.endsHtml(ends.from, ends.to)}${W.walkListHtml(a, 0)}</div><div id="detail"></div>`;
+  $('out').innerHTML = `<div>${W.endsHtml(ends.from, ends.to)}${W.walkListHtml(a, 0)}${W.mapsHtml(ends.from, ends.to, /Mac|iPhone|iPad|iPod/.test(navigator.userAgent))}</div><div id="detail"></div>`;
   $('out').querySelector('.walks').addEventListener('change', e => select(+e.target.value));
   nowLabel.textContent = W.clock(context().now);
   select(0, false);

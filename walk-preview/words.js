@@ -67,6 +67,7 @@ const en = {
   walks: n => (n === 1 ? 'One walk' : `${n} walks`),
   notRanked: 'Not scored or ranked.',
   ends: (from, to) => `From ${from}<br>to ${to}`,
+  openInMaps: 'Open in Maps', mapsRoute: 'It picks its own route.',
   sayWalk: (i, n, min, dist) => `Walk ${i} of ${n}: ${min}, ${dist}.`,
   // ── lighting ──
   lightsHead: 'Street lights',
@@ -223,6 +224,7 @@ const es = {
   walks: n => (n === 1 ? 'Una caminata' : `${n} caminatas`),
   notRanked: 'Sin puntuación ni clasificación.',
   ends: (from, to) => `De ${from}<br>a ${to}`,
+  openInMaps: 'Abrir en Mapas', mapsRoute: 'Mapas elige su propia ruta.',
   sayWalk: (i, n, min, dist) => `Caminata ${i} de ${n}: ${min}, ${dist}.`,
   lightsHead: 'Alumbrado',
   kindLabel: { lit: 'Alumbrado registrado', unlit: 'Figura sin alumbrado', noRecord: 'Sin registro' },

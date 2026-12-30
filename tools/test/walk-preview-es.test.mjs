@@ -91,6 +91,7 @@ test('the same care: nothing called safe or dark, no advice, and what is missing
 });
 test('small words agree', () => {
   W.speak('es');
+  assert.match(W.mapsHtml({ lat: 1, lng: 1 }, { lat: 1, lng: 2 }, true), />Abrir en Mapas<\/a> Mapas elige su propia ruta\.<\/p>$/);
   assert.equal(W.T.notThisHour('1:05 p.m.'), 'No es una cifra para la 1:05 p.m.');
   assert.equal(W.T.notThisHour('10 p.m.'), 'No es una cifra para las 10 p.m.');
   assert.equal(W.T.recorded('Menos del 1%', true), 'Menos del 1% de esta caminata tiene registro de alumbrado.');

@@ -21,7 +21,7 @@
 // end. The page reads the fragment once, then clears it with
 // history.replaceState. Anything that does not match exactly is ignored whole.
 
-import { WORDS } from './words.js?v=a3208b53';
+import { WORDS } from './words.js?v=9b6ea1a3';
 
 // The words, all of them in words.js. The page says once, before anything else,
 // which language it is in; English until then.
@@ -494,6 +494,14 @@ export function helpHtml(country) {
 export function endsHtml(from, to) {
   const one = e => `<b>${esc(e.name)}</b>${e.address ? `, ${esc(e.address)}` : ''}`;
   return from && to ? `<p class="ends">${T.ends(one(from), one(to))}</p>` : '';
+}
+
+// Both ends to 3 decimals, as our own server gets them, and no names. The maps app
+// can't be given a line, so it works out a walk of its own.
+export function mapsHtml(from, to, apple) {
+  const href = apple ? `https://maps.apple.com/?saddr=${pair(from)}&daddr=${pair(to)}&dirflg=w`
+    : `https://www.google.com/maps/dir/?api=1&origin=${pair(from)}&destination=${pair(to)}&travelmode=walking`;
+  return `<p class="tiny"><a class="maps" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${T.openInMaps}</a> ${T.mapsRoute}</p>`;
 }
 
 // ── the selected walk, whole ───────────────────────────────────────────────
