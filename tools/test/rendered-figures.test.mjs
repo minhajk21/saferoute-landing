@@ -56,3 +56,18 @@ test('compare shows what each area’s own page shows', () => {
     }
   }
 });
+test('month by month: the page’s own month is its own total, a missing month is a gap, never a zero', () => {
+  const months = {}, gaz = JSON.parse(readFileSync(join(TOOLS, 'gazetteer', 'cardiff.json'), 'utf8')).areas;
+  const n = Object.fromEntries(['2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-06', '2026-07', '2026-08', '2026-09'].map((m, i) => [m, 100 + i]));
+  let own;
+  for (const a of gaz) months[a.slug] = { at: [a.lat, a.lng], n };
+  months.cathays = { at: [1, 2], n };                                                                   // counted at an older centre
+  months.adamsdown = { ...months.adamsdown, n: Object.fromEntries(Object.entries(n).slice(5)) };        // too few months
+  const page = render('cardiff', a => { a.crimeDate = '2026-09'; if (a.slug === 'canton') own = a.totalIncidents; }, months), html = page('canton');
+  const rows = [...html.matchAll(/<tr><td>([A-Z][a-z]+ \d{4})<\/td><td class="n">([^<]*)<\/td><\/tr>/g)].map(m => [m[1], m[2]]);
+  assert.equal(rows.length, 12);
+  assert.deepEqual([rows[0], rows[7], rows[11]], [['October 2025', '100'], ['May 2026', 'no full figures'], ['September 2026', own.toLocaleString('en-US')]]);
+  assert.equal((html.match(/<rect [^>]*rx="2"/g) || []).length, 11);
+  assert.match(text(html), /A gap is a month with no full figures, not a month without reports/);
+  for (const p of ['cathays', 'adamsdown']) assert.doesNotMatch(page(p), /Month by month/, p);
+});

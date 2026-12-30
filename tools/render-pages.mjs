@@ -31,6 +31,7 @@ import { GAP_NOTES, dataGap } from './data-gap.mjs';
 import { SLUG_TO_REGION, areaLine, hubBox } from './walk-promotion.mjs';
 import { homesInside, mapFits } from './centre-on-homes.mjs';
 import { isBusy } from './busy-areas.mjs';
+import { OUT as UK_MONTHS_FILE, yearTo } from './fetch-uk-months.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://safe-route.app';
@@ -1564,6 +1565,33 @@ function todSVG(a, cfg, label = `When ${cfg.incidentNoun ?? 'reported incidents'
 // The one police force that leaves the position off some reports (the backend's LOSES_POSITIONS).
 const unplaced = a => (a.policeForce === 'avon-and-somerset' ? ' Some reports have no position and aren’t counted.' : '');
 
+// The last 12 months at a UK page, ending with the page's own month and its own
+// total. tools/fetch-uk-months.mjs counts the others. Null without most of them,
+// or when they were counted at another centre.
+const UK_MONTHS = existsSync(UK_MONTHS_FILE) ? JSON.parse(readFileSync(UK_MONTHS_FILE, 'utf8')) : {};
+function monthsHtml(a, citySlug) {
+  const held = UK_MONTHS[citySlug]?.[a.slug];
+  if (!a.crimeDate || held?.at?.join() !== [a.lat, a.lng].join()) return '';
+  const months = yearTo(a.crimeDate).map(m => [m, m === a.crimeDate ? a.totalIncidents : held.n[m] ?? null]);
+  const known = months.filter(([, n]) => n != null);
+  if (known.length < 9) return '';
+  const max = Math.max(1, ...known.map(([, n]) => n)), bw = 19, step = 25, base = 100;
+  const bars = months.map(([m, n], i) => {
+    const x = i * step + 1, h = n ? Math.max(2, n / max * 78) : 0, end = i === 0 || i === months.length - 1;
+    return (n == null ? '' : `<rect x="${x}" y="${(base - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2" style="fill:var(${m === a.crimeDate ? '--teal' : '--ink-3'})"/>`)
+      + (n != null && end ? `<text x="${i ? x + bw : x}" y="${(base - h - 5).toFixed(1)}" text-anchor="${i ? 'end' : 'start'}" font-size="13" font-weight="600" style="fill:var(--ink)">${fmt(n)}</text>` : '')
+      + `<text x="${x + bw / 2}" y="${base + 15}" text-anchor="middle" font-size="12" style="fill:var(--ink-2)">${monthName(m)[0]}</text>`;
+  }).join('');
+  const gaps = known.length < months.length ? ' A gap is a month with no full figures, not a month without reports.' : '';
+  return `
+<section>
+<h2>Month by month</h2>
+<div class="tod by-month"><svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reports each month, ${monthName(months[0][0])} to ${monthName(a.crimeDate)}. The numbers are below." font-family="IBM Plex Mono,monospace">${bars}</svg></div>
+<p style="font-size:14px;color:var(--ink-3);margin-top:8px">Reports within 1 km. Small changes mean little.${gaps}</p>
+<details><summary>The numbers</summary><table class="cats">${months.map(([m, n]) => `<tr><td>${monthName(m)}</td><td class="n">${n == null ? 'no full figures' : fmt(n)}</td></tr>`).join('')}</table></details>
+</section>`;
+}
+
 // ── prose (deterministic from data — the content IS the data) ───────────────
 function makeProse(a, ctx) {
   const { cfg, bySlug, rankOf, median, count, windowDays, through, lateral, violentNames } = ctx;
@@ -2100,7 +2128,7 @@ function renderCity(citySlug) {
 <h2>${cfg.todHeading ?? 'When it happens'}</h2>
 <div class="tod">${todSVG(a, cfg, cfg.nightWhen?.label)}</div>
 <p style="font-size:14px;color:var(--ink-3);margin-top:8px">Share of ${cfg.incidentNoun ?? 'reported incidents'} by time of day, with serious ones counting for more, from ${cfg.todTimestamps ?? (cfg.dataName === 'NYPD data' ? 'NYPD incident timestamps' : 'police incident timestamps')}.${cfg.todCorrection ? ` ${cfg.todCorrection}` : ''}</p>
-</section>` : '';
+</section>` : monthsHtml(a, citySlug);
 
     const at = `lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}`;
     const html = `${head(title, desc, url, jsonld, '', { lat: a.lat, lng: a.lng, name: display })}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a>${dist ? ` › <a href="${districtHref(dist)}">${esc(dist.name)}</a>` : ''} › ${esc(a.name)}`)}

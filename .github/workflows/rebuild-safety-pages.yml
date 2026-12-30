@@ -144,6 +144,13 @@ jobs:
           SAFEROUTE_BASE_URL: https://saferoute-backend-w5yf.onrender.com
         run: node tools/refresh-cities.mjs /tmp/cities.txt /tmp/kept.txt
 
+      # The new month for "Month by month" on the UK pages: about 60 requests.
+      # A city it can't read keeps what it had, and its pages show a gap.
+      - name: Count the UK's new month
+        continue-on-error: true
+        timeout-minutes: 30
+        run: node tools/fetch-uk-months.mjs
+
       # Incremental — cached areas are skipped, so a normal run fetches nothing
       # and never touches Overpass. Only genuinely new areas cost a request, and
       # one that fails has no streets on its map until the next run. (More than a
