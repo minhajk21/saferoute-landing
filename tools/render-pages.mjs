@@ -1578,7 +1578,9 @@ function monthsHtml(a, citySlug) {
   const max = Math.max(1, ...known.map(([, n]) => n)), bw = 19, step = 25, base = 100;
   const high = n => (n ? Math.max(2, n / max * 78) : 0);
   const bars = months.map(([m, n], i) => {
-    const x = i * step + 1, h = n ? Math.max(2, n / max * 78) : 0, end = i === 0 || i === months.length - 1;
+    const x = i * step + 1, h = high(n), end = i === 0 || i === months.length - 1;
+    // A figure is wider than its bar, so it stands clear of every bar under it.
+    const top = end ? Math.max(...months.filter((_, j) => Math.abs(j - i) * step < fmt(n ?? 0).length * 8).map(([, k]) => high(k))) : 0;
     return (n == null ? '' : `<rect x="${x}" y="${(base - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2" style="fill:var(${m === a.crimeDate ? '--teal' : '--ink-3'})"/>`)
       + (n != null && end ? `<text x="${i ? x + bw : x}" y="${(base - top - 5).toFixed(1)}" text-anchor="${i ? 'end' : 'start'}" font-size="13" font-weight="600" style="fill:var(--ink)">${fmt(n)}</text>` : '')
       + `<text x="${x + bw / 2}" y="${base + 15}" text-anchor="middle" font-size="12" style="fill:var(--ink-2)">${monthName(m)[0]}</text>`;

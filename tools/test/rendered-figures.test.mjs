@@ -4,7 +4,7 @@
 // month". Rendered from a made-up copy of one city, away from the site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -71,4 +71,19 @@ test('month by month: the page’s own month is its own total, a missing month i
   assert.equal((html.match(/<rect [^>]*rx="2"/g) || []).length, 11);
   assert.match(text(html), /A gap is a month with no full figures, not a month without reports/);
   for (const p of ['cathays', 'adamsdown']) assert.doesNotMatch(page(p), /Month by month/, p);
+});
+test('month by month: no figure is printed over a bar', () => {
+  const site = join(TOOLS, '..', 'safety'), over = [];
+  let seen = 0;
+  for (const c of ['london', 'liverpool', 'bristol', 'cardiff', 'leeds', 'birmingham']) for (const s of readdirSync(join(site, c), { withFileTypes: true }).filter(d => existsSync(join(site, c, d.name, 'index.html')))) {
+    const svg = /<div class="tod by-month">([^]*?)<\/div>/.exec(readFileSync(join(site, c, s.name, 'index.html'), 'utf8'))?.[1];
+    if (!svg) continue;
+    seen++;
+    const bars = [...svg.matchAll(/<rect x="(\d+)" y="([\d.]+)"/g)].map(m => [+m[1], +m[2]]);
+    for (const [, x, y, anchor, n] of svg.matchAll(/<text x="(\d+)" y="([\d.]+)" text-anchor="(start|end)"[^>]*>([\d,]+)</g)) {
+      const from = anchor === 'end' ? x - n.length * 7.8 : +x, to = from + n.length * 7.8;
+      if (bars.some(([bx, top]) => bx < to && bx + 19 > from && top < +y)) over.push(`${c}/${s.name}`);
+    }
+  }
+  assert.ok(seen > 400); assert.deepEqual(over, []);
 });
