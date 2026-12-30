@@ -1677,7 +1677,7 @@ function makeProse(a, ctx) {
       // honesty flag allows it (realTimeOfDay, above).
       a: night != null
         ? `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100). About ${Math.round((night + evening) * 100)}% of ${timedNoun} in ${a.name} (serious ones count for more) ${timedVerb} between 6 p.m. and 6 a.m.${a.band === 'low' ? ` ${cfg.lowCrimeNote ?? `Reported crime is low ${cfg.forCity}.`}` : ''}`
-        : `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100).${a.band === 'low' ? ` Reported crime is low ${cfg.forCity}.` : ''} The published data has no usable incident times, so there is no figure for the night alone.`,
+        : `${bandWord[a.band]} overall (safety index ${a.safetyScore}/100).${a.band === 'low' ? ` Reported crime is low ${cfg.forCity}.` : ''} SafeRoute has no incident times here, so there is no figure for the night alone.`,
     },
     {
       // "Other" is a remainder, not a crime, so it is never the answer.
@@ -1923,7 +1923,7 @@ function renderCity(citySlug) {
   // takes it as per person gets Englewood and Lake View the wrong way round.
   const orderNote = list => {
     const n = list.filter(misses).length;
-    return `<p class="notice"><strong>How to read this order.</strong> It counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per person. Busy places score lower partly because more people are there.${small} The same index means level. Each covers the ${usDates(cfg) ? 'kilometer' : 'kilometre'} around one point, not the whole ${cfg.areaWord}.${n ? ` An asterisk marks the ${n === 1 ? 'one' : n} where fewer than half the residents live inside that circle.` : ''}</p>`;
+    return `<p class="notice"><strong>How to read this order.</strong> It counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per person. Busy places score lower partly because more people are there.${small} Areas with the same index are level. Each index covers the ${usDates(cfg) ? 'kilometer' : 'kilometre'} around one point, not the whole ${cfg.areaWord}.${n ? ` An asterisk marks the ${n === 1 ? 'one' : n} where fewer than half the residents live inside that circle.` : ''}</p>`;
   };
   // Areas left out for want of data, so the count given in the methodology adds up.
   const leftOut = tooThin.length ? ` ${tooThin.map(a => esc(a.name)).join(' and ')} ${tooThin.length === 1 ? 'is' : 'are'} left out too, because too little is recorded there to score.` : '';

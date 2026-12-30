@@ -162,11 +162,14 @@ test('street lights: shares only when the answer says so, always with the share 
   assert.equal(light(us), ['Only 18% of this walk is recorded.', 'Lights on record182 m', 'Mapped as unlit91 m', 'No record1,246 m',
     'Longest mapped as unlit: 91 m, starting 1,064 m in.', 'No record doesn’t mean dark. Lamps on record can be dim or out tonight.'].join('\n'));
   for (const headline of [false, undefined, 'true', 1]) assert.doesNotMatch(light({ ...uk, headline }), /Lights on record\d+%/, String(headline));
+  // The list is aria-hidden: the same shares must be in the bar's name, and never where the page gives lengths alone.
+  assert.match(W.lightingHtml(uk, undefined, 'uk'), /aria-label="The walk from start to end\. Lights on record: 71%, [^:]*\. Mapped as unlit: 10%, [^:]*\. No record: 19%, /);
+  assert.doesNotMatch(W.lightingHtml(us), /aria-label="[^"]*%/);
   assert.match(detail('london'), /\nDetails\n“On record” means OpenStreetMap records street lighting there\. “No record” means nobody has mapped it\.\nLongest stretch with no record: 289 m on Lamb’s Conduit Passage\./);
 });
 test('street lights: none, not covered and failed are three different lines', () => {
   assert.equal(light(ask('toronto').walks[0].lighting), 'No street light record for this walk.\nNo record doesn’t mean dark.');
-  assert.equal(light({ state: 'notCovered' }), 'No street light records here.');
+  assert.equal(light({ state: 'notCovered' }), 'SafeRoute has no street light records here.\nNo record doesn’t mean dark.');
   for (const bad of [{ state: 'unavailable' }, undefined, null, {}, { state: 'ok' }, { ...ask('us').walks[0].lighting, recorded: null }, { ...ask('us').walks[0].lighting, runs: [] }]) {
     assert.equal(light(bad), 'Couldn’t load street lights.');
   }
@@ -175,7 +178,7 @@ test('street lights: shares are not rounded into "all" or "none"', () => {
   const base = { state: 'ok', headline: true, recorded: 1, longestUnlit: null, longestNoRecord: null };
   assert.match(light({ ...base, lit: 1, unlit: 0, noRecord: 0, runs: [run('lit', 0, 1995), run('noRecord', 1995, 2000)] }), /^Lights on recordOver 99%\nNo recordUnder 1%\nNo record doesn’t mean dark/);
   assert.match(light({ ...base, lit: 1, unlit: 0, noRecord: 0, runs: [run('lit', 0, 2000)] }), /^Lights on record100%\nLamps on record can be/);
-  assert.match(light({ ...base, headline: false, recorded: 0, lit: 0, unlit: 0, noRecord: 1, runs: [run('lit', 0, 5), run('noRecord', 5, 2000)] }), /^Only under 1% of this walk is recorded\./);
+  assert.match(light({ ...base, headline: false, recorded: 0, lit: 0, unlit: 0, noRecord: 1, runs: [run('lit', 0, 5), run('noRecord', 5, 2000)] }), /^Under 1% of this walk is recorded\./);
 });
 test('lighting: a hole or an unknown kind becomes "no record", never lit', () => {
   assert.deepEqual(W.readRuns([run('lit', 0, 10), run('unlit', 30, 40), run('bright', 40, 50)]),
@@ -190,7 +193,7 @@ test('lighting: a list that stops short of the walk ends in "no record", never i
   // As the page is given it, on the bar and on the map.
   const a = ask('london'), w = a.walks[0];
   w.lighting = cut;
-  assert.match(W.detailHtml(a, 0, when(a, 'late')), /aria-label="The walk from start to end\. Lights on record: 700 m\. Mapped as unlit: none\. No record: 820 m\."/);
+  assert.match(W.detailHtml(a, 0, when(a, 'late')), /aria-label="The walk from start to end\. Lights on record: [^:]*700 m\. Mapped as unlit: [^:]*none\. No record: [^:]*820 m\."/);
   const end = W.stretches(w.coordinates, cut, w.distance).at(-1);
   assert.equal(end.kind, 'noRecord'); assert.deepEqual(end.points.at(-1), w.coordinates.at(-1).toReversed());
   assert.match(SCRIPT, /W\.stretches\(w\.coordinates, w\.lighting, w\.distance\)/);
@@ -287,11 +290,11 @@ test('reports: every hidden reason has its line', () => {
     'Vancouver Police withhold the time of offences against a person. A late-night count would leave out assaults, so there isn’t one.',
     'New Orleans publishes 911 calls, not confirmed reports, so there’s no late-night count.',
     'SafeRoute doesn’t use this city’s incident times yet, so there’s no late-night count.',
-    'New York City has only 5 weeks of reports so far, so there’s no late-night count yet.',
+    'SafeRoute has only 5 weeks of New York City reports so far, so there’s no late-night count yet.',
   ]);
   assert.equal(W.hiddenLine('somethingNew', 'chicago'), 'There’s no late-night count here.');
-  assert.match(W.hiddenLine('shortWindow', 'nyc', 9), /has only 1 week of reports/);
-  assert.match(W.hiddenLine('shortWindow', 'nyc', 0), /has less than a week of reports/);
+  assert.match(W.hiddenLine('shortWindow', 'nyc', 9), /has only 1 week of New York City reports/);
+  assert.match(W.hiddenLine('shortWindow', 'nyc', 0), /has less than a week of New York City reports/);
   const shown = new Set(OK.flatMap(id => ask(id).walks.map(w => w.reports.reason)).filter(Boolean));
   for (const r of W.HIDDEN_REASONS) assert.ok(shown.has(r), `the mock has no ${r}`);
 });

@@ -286,12 +286,13 @@ export function lightingBar(l, country) {
   // The backend folds stretches under 15 m into their neighbours but still
   // counts them in the shares, so a kind can have a share and no stretch.
   const long = Object.fromEntries(KINDS.map(k => [k, m[k] ? long1(m[k], country) : l[k] > 0 ? 'short stretches only' : 'none']));
-  const name = KINDS.map(k => `${KIND_LABEL[k]}: ${long[k]}`).join('. ');
   // A share for every kind the walk has, so what has no record always stands
   // beside what is lit. Where most of it has none, lengths: a "12%" here would
   // read as how lit the walk is, not as how little is known.
   const there = KINDS.filter(k => runs.some(r => r.kind === k) || l[k] > 0);
   const figure = k => (l.headline === true ? share(l[k], true, there.length === 1) : long[k]);
+  // The list is hidden from a screen reader, so the bar's name carries its shares too.
+  const name = KINDS.map(k => `${KIND_LABEL[k]}: ${l.headline === true && there.includes(k) ? `${figure(k)}, ` : ''}${long[k]}`).join('. ');
   return `<ul class="lkey" aria-hidden="true">${there.map(k => `<li><i class="k-${k}"></i><span>${KIND_LABEL[k]}</span><b>${figure(k)}</b></li>`).join('')}</ul>`
     + `<div class="lbar" role="img" aria-label="${esc(`The walk from start to end. ${name}.`)}">`
     + runs.map(r => `<i class="k-${r.kind}" style="flex-grow:${((r.end - r.start) / total * 1000).toFixed(3)}"></i>`).join('') + '</div>';
@@ -300,7 +301,7 @@ export function lightingBar(l, country) {
 const stretch = (r, country) => `${long1(r.metres, country)}, ${r.start < 1 ? 'from the start' : `starting ${long1(r.start, country)} in`}`;
 export function lightingHtml(raw, metres, country) {
   const l = readLighting(raw, metres);
-  if (l.state === 'notCovered') return '<p class="say">No street light records here.</p>';
+  if (l.state === 'notCovered') return '<p class="say">SafeRoute has no street light records here.</p><p class="tiny">No record doesn’t mean dark.</p>';
   if (l.state === 'unavailable') return `<p class="say">${NO_LIGHTING}</p>`;
   const has = k => l.runs.some(r => r.kind === k);
   const out = [];
@@ -308,7 +309,8 @@ export function lightingHtml(raw, metres, country) {
     return '<p class="say">No street light record for this walk.</p><p class="tiny">No record doesn’t mean dark.</p>';
   }
   if (l.headline !== true) {
-    out.push(`<p class="say">Only ${share(l.recorded, true, !has('noRecord')).replace(/^[UO]/, c => c.toLowerCase())} of this walk is recorded.</p>`);
+    const known = share(l.recorded, true, !has('noRecord'));
+    out.push(`<p class="say">${known.startsWith('Under') ? known : `Only ${known}`} of this walk is recorded.</p>`);
   }
   out.push(lightingBar(l, country));
   const u = l.longestUnlit;
@@ -365,7 +367,7 @@ export function hiddenLine(reason, region, days, none) {
       const weeks = isNum(days) ? Math.floor(days / 7) : null;
       // Why it is short isn't known here: a new year's set, or a feed that lost rows.
       const held = weeks == null ? 'less than three months' : weeks < 1 ? 'less than a week' : `only ${weeks} week${weeks === 1 ? '' : 's'}`;
-      return `${cap(cityName(region))} has ${held} of reports so far, so there’s no late-night count yet.`;
+      return `SafeRoute has ${held} of ${cityName(region)} reports so far, so there’s no late-night count yet.`;
     }
     default: return 'There’s no late-night count here.';
   }
