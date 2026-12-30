@@ -133,3 +133,9 @@ test('an area page’s schools and home-values links stay on that place, in its 
     } finally { await p.close(); }
   }
 });
+test('the Map with schools and home values both on is never wider than the phone', opts, async () => {
+  for (const tz of ['America/New_York', 'Europe/London']) for (const w of [320, 360]) {
+    const p = await b.page('/check/?schools&prices', { w, h: 568, tz, settle: 1500 });
+    try { assert.deepEqual(await p.ev('[document.documentElement.scrollWidth, innerWidth]'), [w, w], `${tz} ${w}`); } finally { await p.close(); }
+  }
+});
