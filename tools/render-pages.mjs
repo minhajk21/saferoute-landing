@@ -2228,6 +2228,7 @@ ${footer(cfg, through, citySlug, areaDays, patrol)}`;
 </div>
 
 <p class="notice">${cfg.hub.notice(median)}${unplaced(areas[0])}</p>
+<p class="alsohere"><a href="/compare/#${citySlug}">Compare ${cfg.areaWordPlural} →</a></p>
 ${nightPage ? `<p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most ${cfg.incidentNoun ?? 'reported crime'} after dark →</a></p>` : ''}${hubBox(citySlug, cfg.name)}
 ${(() => {
   // D: the city's data, described in chips — feed recency, window, and the

@@ -163,6 +163,13 @@ test('every hub explains the score, and its area pages point there', () => {
   const bad = areas.filter(x => !x.html.includes(`/safety/${x.city}/#how-the-score-works`)).map(x => x.slug);
   assert.deepEqual(bad, []);
 });
+test('every hub links to Compare, opened on its own city', () => {
+  const compare = readFileSync(join(ROOT, 'compare', 'index.html'), 'utf8');
+  for (const city of Object.keys(BUSY)) {
+    assert.ok(page(city).includes(`<a href="/compare/#${city}">Compare `), city);
+    assert.ok(compare.includes(`<option value="${city}">`), city);
+  }
+});
 test('an area left out for want of data is named on its hub', () => {
   assert.match(page('neworleans'), /Viavant - Venetian Isles is left out too/);
 });
