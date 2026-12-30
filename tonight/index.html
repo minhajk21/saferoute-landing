@@ -143,11 +143,9 @@
 
 <main id="main"><div class="wrap">
   <div class="head">
-    <p class="eyebrow"><span class="live"></span>LIVE DISPATCH DATA · SEVEN CITIES</p>
+    <p class="eyebrow"><span class="live"></span>LIVE DATA · SEVEN CITIES</p>
     <h1>What tonight actually looks like.</h1>
-    <p class="lead">For cities whose police publish dispatch data fast enough, SafeRoute maps the
-    calls officers responded to — filtered to real incidents, from official sources. No sirens.
-    No user reports. No panic. Just the night, as it is. Pick a city below.</p>
+    <p class="lead">911 calls police responded to, from official feeds. Pick a city.</p>
   </div>
 
   <section class="picker" aria-labelledby="pick-h">
@@ -175,18 +173,10 @@
     </div>
   </div>
 
-  <h2>Where this is going next</h2>
-  <p>A city joins when its feed passes three tests, measured live — fresh enough to mean
-  "tonight", geolocated, and classifiable so dispatch noise (alarms, traffic stops, welfare
-  checks) can be filtered out rather than dressed up as crime. Most cities fail on the second.</p>
-  <div class="coming">
-    <span><b>Dallas, Los Angeles &amp; Baltimore</b> — feeds are live, but publish no coordinates</span>
-    <span><b>New York</b> — dispatch data publishes quarterly</span>
-    <span><b>Kansas City</b> — runs about two weeks behind</span>
-    <span><b>Chicago</b> — no public dispatch feed at all</span>
-  </div>
-
-  <h2>How it works — and what it deliberately isn't</h2>
+  <h2>How it works</h2>
+  <p>Only calls whose type describes an actual offence, at block level as published. A call is
+  not a confirmed crime, and each city shows its own window and how often its feed updates.</p>
+  <details class="more"><summary>What’s counted, and the app’s two notifications</summary>
   <p>The dots are 911 calls police responded to, from each city's official dispatch feed, kept
   only when the call type describes an actual offence — a burglary call survives, a noise
   complaint doesn't. Locations are block-level as published by the source. The layer itself never
@@ -209,12 +199,24 @@
   background check finds a fresh, serious 911 call within a few blocks. Apps built on alarm have
   their place; this isn't one of them. SafeRoute's job is the walk home — the same data, in a
   register you can actually use to make a decision.</p>
+  </details>
+
+  <h2>Cities without a live layer</h2>
+  <details class="more"><summary>Six cities, and why not</summary>
+  <p>A city joins when its feed passes three tests, measured live — fresh enough to mean
+  "tonight", geolocated, and classifiable so dispatch noise (alarms, traffic stops, welfare
+  checks) can be filtered out rather than dressed up as crime. Most cities fail on the second.</p>
+  <div class="coming">
+    <span><b>Dallas, Los Angeles &amp; Baltimore</b> — feeds are live, but publish no coordinates</span>
+    <span><b>New York</b> — dispatch data publishes quarterly</span>
+    <span><b>Kansas City</b> — runs about two weeks behind</span>
+    <span><b>Chicago</b> — no public dispatch feed at all</span>
+  </div>
+  </details>
 
   <div class="cta">
     <h2>The same night, in your pocket</h2>
-    <p>The SafeRoute app shows this view for wherever you're standing — plus the safety index,
-    how much of each walking route is mapped as lit, and the nearest hospitals and police
-    stations. Free, no account.</p>
+    <p>This view for wherever you’re standing. Free, no account.</p>
     <a class="btn btn-fill" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-tonight&mt=8">Get SafeRoute on the App&nbsp;Store</a>
   </div>
 </div></main>

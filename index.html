@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SafeRoute — See your street before you walk it</title>
-<meta name="description" content="Official police and dispatch data for the UK, 26 US cities, Canada and Mexico City: score any address, plan walks by reported incidents, see 911 calls and street cameras.">
+<title>SafeRoute — See the street lights on your walk</title>
+<meta name="description" content="See where street lights are on record along your walk, and check any address against official police data. UK, 26 US cities, Toronto, Vancouver and Mexico City.">
 <link rel="canonical" href="https://safe-route.app/">
 <meta name="apple-itunes-app" content="app-id=6768244297">
 <meta name="theme-color" content="#0A0D12">
 
 <meta property="og:url" content="https://safe-route.app/">
-<meta property="og:title" content="SafeRoute — See your street before you walk it">
-<meta property="og:description" content="Check any address against official police and dispatch data, plan a route scored street by street, and see recent 911 calls and street cameras. UK · US · Canada · Mexico.">
+<meta property="og:title" content="SafeRoute — See the street lights on your walk">
+<meta property="og:description" content="See where street lights are on record along your walk, and check any address against official police data. UK · US · Canada · Mexico.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://safe-route.app/assets/og-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -55,9 +55,9 @@
   .check input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--text);
                font-family:var(--sans);font-size:1rem;padding:15px 17px}
   .check input::placeholder{color:var(--text-3)}
-  .check button{border:none;background:var(--teal);color:#04231E;font-weight:680;font-size:0.9375rem;
+  .check button{border:none;border-left:1px solid var(--line-2);background:transparent;color:var(--teal);font-weight:640;font-size:0.9375rem;
                 padding:0 22px;cursor:pointer;transition:.15s}
-  .check button:hover{background:#5CE8D2}
+  .check button:hover{background:rgba(63,217,192,.08)}
   .hero-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 14px}
   .appstore{display:inline-flex;align-items:center;gap:10px;background:var(--surface);
             border:1px solid var(--line-2);border-radius:11px;padding:9px 17px 9px 14px;transition:.16s}
@@ -86,13 +86,6 @@
             font-family:var(--mono);font-size:0.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
   .strip-in b{color:var(--text-2);font-weight:500}
 
-  /* ---------- coverage ---------- */
-  .cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:22px}
-  .cov-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
-  .cov-item h3{font-size:1rem;margin-bottom:4px}
-  .cov-item .n{font-family:var(--mono);font-size:0.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:12px}
-  .cov-item p{font-size:0.875rem;color:var(--text-3);line-height:1.65}
-
   /* ---------- lookup ---------- */
   .lookup-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;
               padding:clamp(16px,3vw,32px);margin-top:22px}
@@ -106,6 +99,7 @@
   #hl-out li a:hover{border-color:var(--teal)}
   .lk-where{color:var(--text-3);font-size:0.8438rem}
   .lk-score{font-family:var(--mono);font-size:0.875rem;font-weight:600;flex:none}
+  .lookup-note:empty{display:none}
   .lookup-note{font-family:var(--mono);font-size:0.75rem;color:var(--text-3);margin-top:14px;line-height:1.7}
   .citylinks{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
   .citylinks a{font-size:0.875rem;padding:8px 14px;border:1px solid var(--line-2);border-radius:999px;
@@ -129,11 +123,10 @@
 
   .check button{white-space:nowrap}
   @media(max-width:420px){.check button{padding:0 14px}.check input{padding:15px 12px}}
-  .walkbtn{display:flex;flex-direction:column;gap:2px;max-width:480px;margin-top:10px;padding:13px 17px;border:1px solid var(--teal);border-radius:12px;color:var(--text);text-decoration:none}
-  .walkbtn:hover{background:rgba(63,217,192,.08)}
-  .walkbtn b{font-size:1.0625rem;color:var(--teal)}
-  .walkbtn b::after{content:" →"}
-  .walkbtn span{font-size:.9375rem;line-height:1.4;color:var(--text-2)}
+  /* The first of the two buttons, so it is the filled one. */
+  .walkbtn{display:flex;align-items:center;justify-content:center;max-width:480px;min-height:52px;margin-bottom:10px;border-radius:12px;
+           background:var(--teal);color:#04231E;font-weight:680;font-size:1.0625rem;transition:.15s}
+  .walkbtn:hover{background:#5CE8D2}
   .noiphone{font-size:.9375rem;line-height:1.5;color:var(--text-2);max-width:480px}
   .links{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
   .links a{display:block;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none}
@@ -171,11 +164,9 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <h1 class="h1-hero">See your street<br><span class="grad">before you walk it.</span></h1>
-        <p class="lede">
-          Official police data for most of the UK, 26 US cities, Toronto, Vancouver and
-          Mexico City, and a preview of your walk at night. Free, no account, no ads.
-        </p>
+        <h1 class="h1-hero">See the street lights<br><span class="grad">on your walk.</span></h1>
+        <p class="lede">Lighting records vary by city. We show you where we have none.</p>
+        <a class="walkbtn" href="/walk-preview/">Preview a walk</a>
         <form class="check" action="/check/"
               onsubmit="location.href='/check/#q='+encodeURIComponent(this.q.value.trim());return false">
           <input name="q" type="search" autocomplete="off" spellcheck="false" required
@@ -183,7 +174,6 @@
                  aria-label="Check an address">
           <button type="submit">Check an address</button>
         </form>
-        <a class="walkbtn" href="/walk-preview/"><b>Preview a walk</b><span>Time, sunset, mapped lighting and, in many cities, late-night reports near it</span></a>
         <div class="hero-cta">
           <a class="appstore" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-home&mt=8">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.5c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.15-2.8.85-3.5.85s-1.85-.83-3-.81c-1.55.02-3 .9-3.8 2.28-1.62 2.82-.41 7 1.17 9.28.77 1.12 1.69 2.38 2.9 2.33 1.16-.05 1.6-.75 3-.75s1.8.75 3.03.72c1.25-.02 2.04-1.14 2.8-2.26.88-1.3 1.24-2.56 1.26-2.62-.03-.01-2.42-.93-2.44-3.68M14.9 5.2c.63-.77 1.05-1.83.94-2.9-.9.04-2 .6-2.65 1.36-.58.68-1.09 1.77-.95 2.81 1.01.08 2.03-.51 2.66-1.27"/></svg>
@@ -191,7 +181,7 @@
           </a>
           <p class="fineprint">Free · iPhone, iPad, Apple&nbsp;Watch · Requires iOS 16.4+</p>
         </div>
-        <p class="noiphone">No iPhone? Both tools above work in any browser, on Android and computers too.</p>
+        <p class="noiphone">No iPhone? Both tools work in any browser.</p>
       </div>
 
       <div class="phones">
@@ -208,9 +198,8 @@
 
 <div class="strip">
   <div class="wrap"><div class="strip-in">
-    <span><b data-fact="areas">2,575</b> neighborhood reports</span>
-    <span><b>Official</b> data only</span>
-    <span><b>No</b> accounts · <b>no</b> ads · <b>no</b> cookies</span>
+    <span><b>Official</b> police data</span>
+    <span><b>No</b> account, ads or cookies</span>
   </div></div>
 </div>
 
@@ -219,10 +208,10 @@
   <div class="wrap">
     <h2>More in your browser</h2>
     <div class="links">
-      <a href="/safety/"><h3>Neighborhood reports</h3><p><span data-fact="areas">2,575</span> pages across <span data-fact="cities">26</span> cities: what gets reported and, where the data includes times, when.</p></a>
-      <a href="/tonight/"><h3>Tonight</h3><p>What police were sent to over the last day to the last week, in the US cities that publish it.</p></a>
-      <!-- The count and the places are schools/data/tiles/index.json's own,
-             copied by tools/sync-site-facts.mjs. "Where the map has one":
+      <a href="/safety/"><h3>Neighborhood reports</h3><p><span data-fact="areas">2,575</span> areas in <span data-fact="cities">26</span> cities.</p></a>
+      <a href="/tonight/"><h3>Tonight</h3><p>Recent police calls in seven US cities.</p></a>
+      <!-- The count is schools/data/tiles/index.json's own, copied by
+             tools/sync-site-facts.mjs. Inspections and ratings on the map:
              Ofsted (England's state schools), ETI (Northern Ireland) and, for
              US states, only Connecticut and Washington, the states that
              explicitly allow reuse (tools/schools/licence.mjs). The 15 other
@@ -230,7 +219,7 @@
              Wales (Estyn) and private schools in England and Northern Ireland
              have none on the map; Missouri, Minnesota, Ontario, British
              Columbia and Mexico publish none. -->
-      <a href="/check/?schools"><h3>Schools</h3><p><span data-fact="schools">50,504</span> schools in <span data-fact="schools-where">England, Wales, Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City</span>.</p></a>
+      <a href="/check/?schools"><h3>Schools</h3><p><span data-fact="schools">50,504</span> schools on the map.</p></a>
       <a href="/check/?prices"><h3>Home values</h3><p>Official figures by area, each with its source and date.</p></a>
     </div>
 
@@ -242,7 +231,7 @@
              aria-label="Search neighborhoods in the SafeRoute safety index"
              placeholder="Try Harlem, Brixton, Hyde Park…">
       <ul id="hl-out"></ul>
-      <p class="lookup-note" id="hl-note" role="status"><span data-fact="areas">2,575</span> areas across <span data-fact="cities">26</span> cities — try a neighborhood, ward or borough.</p>
+      <p class="lookup-note" id="hl-note" role="status"></p>
       <div class="citylinks">
         <a href="/safety/london/">London <b data-fact="city:london">248</b></a>
         <a href="/safety/new-york/">New York <b data-fact="city:new-york">197</b></a>
@@ -264,15 +253,15 @@
      /whats-new/; change them there first. -->
 <section class="sec" id="app">
   <div class="wrap">
-    <h2>The app, for the walk itself</h2>
+    <h2>The app</h2>
     <ul class="plain">
-      <li><b>Compare walks.</b> See the reported incidents and mapped lighting on each before you pick.</li>
+      <li><b>Compare walks</b> by reported incidents and mapped lighting.</li>
       <li><b>Directions</b> on iPhone, iPad and Apple&nbsp;Watch.</li>
-      <li><b>Share your walk</b> with a live link, so someone can watch you get home.</li>
-      <li><b>Help.</b> Your local emergency number, and the nearest hospital, police station or 24-hour shop.</li>
-      <li><b>Recent 911 calls and street cameras</b> in the cities that publish them.</li>
+      <li><b>Share your walk</b> with a live link.</li>
+      <li><b>Help:</b> your emergency number, and the nearest hospital, police station or 24-hour shop.</li>
+      <li><b>Recent 911 calls and street cameras,</b> where they’re published.</li>
     </ul>
-    <p style="margin-top:22px"><a class="btn btn-sm btn-ghost" href="/whats-new/">How it all works, and what’s new →</a></p>
+    <p style="margin-top:22px"><a class="btn btn-sm btn-ghost" href="/whats-new/">What’s new →</a></p>
   </div>
 </section>
 
@@ -281,12 +270,12 @@
   <div class="wrap">
     <h2>What it can’t tell you</h2>
     <ul class="plain">
-      <li><b>No data doesn’t mean no crime.</b> If a police force publishes nothing, or a feed fails, we say so.</li>
-      <li><b>Counts cover different periods.</b> Every page says what period its counts cover: one month in the UK, up to a year in most US cities.</li>
-      <li><b>Not every crime is reported,</b> and busy places report more. Compare places in the same city only.</li>
+      <li><b>No data doesn’t mean no crime.</b></li>
+      <li><b>Not every crime is reported,</b> and busy places report more. Compare within one city only.</li>
+      <li>Every page says what period its counts cover: a month in the UK, longer in most cities.</li>
     </ul>
-    <p class="lede" style="margin-top:18px;font-size:1rem">Privacy: no account and no cookies, and we don’t log your IP address. Visits are counted without them, and you can <a href="/privacy-choices/">switch that off here</a>.
-      <a href="/transparency/">See how good each city’s data is</a>.</p>
+    <p style="margin-top:18px"><a href="/transparency/">How good is each city’s data?</a></p>
+    <p style="margin-top:12px;color:var(--text-2);max-width:66ch"><b>Privacy:</b> no account, no cookies, and we don’t log your IP address. We count visits; <a href="/privacy-choices/">switch that off</a>.</p>
   </div>
 </section>
 
@@ -294,28 +283,12 @@
 <section class="sec" id="coverage">
   <div class="wrap">
     <h2>Where it works</h2>
-    <div class="cov">
-      <div class="cov-item">
-        <div class="n">United Kingdom</div>
-        <h3>Most of the UK</h3>
-        <p>England, Wales &amp; Northern Ireland via data.police.uk — every local force that publishes street-level crime, which is all but Greater Manchester. Scotland doesn't publish. Plus TfL street cameras across London.</p>
-      </div>
-      <div class="cov-item">
-        <div class="n">United States · 26 cities</div>
-        <h3>Coast to coast</h3>
-        <p>New York · Los Angeles · Chicago · Houston · Dallas · Fort Worth · Philadelphia · San Diego · San Francisco · Washington D.C. · Boston · Seattle · Denver · Detroit · Baltimore · Las Vegas · Memphis · Nashville · Charlotte · Minneapolis · Cleveland · Kansas City · New Orleans · Tucson · Long Beach · Hartford</p>
-      </div>
-      <div class="cov-item">
-        <div class="n">Canada</div>
-        <h3>Toronto &amp; Vancouver</h3>
-        <p>Toronto Police Service and Vancouver Police open data — with Toronto and Vancouver city traffic cameras in the app.</p>
-      </div>
-      <div class="cov-item">
-        <div class="n">Mexico</div>
-        <h3>Mexico City</h3>
-        <p>FGJ investigation-folder data for all 16 alcaldías, served through the open Hoyo de Crimen API.</p>
-      </div>
-    </div>
+    <ul class="plain">
+      <li><b>UK:</b> England, Wales and Northern Ireland, except Greater Manchester. Scotland doesn’t publish.</li>
+      <li><details class="more"><summary>26 US cities</summary><p>New York · Los Angeles · Chicago · Houston · Dallas · Fort Worth · Philadelphia · San Diego · San Francisco · Washington D.C. · Boston · Seattle · Denver · Detroit · Baltimore · Las Vegas · Memphis · Nashville · Charlotte · Minneapolis · Cleveland · Kansas City · New Orleans · Tucson · Long Beach · Hartford</p></details></li>
+      <li><b>Canada:</b> Toronto and Vancouver.</li>
+      <li><b>Mexico:</b> Mexico City.</li>
+    </ul>
   </div>
 </section>
 
@@ -332,8 +305,7 @@
           </svg>
           <b>SAFEROUTE</b>
         </a>
-        <p class="fdesc">Crime-aware walking navigation for the United Kingdom,
-          US cities, Canada and Mexico City. Built for the walk home.</p>
+        <p class="fdesc">Built for the walk home.</p>
       </div>
       <div class="fcol">
         <h2>Product</h2>

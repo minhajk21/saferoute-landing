@@ -13,9 +13,9 @@ const HOME = read('index.html'), NEW = read('whats-new/index.html'), LOST = read
 const main = html => html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(/<!--[\s\S]*?-->/g, '');
 const words = html => main(html).replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
 
-test('the homepage is short, and starts with an address and a walk', () => {
-  assert.ok(words(HOME) < 900, `${words(HOME)} words`);
-  const m = main(HOME), order = ['<h1', 'action="/check/"', 'href="/walk-preview/"', 'apps.apple.com', 'No iPhone?', '<h2'].map(s => m.indexOf(s));
+test('the homepage is short, and leads with street lights: a walk, then an address', () => {
+  assert.ok(words(HOME) < 400, `${words(HOME)} words`);
+  const m = main(HOME), order = ['<h1', 'street lights', 'Lighting records vary by city. We show you where we have none.', 'href="/walk-preview/"', 'action="/check/"', 'apps.apple.com', 'No iPhone?', '<h2'].map(s => m.indexOf(s));
   assert.ok(order.every((x, i) => x > 0 && (!i || x > order[i - 1])), String(order));
   assert.doesNotMatch(m, /Version 1\.\d|New in 1\.|Since 1\.|Correction,/);
 });

@@ -228,7 +228,6 @@
   /* Fingers: 44px to hit. The look stays the same where only the box grows. */
   @media(pointer:coarse){
     .mapbtn,.chip,.btn-sch,.publink,.nbr,main .cta,.cov-more summary,.schbar .seg button,.schbar select{min-height:44px}
-    .cov-more summary{display:flex;align-items:center}
     main .cta{display:inline-flex;align-items:center;justify-content:center}
     .linkbtn,.view > .linkbtn,.back{padding:13px 0;margin-top:0}
     section>.ext{padding:12px 0;margin-top:0}
@@ -341,7 +340,7 @@
      wall, and a closed <details> takes its buttons out of the tab order.
      They stay in the DOM, so the map's coverage dots are still built from
      them. */
-  .cov-more summary{display:block;width:max-content;max-width:100%;cursor:pointer;font-family:var(--mono);font-size:0.75rem;letter-spacing:.07em;text-transform:uppercase;
+  .cov-more summary{display:flex;align-items:center;width:max-content;max-width:100%;cursor:pointer;font-family:var(--mono);font-size:0.75rem;letter-spacing:.07em;text-transform:uppercase;
     color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:4px 11px;list-style:none;margin-top:3px}
   .cov-more summary::-webkit-details-marker{display:none}
   /* The glyph is decoration ('/ ""' is its empty alt text), so the summary is
@@ -619,7 +618,7 @@
       <h1>How safe is any address?</h1>
       <button type="button" id="about" class="about" aria-controls="lead" aria-expanded="true" hidden>About</button>
     </div>
-    <p class="lead" id="lead">Type a street, neighborhood or landmark to get its SafeRoute safety index — scored 0–100 from official police data. No data for a place doesn’t mean it is safe.</p>
+    <p class="lead" id="lead">A 0–100 safety index from official police data. No data doesn’t mean safe.</p>
     <div class="search" role="search">
       <div class="search-row">
         <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search any address or place" aria-label="Search an address or neighborhood"
@@ -702,23 +701,24 @@
           <li style="--c:var(--band-moderate)"><b>50–74</b>Moderate</li>
           <li style="--c:var(--band-low)"><b>75–100</b>Low risk</li>
         </ul>
-        <p class="meta">Each place is scored for the 1&nbsp;km (0.6&nbsp;mile) around it, by the same engine behind the app's walking routes. A higher score means fewer reports, with serious crimes counting more. Compare places in the same city only: each US, Canadian and Mexican city has its own scale. In the UK, London, the West Midlands, Merseyside, West Yorkshire, South Wales, and Avon and Somerset do too. Other UK police areas use the one set for inner London, so most places there read better than they would against their own area.</p>
+        <p class="meta">Higher means fewer reports. Compare within one city only.</p>
+        <details class="cov-more"><summary>How it’s scored</summary><p class="meta">Each place is scored for the 1&nbsp;km (0.6&nbsp;mile) around it. Serious crimes count more. Each US, Canadian and Mexican city has its own scale. In the UK, London, the West Midlands, Merseyside, West Yorkshire, South Wales, and Avon and Somerset do too. Other UK police areas use the one set for inner London, so most places there read better than they would against their own area.</p></details>
         <!-- Not "the same score": routes are ranked on crime exposure along the
              path, not on this 1 km area index. What they share is the crime
              data and its severity weights (backend routing.js). -->
-        <a class="ext" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-empty&mt=8">The app's walking routes use the same crime data. Get the iPhone app →</a>
-        <a class="ext" href="/walk-preview/">Or preview a walk in your browser →</a>
+        <a class="ext" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-check-empty&mt=8">Get the iPhone app →</a>
+        <a class="ext" style="margin-left:14px" href="/walk-preview/">Preview a walk →</a>
       </section>
       <section>
         <h2 class="h3">On the map</h2>
         <div class="hexkey" aria-hidden="true"><span class="grad"></span><span class="ends"><span>Fewer reports</span><span>More</span></span></div>
-        <p class="meta hexnote">Each hexagon is about 180&nbsp;m (600&nbsp;ft) across. Brighter means more reports, with serious crimes counting more. Choose one to see what was reported there.</p>
+        <p class="meta hexnote">Choose a hexagon, about 180&nbsp;m (600&nbsp;ft) across, for its reports.</p>
         <ul class="key">
-          <li><svg viewBox="0 0 30 18" aria-hidden="true"><circle cx="15" cy="9" r="7.5" fill="none" stroke="#1E9E8C" stroke-width="1.4" stroke-dasharray="3 3"/><circle cx="15" cy="9" r="2.6" fill="#3FD9C0" stroke="#04231E" stroke-width="1"/></svg>The address, and the 1&nbsp;km its score covers</li>
+          <li><svg viewBox="0 0 30 18" aria-hidden="true"><circle cx="15" cy="9" r="7.5" fill="none" stroke="#1E9E8C" stroke-width="1.4" stroke-dasharray="3 3"/><circle cx="15" cy="9" r="2.6" fill="#3FD9C0" stroke="#04231E" stroke-width="1"/></svg>The address and its 1&nbsp;km</li>
           <!-- "Recent", not a fixed window: each city's feed has its own (a
                day in San Francisco, a week in Seattle), and the report names
                it (windowLabel). -->
-          <li><span class="cam" aria-hidden="true">📷 <span style="color:#FF5A4D">●</span></span>Street cameras and recent 911 calls, where a city publishes them</li>
+          <li><span class="cam" aria-hidden="true">📷 <span style="color:#FF5A4D">●</span></span>Street cameras and recent 911 calls, where published</li>
         </ul>
       </section>
       <section id="secSchools">
@@ -734,7 +734,7 @@
              reuse (tools/schools/licence.mjs). In the other US states, the
              pane names what the state publishes and links to the state's own
              site. Missouri and Minnesota publish none. -->
-        <p class="meta">Switch on <b>Schools</b> to see the state and private schools near an address — <span data-fact="schools">50,504</span> of them in <span data-fact="schools-where">England, Wales, Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City</span> — with stage and size where published and, where the map has one, the official inspection or rating in its own words. A US state's rating is shown only where the state explicitly allows its reuse; in the other US states that publish one, the school's details name it and link to the state's own site. Ratings are never compared across states or countries.</p>
+        <details class="cov-more"><summary>What’s shown</summary><p class="meta">Switch on <b>Schools</b> to see the state and private schools near an address — <span data-fact="schools">50,504</span> of them in <span data-fact="schools-where">England, Wales, Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City</span> — with stage and size where published and, where the map has one, the official inspection or rating in its own words. A US state's rating is shown only where the state explicitly allows its reuse; in the other US states that publish one, the school's details name it and link to the state's own site. Ratings are never compared across states or countries.</p></details>
         <p class="meta sch-hint"><span class="sch-start">Starting in central London. </span>Search an address to see the schools around it, and click a pin for its details. Pin colour is the stage, never a rating; hollow pins are private.</p>
         <button type="button" class="btn-sch" id="schOpen"><i></i><span>Show schools</span></button>
         <!-- Every source, its vintage and licence, and how many schools it
@@ -750,7 +750,7 @@
              index.json's own "where" (data-fact, like schools-where). Colours
              are city- or region-relative, like the safety index, and are never
              compared across places. -->
-        <p class="meta">Switch on <b>Prices</b> to shade official statistical areas by their median home value or sale price, from official statistics or official records of sales — in <span data-fact="prices-where">England, Wales and Northern Ireland; 26 US cities; Toronto and Vancouver</span> — with colours that compare places within one city or region only.</p>
+        <details class="cov-more"><summary>What’s shown</summary><p class="meta">Switch on <b>Prices</b> to shade official statistical areas by their median home value or sale price, from official statistics or official records of sales — in <span data-fact="prices-where">England, Wales and Northern Ireland; 26 US cities; Toronto and Vancouver</span> — with colours that compare places within one city or region only.</p></details>
         <p class="meta pr-hint"><span class="pr-start"></span>Click an area for its figure, its period and count, and its source.</p>
         <button type="button" class="btn-sch pr" id="prOpen"><i></i><span>Show home values</span></button>
         <!-- Every source, its period, licence and area count, from index.json
@@ -769,7 +769,7 @@
              render()). -->
         <dl class="cov" id="cov">
           <dt>UK</dt>
-          <dd>Most of England, Wales and Northern Ireland — for example
+          <dd><details class="cov-more"><summary>Most of England, Wales and Northern Ireland</summary>
             <button type="button" data-lat="51.5074" data-lng="-0.1278" data-country="United Kingdom">London</button> ·
             <button type="button" data-lat="52.4796" data-lng="-1.9026" data-country="United Kingdom">Birmingham</button> ·
             <button type="button" data-lat="53.7997" data-lng="-1.5492" data-country="United Kingdom">Leeds</button> ·
@@ -782,9 +782,9 @@
             <button type="button" data-lat="50.9097" data-lng="-1.4044" data-country="United Kingdom">Southampton</button> ·
             <button type="button" data-lat="50.8225" data-lng="-0.1372" data-country="United Kingdom">Brighton</button> ·
             <button type="button" data-lat="54.5973" data-lng="-5.9301" data-country="United Kingdom">Belfast</button>.
-            Scotland doesn't publish street-level crime. Most other police forces do, but not all.</dd>
+            Scotland doesn't publish street-level crime. Most other police forces do, but not all.</details></dd>
           <dt>US · 26 cities</dt>
-          <dd><details class="cov-more"><summary>Which 26 US cities</summary>
+          <dd><details class="cov-more"><summary>All 26</summary>
             <button type="button" data-lat="40.7549" data-lng="-73.984" data-country="United States">New York</button> ·
             <button type="button" data-lat="34.049" data-lng="-118.25" data-country="United States">Los Angeles</button> ·
             <button type="button" data-lat="41.8786" data-lng="-87.6298" data-country="United States">Chicago</button> ·
@@ -817,15 +817,15 @@
           <dt>Mexico</dt>
           <dd><button type="button" data-lat="19.4326" data-lng="-99.1332" data-country="Mexico">Mexico City</button></dd>
         </dl>
-        <p class="src">Each name here, and each teal dot on the zoomed-out map, opens a report on that city's centre.</p>
-        <a class="ext" href="/safety/">Read <span data-fact="areas">2,575</span> neighborhood reports across <span data-fact="cities">26</span> cities →</a>
+        <p class="src">Choose a city, here or on the map, for its report.</p>
+        <a class="ext" href="/safety/"><span data-fact="areas">2,575</span> neighborhood reports →</a>
       </section>
     </div>
     <div id="schview" class="view off" aria-live="polite"></div>
     <div id="prview" class="view off"></div>
 
     <footer class="colophon">
-      <p>Crime data from official police / open-data sources. Informational only. Don’t compare a score with one from another city or police area.</p>
+      <p>Crime data from official police / open-data sources. Informational only.</p>
       <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/">Safety index</a></li>
 <li><a href="/check/">Map</a></li>
@@ -3621,7 +3621,7 @@ async function lookup(lat, lng, name, address, opts = {}){
   try{
     flyTo(lat,lng); moved = true;
     const r = await fetch(`${API}/public/area?lat=${lat}&lng=${lng}`);
-    if(r.status===429){ panel.innerHTML=`<p class="note">You're checking a lot of places quickly — give it a few seconds and try again.</p>`; sayResult('Too many checks at once. Wait a few seconds, then try again.'); syncBack(); return; }
+    if(r.status===429){ panel.innerHTML=`<p class="note">That's a lot of places at once. Try again in a few seconds.</p>`; sayResult('Too many checks at once. Wait a few seconds, then try again.'); syncBack(); return; }
     const d = await readArea(r);
     if(reqId!==lastReqId) return; // a newer search superseded this
     lastCenter=[lat,lng]; lastName=name; // so a later pan compares/labels correctly
@@ -3677,8 +3677,8 @@ function render(d, name, address, from){
     const retry = d.retryable !== false;
     panel.innerHTML = `${title}
       <p class="note">${retry
-        ? `Couldn't load crime data for this spot right now — try again in a moment.`
-        : `Couldn't load all the crime reported around this spot: there is more than SafeRoute can fetch at once, and a partial count would read safer than it is, so there is no score here.`}</p>
+        ? `Couldn't load crime data here. Try again in a moment.`
+        : `There’s more crime reported here than SafeRoute can load at once. A partial count would read safer than it is, so there’s no score.`}</p>
       ${retry ? `<button type="button" class="linkbtn" id="retryArea">Try again</button>` : ''}`;
     const at = Number.isFinite(d.lat) && Number.isFinite(d.lng) ? [d.lat, d.lng] : lastCenter;
     if(at) $('#retryArea')?.addEventListener('click', ()=>lookup(at[0], at[1], name, address, { src:from.src }));
@@ -3711,7 +3711,7 @@ function render(d, name, address, from){
       <span class="score" style="color:var(--band-${b})">${d.safetyScore}<span class="of">\u002F100</span></span>
       <span class="band ${b}">${BAND[b]}</span>
     </div>
-    <div class="meta"><b>${fmt(d.totalIncidents)}</b> ${isCalls(d) ? 'crime-related 911 calls police were sent to' : 'incidents reported to police'} within 1&nbsp;km${span?` over ${span}${d.crimeDate?` to ${monthName(d.crimeDate)}`:''}`:d.crimeDate?` in the data through ${monthName(d.crimeDate)}`:''}${inMiles(d.region) ? ' (1&nbsp;km is about 0.6&nbsp;mile)' : ''}. ${isCalls(d) ? 'A call is not a confirmed crime. ' : ''}A higher score means fewer ${isCalls(d) ? 'calls' : 'reports'}, with serious crimes counting more. ${realTimes&&d.safetyScoreNow!=null&&d.safetyScoreNow!==d.safetyScore?`Right now it reads <b>${d.safetyScoreNow}</b>.`:''}</div>
+    <div class="meta"><b>${fmt(d.totalIncidents)}</b> ${isCalls(d) ? 'crime-related 911 calls police were sent to' : 'incidents reported to police'} within 1&nbsp;km${span?` over ${span}${d.crimeDate?` to ${monthName(d.crimeDate)}`:''}`:d.crimeDate?` in the data through ${monthName(d.crimeDate)}`:''}. ${isCalls(d) ? 'A call is not a confirmed crime. ' : ''}${realTimes&&d.safetyScoreNow!=null&&d.safetyScoreNow!==d.safetyScore?`Right now it reads <b>${d.safetyScoreNow}</b>.`:''}</div>
     <p class="tiny scalenote">${scaleNote(d)}</p>
     <div id="pub"></div>
     <div id="nearby"></div>
@@ -3743,11 +3743,11 @@ const forceName = slug => String(slug||'').split('-').filter(Boolean).map(w => [
 function scaleNote(d){
   if(d.region !== 'uk'){
     const city = SRPlaces.AREAS[d.region]?.[0];
-    return `Scores are set for each city on its own, so compare this only with other places in ${city ? esc(city === 'Washington' ? 'Washington, DC' : city) : 'the same city'}.`;
+    return `Higher means fewer ${isCalls(d) ? 'calls' : 'reports'}. Compare only with other places in ${city ? esc(city === 'Washington' ? 'Washington, DC' : city) : 'the same city'}.`;
   }
   const own = Object.hasOwn(UK_OWN_SCALE, d.policeForce||'') ? UK_OWN_SCALE[d.policeForce] : null;
-  if(own) return `Compare this only with other places in ${own}, which has its own scale.`;
-  return `${d.policeForce ? `The ${esc(forceName(d.policeForce))} police area` : 'This police area'} has no scale of its own yet. This score uses the one set for inner London, so most places here read better than they would against their own area. Don’t compare it with another police area.`;
+  if(own) return `Higher means fewer reports. Compare only with other places in ${own}, which has its own scale.`;
+  return `${d.policeForce ? `The ${esc(forceName(d.policeForce))} police area` : 'This police area'} has no scale of its own yet, so this uses the one for inner London. Most places here read better than they would on their own scale. Don’t compare it with another police area.`;
 }
 // The five most common kinds, always robbery and sexual offences too, and the
 // rest as one line, so the list adds up to the total above it.
@@ -3760,13 +3760,13 @@ function mixRows(d){
 }
 const PATROL = ['drugs', 'possession-of-weapons', 'public-order'];
 const patrolNote = d => (d.breakdown||[]).some(c=>PATROL.includes(c.category) && c.count>0)
-  ? '<p class="tiny">Drug, weapon and public-order figures partly show where police patrol, not only where these things happen.</p>' : '';
+  ? '<p class="tiny">Drug, weapon and public-order figures partly show where police patrol.</p>' : '';
 // Shares, not counts: serious crimes weigh more in them.
 function todHtml(tod, calls){
   const total = tod.reduce((n,x)=>n+x,0)||1, pct = x => { const p=Math.round(x/total*100); return x>0 && p===0 ? '<1%' : p+'%'; };
   const max = Math.max(...tod), eve = tod[1]+tod[4], night = tod[2]+tod[5], p = x => `about ${pct(x)}`;
   return `<div class="todwrap" aria-hidden="true">${[['Weekdays',tod.slice(0,3)],['Weekends',tod.slice(3,6)]].map(g=>`<div class="todgrp"><div class="tod">${g[1].map(v=>`<div class="tb"><span>${pct(v)}</span><div class="b" style="height:${Math.max(3,Math.round(v/max*50))}px"></div></div>`).join('')}</div><div class="tod-x">${TOD3.map(t=>`<span>${t}</span>`).join('')}</div><div class="todlbl">${g[0]}</div></div>`).join('')}</div>`
-    + `<p class="tiny">Evenings (6 p.m. to midnight) have ${p(eve)} of the ${calls ? 'calls' : 'total'}, and nights (midnight to 6 a.m.) ${p(night)}. “Day” is 12 hours long, the other two are 6. Serious crimes count more in these shares.</p>`;
+    + `<p class="tiny">Evenings (6 p.m. to midnight) have ${p(eve)} of the ${calls ? 'calls' : 'total'}, nights (midnight to 6 a.m.) ${p(night)}. “Day” is 12 hours long, the others 6. Serious crimes count more.</p>`;
 }
 // No crime data here. Why, as far as the answer says, and that a gap in the
 // data is not good news. The police force's name comes from the answer itself,
@@ -3786,7 +3786,7 @@ function resultSentence(d, name){
 // The walk preview works wherever the UK does, crime data or not: it gives the
 // time, today's sunset and the lighting that is mapped.
 function uncoveredHtml(d, from){
-  return `<p class="note">${uncoveredWhy(d, from)} <b>No data doesn’t mean it’s safe.</b> It means we can’t say. <a href="/transparency/">Where our data comes from</a></p>
+  return `<p class="note">${uncoveredWhy(d, from)} <b>No data doesn’t mean it’s safe.</b> <a href="/transparency/">Where our data comes from</a></p>
       <div id="layersHere"></div>
       ${d.policeForce ? `<a class="cta" href="${walkHref(from)}">Preview a walk here: time, sunset, lighting</a>` : ''}`;
 }

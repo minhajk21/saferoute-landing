@@ -124,6 +124,8 @@
   .card .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:15px;
             background:rgba(63,217,192,.11);color:var(--teal)}
   .card h3{margin-bottom:8px}
+  .notes{margin-top:22px;max-width:70ch}
+  .notes p{margin-top:12px;font-size:0.9375rem;line-height:1.6;color:var(--text-2)}
   .card p{color:var(--text-2);font-size:0.9688rem}
   /* Cards that go somewhere. The .card hover lift already reads as clickable,
      so a card that is NOT a link was the odd one out — these are. */
@@ -225,8 +227,7 @@
 <section class="hero" style="padding-bottom:0">
   <div class="wrap">
     <h1>What the app does, and what’s new</h1>
-    <p class="lede">The newest version first, then how each part of the iPhone, iPad and Apple&nbsp;Watch app works.
-      The <a href="/check/">Map</a> and the <a href="/walk-preview/">walk preview</a> need no app.</p>
+    <p class="lede">Newest first. The <a href="/check/">Map</a> and the <a href="/walk-preview/">walk preview</a> need no app.</p>
   </div>
 </section>
 
@@ -261,36 +262,38 @@
     <div class="reveal" style="max-width:62ch">
       <div class="eyebrow">New in 1.4.4</div>
       <h2>Plainer about permissions.</h2>
-      <p class="lede" style="margin-top:18px">
-        Turning on alerts now asks for one permission at a time, and
-        SafeRoute says when your location is off or approximate, and what
-        you can still do.
-      </p>
+      <p class="lede" style="margin-top:18px">One permission at a time, and a plain word when your location is off or approximate.</p>
     </div>
     <div class="cards">
       <div class="card reveal" style="--i:0">
         <h3>Alerts that say what they need</h3>
-        <p>iOS first asks whether SafeRoute can send you notifications. If you allow them, Area heads-up explains that alerts work in the background only with location set to Always, and iOS asks for that once. If notifications or Precise Location are off, or Area heads-up lacks the location access it needs, SafeRoute says so, with a way into Settings, and you can hide the warning on Nearby until that changes. Area heads-up notifications now arrive quietly, without lighting up your screen.</p>
+        <p>One permission at a time. Area heads-up arrives quietly.</p>
       </div>
       <div class="card reveal" style="--i:1">
         <h3>Location off or approximate</h3>
-        <p>With location off, Nearby opens on a card that lets you search for any place by name, and checks your area once you turn location on in Settings. With Precise Location off, the score for your area says it's for an approximate location, and offers to ask iOS to let SafeRoute use your precise location for now. Alerts say they need precise location, and Fresh incident nearby no longer checks for incidents without it.</p>
+        <p>SafeRoute says so, and you can still search for any place.</p>
       </div>
       <div class="card reveal" style="--i:2">
         <h3>Tap the widget to check again</h3>
-        <p>Tapping the Area Safety widget, in any size, now opens Nearby and checks where you are. When the last location SafeRoute recorded is more than a day old, the widget says “Tap to check again” where there's room.</p>
+        <p>It opens Nearby and checks where you are.</p>
       </div>
     </div>
-    <p class="also-new reveal">
-      Also in 1.4.4: under the score for a place you chose, “Plan a walk
+    <details class="more notes"><summary>Full notes</summary>
+      <p>Turning on alerts now asks for one permission at a time, and
+        SafeRoute says when your location is off or approximate, and what
+        you can still do.</p>
+      <p><b>Alerts that say what they need.</b> iOS first asks whether SafeRoute can send you notifications. If you allow them, Area heads-up explains that alerts work in the background only with location set to Always, and iOS asks for that once. If notifications or Precise Location are off, or Area heads-up lacks the location access it needs, SafeRoute says so, with a way into Settings, and you can hide the warning on Nearby until that changes. Area heads-up notifications now arrive quietly, without lighting up your screen.</p>
+      <p><b>Location off or approximate.</b> With location off, Nearby opens on a card that lets you search for any place by name, and checks your area once you turn location on in Settings. With Precise Location off, the score for your area says it's for an approximate location, and offers to ask iOS to let SafeRoute use your precise location for now. Alerts say they need precise location, and Fresh incident nearby no longer checks for incidents without it.</p>
+      <p><b>Tap the widget to check again.</b> Tapping the Area Safety widget, in any size, now opens Nearby and checks where you are. When the last location SafeRoute recorded is more than a day old, the widget says “Tap to check again” where there's room.</p>
+      <p>Also in 1.4.4: under the score for a place you chose, “Plan a walk
       here” opens Plan with that place as your destination. A link can now
       open SafeRoute on a place, which the app checks as it would a place
       you searched for; in Safari, Apple's banner for SafeRoute at the top of
       our neighborhood pages opens the app on the place the page is about,
       if you have it. On the Live tab, street-camera stills say when they
       were updated where the camera's server gives the time, or, for New
-      York City's own cameras, that the time is printed on the image.
-    </p>
+      York City's own cameras, that the time is printed on the image.</p>
+    </details>
   </div>
 </section>
 
@@ -320,36 +323,38 @@
     <div class="reveal" style="max-width:62ch">
       <div class="eyebrow">Since 1.4.3</div>
       <h2>Area safety on your wrist.</h2>
-      <p class="lede" style="margin-top:18px">
-        Between walks, open SafeRoute on Apple&nbsp;Watch to see the level of
-        reported crime in the 1&nbsp;km around you, and how long ago the watch
-        checked where you are.
-      </p>
+      <p class="lede" style="margin-top:18px">Reported crime around you, on Apple&nbsp;Watch.</p>
     </div>
     <div class="cards">
       <div class="card reveal" style="--i:0">
         <h3>Area safety on Apple&nbsp;Watch</h3>
-        <p>A risk level and safety index like the Nearby tab's, compared with other parts of your city. You turn it on once on the watch, which first tells you what it sends, and you can turn it off there. It uses the watch's location only while SafeRoute is open on it, and your iPhone looks up the area.</p>
+        <p>The level of reported crime around you. Off until you turn it on.</p>
       </div>
       <div class="card reveal" style="--i:1">
         <h3>On your watch face</h3>
-        <p>Add Area safety to a watch face or the Smart Stack to see the latest answer your watch holds for up to a few minutes. It doesn't check by itself: tap it to open SafeRoute and check again.</p>
+        <p>Add it to a watch face or the Smart Stack; tap it to check again.</p>
       </div>
       <div class="card reveal" style="--i:2">
         <h3>A 24-hour limit for the Area Safety widget</h3>
-        <p>The Area Safety widget now shows a score only for the area around a location SafeRoute recorded on your iPhone or iPad in the past 24 hours. If SafeRoute may use your location, it now records it each time you come back to the app, unless the last location it recorded is under 10 minutes old, or it asked iOS for one for the widget in the last 10 minutes. Up to 1.4.2, after a day the widget went on showing the last area with a score that the app or the widget had checked, which could be a place you had only searched for.</p>
+        <p>After a day with no new location, the widget shows no score.</p>
       </div>
     </div>
-    <p class="also-new reveal">
-      Also in 1.4.3: route cards with crime data say LIGHTING UNKNOWN once our
+    <details class="more notes"><summary>Full notes</summary>
+      <p>Between walks, open SafeRoute on Apple&nbsp;Watch to see the level of
+        reported crime in the 1&nbsp;km around you, and how long ago the watch
+        checked where you are.</p>
+      <p><b>Area safety on Apple&nbsp;Watch.</b> A risk level and safety index like the Nearby tab's, compared with other parts of your city. You turn it on once on the watch, which first tells you what it sends, and you can turn it off there. It uses the watch's location only while SafeRoute is open on it, and your iPhone looks up the area.</p>
+      <p><b>On your watch face.</b> Add Area safety to a watch face or the Smart Stack to see the latest answer your watch holds for up to a few minutes. It doesn't check by itself: tap it to open SafeRoute and check again.</p>
+      <p><b>A 24-hour limit for the Area Safety widget.</b> The Area Safety widget now shows a score only for the area around a location SafeRoute recorded on your iPhone or iPad in the past 24 hours. If SafeRoute may use your location, it now records it each time you come back to the app, unless the last location it recorded is under 10 minutes old, or it asked iOS for one for the widget in the last 10 minutes. Up to 1.4.2, after a day the widget went on showing the last area with a score that the app or the widget had checked, which could be a place you had only searched for.</p>
+      <p>Also in 1.4.3: route cards with crime data say LIGHTING UNKNOWN once our
       lighting check finds no usable figure for the route, and Find Help on
       iPhone tells you after 20 seconds, not up to a minute, when it gets no
       answer. An iPhone whose region is set to Puerto Rico, the US Virgin
       Islands, Guam, the Northern Mariana Islands or American Samoa now counts
       as set to the US for the emergency number, and an iPhone set to the US
       or one of those territories is now offered 911 in Guam, the Northern
-      Mariana Islands and American Samoa.
-    </p>
+      Mariana Islands and American Samoa.</p>
+    </details>
   </div>
 </section>
 
@@ -381,31 +386,33 @@
     <div class="reveal" style="max-width:62ch">
       <div class="eyebrow">Since 1.4.2</div>
       <h2>Turn-by-turn that keeps going.</h2>
-      <p class="lede" style="margin-top:18px">
-        If iOS disconnects SafeRoute's screen partway through a walk,
-        turn-by-turn guidance now carries on. Before, it could stop until you
-        opened SafeRoute again.
-      </p>
+      <p class="lede" style="margin-top:18px">Guidance carries on if iOS disconnects the screen.</p>
     </div>
     <div class="cards">
       <div class="card reveal" style="--i:0">
         <h3>Guidance that carries on</h3>
-        <p>Spoken directions, the Live Activity, your Apple&nbsp;Watch, a walk you share with Live location, and arrival all keep going, without SafeRoute planning your route again.</p>
+        <p>Directions, sharing and arrival keep going if iOS disconnects the screen.</p>
       </div>
       <div class="card reveal" style="--i:1">
         <h3>A new look for the crime map</h3>
-        <p>On Nearby, Plan and the large Home Screen widget, the crime shading now sits under the roads, so roads and place names show over it, and its quietest areas are a warm sand instead of green.</p>
+        <p>Shading sits under the roads, and quiet areas are sand, not green.</p>
       </div>
       <div class="card reveal" style="--i:2">
         <h3>A clearer widget</h3>
-        <p>The large widget's map now comes from Mapbox, in the same map style as the app's Nearby and Plan maps, and shows the whole 1&nbsp;km area its figures count. The medium and large widgets list the most reported categories first.</p>
+        <p>It maps the whole 1&nbsp;km its figures count.</p>
       </div>
     </div>
-    <p class="also-new reveal">
-      Also in 1.4.2: in the Channel Islands, SafeRoute now offers 999, the
+    <details class="more notes"><summary>Full notes</summary>
+      <p>If iOS disconnects SafeRoute's screen partway through a walk,
+        turn-by-turn guidance now carries on. Before, it could stop until you
+        opened SafeRoute again.</p>
+      <p><b>Guidance that carries on.</b> Spoken directions, the Live Activity, your Apple&nbsp;Watch, a walk you share with Live location, and arrival all keep going, without SafeRoute planning your route again.</p>
+      <p><b>A new look for the crime map.</b> On Nearby, Plan and the large Home Screen widget, the crime shading now sits under the roads, so roads and place names show over it, and its quietest areas are a warm sand instead of green.</p>
+      <p><b>A clearer widget.</b> The large widget's map now comes from Mapbox, in the same map style as the app's Nearby and Plan maps, and shows the whole 1&nbsp;km area its figures count. The medium and large widgets list the most reported categories first.</p>
+      <p>Also in 1.4.2: in the Channel Islands, SafeRoute now offers 999, the
       islands' emergency number, instead of 112; and starting navigation no
-      longer crashes when Mapbox's routing service has a server error.
-    </p>
+      longer crashes when Mapbox's routing service has a server error.</p>
+    </details>
   </div>
 </section>
 
@@ -425,13 +432,7 @@
     <div class="reveal" style="max-width:62ch">
       <div class="eyebrow">Since 1.4 and 1.4.1</div>
       <h2>Schools and home values, on the Nearby map.</h2>
-      <p class="lede" style="margin-top:18px">
-        On Nearby, tap Schools or Home values under the crime heatmap to open
-        the full-screen map on that layer; Home values also opens the details
-        of the area you're looking at, or says why it has no figure. School and
-        home-value data is built into
-        the app, so it isn't downloaded as you browse.
-      </p>
+      <p class="lede" style="margin-top:18px">On Nearby, tap Schools or Home values.</p>
     </div>
     <div class="cards cards-2">
       <div class="card card-app reveal" style="--i:0">
@@ -447,11 +448,16 @@
         <a class="card-go" href="/check/?prices" aria-label="Also on the web map: home values">Also on the web map →</a>
       </div>
     </div>
-    <p class="also-new reveal">
-      Also in 1.4: when the app detects you've arrived, sharing stops and your
+    <details class="more notes"><summary>Full notes</summary>
+      <p>On Nearby, tap Schools or Home values under the crime heatmap to open
+        the full-screen map on that layer; Home values also opens the details
+        of the area you're looking at, or says why it has no figure. School and
+        home-value data is built into
+        the app, so it isn't downloaded as you browse.</p>
+      <p>Also in 1.4: when the app detects you've arrived, sharing stops and your
       contact's page says you've arrived. And Spanish throughout, including the
-      widgets and Apple&nbsp;Watch.
-    </p>
+      widgets and Apple&nbsp;Watch.</p>
+    </details>
   </div>
 </section>
 
@@ -461,10 +467,7 @@
     <div class="reveal" style="max-width:62ch">
       <div class="eyebrow">The Live tab</div>
       <h2>The city, as it is right now.</h2>
-      <p class="lede" style="margin-top:18px">
-        Crime statistics tell you about last month. The Live tab tells you about
-        tonight — and it only appears in cities whose data is genuinely that fresh.
-      </p>
+      <p class="lede" style="margin-top:18px">Only in cities whose data is fresh enough.</p>
     </div>
 
     <div style="margin-top:clamp(46px,6vw,74px)">
@@ -473,27 +476,7 @@
         <div>
           <span class="tagpill"><i class="dot dot-ember"></i>Recent 911 calls</span>
           <h3 style="font-size:clamp(24px,2.6vw,30px)">Every call police responded to, still glowing.</h3>
-          <p>
-            A dark, tilted 3D map of your city where each 911 dispatch call burns
-            as an ember — brighter the fresher it is. Tap one to see what was
-            reported and when. Live today in seven US cities: San Francisco's calls
-            land on the map within minutes; Detroit and Cleveland update through
-            the day; Las Vegas, Minneapolis and New Orleans publish overnight or
-            each morning; and Seattle runs a few days behind, so it shows the
-            past week.
-          </p>
-          <p class="note">
-            Dispatch calls are not confirmed crimes, and the app says so on every
-            one. They never touch your safety scores, except in New Orleans, which
-            publishes no crime reports with locations, so its scores use 911 calls
-            for crimes.
-          </p>
-          <p class="note" style="margin-top:10px">
-            Correction, 24 October 2026: until then this note said dispatch calls
-            never touch your safety scores. That was not true for New Orleans,
-            whose scores have used the City's 911 calls for crimes since it was
-            added in June 2026.
-          </p>
+          <p>A 3D map of recent 911 calls in seven US cities. Calls are not confirmed crimes.</p>
         </div>
         <div class="row-media">
           <div class="phone"><img src="/assets/shot-live-sf.webp" width="620" height="1347" loading="lazy"
@@ -505,19 +488,7 @@
         <div>
           <span class="tagpill"><i class="dot dot-cam"></i>Street cameras</span>
           <h3 style="font-size:clamp(24px,2.6vw,30px)">Look down the street before you turn onto it.</h3>
-          <p>
-            In London, tap any of hundreds of Transport for London traffic cameras
-            and watch a short clip refreshed roughly every two minutes — Piccadilly
-            Circus, Oxford Street, Charing Cross Road. New York, Las Vegas, Toronto
-            and Vancouver cameras are in too, with more cities being measured.
-          </p>
-          <p class="note">
-            Public traffic cameras only. Stills and London's clips come through us,
-            so the camera network never sees your device, except New York City
-            DOT's street-corner stills, which your device loads straight from NYC DOT.
-            Live video in New York and Las Vegas plays straight from the transport
-            authority. Powered by TfL Open Data.
-          </p>
+          <p>Traffic cameras in London, New York, Las Vegas, Toronto and Vancouver.</p>
         </div>
         <div class="row-media">
           <div class="phone"><img src="/assets/shot-clip.webp" width="620" height="1347" loading="lazy"
@@ -529,20 +500,7 @@
         <div>
           <span class="tagpill"><i class="dot dot-teal"></i>Optional alerts</span>
           <h3 style="font-size:clamp(24px,2.6vw,30px)">A quiet heads-up. Never a siren.</h3>
-          <p>
-            Turn on one calm notification when you walk into a block where reported
-            incidents run well above the local average — and, in near real-time
-            cities, an occasional background check for serious calls a few streets
-            away. Both are off until you switch them on.
-          </p>
-          <p class="note">
-            Your phone watches the boundaries itself. No push servers, and hard
-            limits so it can never spam you. The check for serious calls does send
-            your position to our server, in the background and when you open the app,
-            and our server's code cuts it to about 1&nbsp;km before using or logging it.
-            In versions up to 1.3.7, iOS waking the app for the heads-up can send your
-            location too.
-          </p>
+          <p>Optional notifications about blocks with more reports, and serious calls nearby. Off until you switch them on.</p>
         </div>
         <div class="row-media">
           <div class="phone"><img src="/assets/shot-alerts.webp" width="620" height="1347" loading="lazy"
@@ -551,6 +509,44 @@
       </div>
 
     </div>
+    <details class="more notes"><summary>Full notes</summary>
+      <p>Crime statistics tell you about last month. The Live tab tells you about
+        tonight — and it only appears in cities whose data is genuinely that fresh.</p>
+      <p><b>Every call police responded to, still glowing.</b> A dark, tilted 3D map of your city where each 911 dispatch call burns
+            as an ember — brighter the fresher it is. Tap one to see what was
+            reported and when. Live today in seven US cities: San Francisco's calls
+            land on the map within minutes; Detroit and Cleveland update through
+            the day; Las Vegas, Minneapolis and New Orleans publish overnight or
+            each morning; and Seattle runs a few days behind, so it shows the
+            past week.</p>
+      <p>Dispatch calls are not confirmed crimes, and the app says so on every
+            one. They never touch your safety scores, except in New Orleans, which
+            publishes no crime reports with locations, so its scores use 911 calls
+            for crimes.</p>
+      <p>Correction, 24 October 2026: until then this note said dispatch calls
+            never touch your safety scores. That was not true for New Orleans,
+            whose scores have used the City's 911 calls for crimes since it was
+            added in June 2026.</p>
+      <p><b>Look down the street before you turn onto it.</b> In London, tap any of hundreds of Transport for London traffic cameras
+            and watch a short clip refreshed roughly every two minutes — Piccadilly
+            Circus, Oxford Street, Charing Cross Road. New York, Las Vegas, Toronto
+            and Vancouver cameras are in too, with more cities being measured.</p>
+      <p>Public traffic cameras only. Stills and London's clips come through us,
+            so the camera network never sees your device, except New York City
+            DOT's street-corner stills, which your device loads straight from NYC DOT.
+            Live video in New York and Las Vegas plays straight from the transport
+            authority. Powered by TfL Open Data.</p>
+      <p><b>A quiet heads-up. Never a siren.</b> Turn on one calm notification when you walk into a block where reported
+            incidents run well above the local average — and, in near real-time
+            cities, an occasional background check for serious calls a few streets
+            away. Both are off until you switch them on.</p>
+      <p>Your phone watches the boundaries itself. No push servers, and hard
+            limits so it can never spam you. The check for serious calls does send
+            your position to our server, in the background and when you open the app,
+            and our server's code cuts it to about 1&nbsp;km before using or logging it.
+            In versions up to 1.3.7, iOS waking the app for the heads-up can send your
+            location too.</p>
+    </details>
   </div>
 </section>
 
@@ -561,11 +557,7 @@
       <div class="reveal">
         <div class="eyebrow">Every day</div>
         <h2>The part you'll use most.</h2>
-        <p class="lede" style="margin-top:18px">
-          Open the app anywhere we cover and read your surroundings in one screen:
-          a 0–100 safety index, what's actually reported nearby, when incidents
-          cluster by time of day, and the 24-hour places you could walk into.
-        </p>
+        <p class="lede" style="margin-top:18px">A 0–100 index, what’s reported nearby, and 24-hour places.</p>
         <!-- Lit and dark: the app's route row (RouteResultsList, 1.4.1) shows
              "% LIT", "% DARK" from 15% and "% UNVERIFIED" from 30%, and no
              lighting at all when 90% or more of the route is unrecorded or
@@ -597,20 +589,19 @@
         <div class="cards cards-2" style="margin-top:32px">
           <div class="card">
             <h3>Routes scored street by street</h3>
-            <p>Every candidate walking route is scored on severity, proximity and time of day — then you pick.</p>
+            <p>By severity, proximity and time of day. You pick.</p>
           </div>
           <div class="card">
             <h3>Lit or dark</h3>
-            <p>Where we have crime data for a route and OpenStreetMap records street lighting along it, the route shows how much of it is lit and, if 15% or more of it is dark, how much is dark. A stretch with no record nearby is never counted as lit, and with too few records, or when they can't be loaded, a route shows no lighting figures and, from version 1.4.3, says LIGHTING UNKNOWN.</p>
+            <p>How much of a route is mapped as lit, where the records allow it.</p>
           </div>
           <div class="card">
             <h3>Share your walk</h3>
-            <p>Send a live link so someone can watch you get home, with turn-by-turn on iPhone, iPad and Watch. From version 1.4, when the app detects you've arrived, sharing stops and the page says so.</p>
+            <p>A live link, so someone can watch you get home.</p>
           </div>
           <div class="card">
             <h3>On your Home Screen</h3>
-            <p>The Area Safety widget puts a safety index on your Home Screen or Lock Screen, with what's been reported nearby. It has no location of its own. From version 1.4.3, it shows the area around the last location SafeRoute recorded on your iPhone or iPad: if SafeRoute may use your location, it records it each time you come back to the app, unless the last location it recorded is under 10 minutes old, or it asked iOS for one for the widget in the last 10 minutes. After a day with no new location, the widget shows no score and asks you to open the app (the round Lock Screen widget shows an empty dial with a dash instead); from version 1.4.4 it says “Tap to check again”, and tapping the widget, in any size, opens the app on Nearby and checks where you are. In versions before 1.4.3, after a day it goes on showing the last area with a score that the app or the widget checked, which can be a place you only looked up.</p>
-            <p class="note" style="margin-top:10px">Correction, 14 November 2026: until then this card said the widget shows the last area SafeRoute checked. That was not exact. While the last location the app recorded is under a day old, the widget checks the area around that location, never a place you look up afterwards; and in versions before 1.4.3, once that location is a day old, it shows the last area with a score that the app or the widget checked, which need not be the last area checked.</p>
+            <p>The Area Safety widget, on the Home or Lock Screen.</p>
           </div>
         </div>
       </div>
@@ -619,6 +610,16 @@
           alt="SafeRoute Nearby screen: a 23 out of 100 safety index for City of Westminster, a crime map shaded under the roads with Schools and Home values buttons, and the most reported categories first"></div>
       </div>
     </div>
+    <details class="more notes"><summary>Full notes</summary>
+      <p>Open the app anywhere we cover and read your surroundings in one screen:
+          a 0–100 safety index, what's actually reported nearby, when incidents
+          cluster by time of day, and the 24-hour places you could walk into.</p>
+      <p><b>Routes scored street by street.</b> Every candidate walking route is scored on severity, proximity and time of day — then you pick.</p>
+      <p><b>Lit or dark.</b> Where we have crime data for a route and OpenStreetMap records street lighting along it, the route shows how much of it is lit and, if 15% or more of it is dark, how much is dark. A stretch with no record nearby is never counted as lit, and with too few records, or when they can't be loaded, a route shows no lighting figures and, from version 1.4.3, says LIGHTING UNKNOWN.</p>
+      <p><b>Share your walk.</b> Send a live link so someone can watch you get home, with turn-by-turn on iPhone, iPad and Watch. From version 1.4, when the app detects you've arrived, sharing stops and the page says so.</p>
+      <p><b>On your Home Screen.</b> The Area Safety widget puts a safety index on your Home Screen or Lock Screen, with what's been reported nearby. It has no location of its own. From version 1.4.3, it shows the area around the last location SafeRoute recorded on your iPhone or iPad: if SafeRoute may use your location, it records it each time you come back to the app, unless the last location it recorded is under 10 minutes old, or it asked iOS for one for the widget in the last 10 minutes. After a day with no new location, the widget shows no score and asks you to open the app (the round Lock Screen widget shows an empty dial with a dash instead); from version 1.4.4 it says “Tap to check again”, and tapping the widget, in any size, opens the app on Nearby and checks where you are. In versions before 1.4.3, after a day it goes on showing the last area with a score that the app or the widget checked, which can be a place you only looked up.</p>
+      <p>Correction, 14 November 2026: until then this card said the widget shows the last area SafeRoute checked. That was not exact. While the last location the app recorded is under a day old, the widget checks the area around that location, never a place you look up afterwards; and in versions before 1.4.3, once that location is a day old, it shows the last area with a score that the app or the widget checked, which need not be the last area checked.</p>
+    </details>
   </div>
 </section>
 
@@ -650,18 +651,15 @@
       <div class="reveal">
         <div class="eyebrow">On the walk</div>
         <h2>Your next turn on your wrist. Help close at hand.</h2>
-        <p class="lede" style="margin-top:18px">
-          Turn-by-turn walking directions on iPhone, iPad and Apple&nbsp;Watch,
-          with your next turn on the iPhone's Lock Screen too.
-        </p>
+        <p class="lede" style="margin-top:18px">Walking directions on iPhone, iPad and Apple&nbsp;Watch.</p>
         <div class="cards cards-2" style="margin-top:32px">
           <div class="card">
             <h3>Apple Watch and Live Activity</h3>
-            <p>Your next turn, ETA and distance on your wrist, Lock Screen and Dynamic Island, with safety actions one swipe away on the Watch. Drift off your route and you get a discreet haptic and a banner on your Watch, or in the app while it's on screen.</p>
+            <p>Your next turn on your wrist, Lock Screen and Dynamic Island.</p>
           </div>
           <div class="card">
             <h3>Help, fast</h3>
-            <p>During a walk, tap the shield on the map for your local emergency number, confirmed before it dials: 999 in the UK, the Isle of Man and the Channel Islands; 911 in the US, Canadian and Mexican cities we cover, and in most of the rest of North America if your iPhone's region is set to the US, Canada or Mexico (from version 1.4.3, also Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands or American Samoa), and, from version 1.4.3, in Guam, the Northern Mariana Islands and American Samoa if your iPhone's region is set to the US or one of those five; 112 in most other places. HELP, behind the same shield, finds the nearest hospital, police station or 24-hour shop. In the UK, the Strut Safe volunteer walk-home line is there too, on Friday to Sunday evenings.</p>
+            <p>Tap the shield for your local emergency number, or the nearest hospital, police station or 24-hour shop.</p>
           </div>
         </div>
       </div>
@@ -674,6 +672,12 @@
         </div>
       </div>
     </div>
+    <details class="more notes"><summary>Full notes</summary>
+      <p>Turn-by-turn walking directions on iPhone, iPad and Apple&nbsp;Watch,
+          with your next turn on the iPhone's Lock Screen too.</p>
+      <p><b>Apple Watch and Live Activity.</b> Your next turn, ETA and distance on your wrist, Lock Screen and Dynamic Island, with safety actions one swipe away on the Watch. Drift off your route and you get a discreet haptic and a banner on your Watch, or in the app while it's on screen.</p>
+      <p><b>Help, fast.</b> During a walk, tap the shield on the map for your local emergency number, confirmed before it dials: 999 in the UK, the Isle of Man and the Channel Islands; 911 in the US, Canadian and Mexican cities we cover, and in most of the rest of North America if your iPhone's region is set to the US, Canada or Mexico (from version 1.4.3, also Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands or American Samoa), and, from version 1.4.3, in Guam, the Northern Mariana Islands and American Samoa if your iPhone's region is set to the US or one of those five; 112 in most other places. HELP, behind the same shield, finds the nearest hospital, police station or 24-hour shop. In the UK, the Strut Safe volunteer walk-home line is there too, on Friday to Sunday evenings.</p>
+    </details>
   </div>
 </section>
 
@@ -684,17 +688,10 @@
       <div class="reveal">
         <div class="eyebrow">Privacy</div>
         <h2>The safety app that doesn't watch you back.</h2>
-        <p class="lede" style="margin-top:18px">
-          There is no account to make, nothing to sell, and no ads in the app.
-          When the app or this site looks up an area, our server sees the place, not who you are: there is
-          no account, and we don't log your IP address. Camera stills are fetched
-          by us, not by your device, except New York City DOT's street-corner
-          stills, which your device loads straight from NYC DOT; live video in New
-          York and Las Vegas plays straight from the transport authority.
-        </p>
+        <p class="lede" style="margin-top:18px">No account, no ads in the app, and we don’t log your IP address.</p>
         <div class="cards cards-2" style="margin-top:30px">
-          <div class="card"><h3>No sign-up</h3><p>Open it and it works. Nothing to create, nothing to remember.</p></div>
-          <div class="card"><h3>Opt-out analytics</h3><p>No searches or coordinates, and in the app only a pseudonymous per-install ID. One switch turns it off in the app; on this website it sets no cookies, never runs if your browser sends Global Privacy Control, and can be <a href="/privacy-choices/">switched off here</a>.</p></div>
+          <div class="card"><h3>No sign-up</h3><p>Open it and it works.</p></div>
+          <div class="card"><h3>Opt-out analytics</h3><p>No searches or coordinates. <a href="/privacy-choices/">Switch it off here</a>.</p></div>
         </div>
       </div>
       <div class="row-media reveal">
@@ -702,6 +699,16 @@
           alt="SafeRoute's About screen in version 1.4: under Alerts, Area heads-up and Fresh incident nearby are on; under Privacy &amp; Support, Usage analytics is on and Mapbox map data is off"></div>
       </div>
     </div>
+    <details class="more notes"><summary>Full notes</summary>
+      <p>There is no account to make, nothing to sell, and no ads in the app.
+          When the app or this site looks up an area, our server sees the place, not who you are: there is
+          no account, and we don't log your IP address. Camera stills are fetched
+          by us, not by your device, except New York City DOT's street-corner
+          stills, which your device loads straight from NYC DOT; live video in New
+          York and Las Vegas plays straight from the transport authority.</p>
+      <p><b>No sign-up.</b> Open it and it works. Nothing to create, nothing to remember.</p>
+      <p><b>Opt-out analytics.</b> No searches or coordinates, and in the app only a pseudonymous per-install ID. One switch turns it off in the app; on this website it sets no cookies, never runs if your browser sends Global Privacy Control, and can be <a href="/privacy-choices/">switched off here</a>.</p>
+    </details>
   </div>
 </section>
 
