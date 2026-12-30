@@ -6,7 +6,7 @@
 // Two rules run through this file:
 //   - nothing may read quieter or better lit than the data says. A figure that
 //     is missing or malformed is "couldn't load", never 0; a gap in the
-//     lighting data is "no lighting record", never dark and never lit;
+//     lighting data is "no record", never dark and never lit;
 //   - every string from a server or from the address goes through esc().
 //
 // THE HANDOVER (/check/ to this page). One end, in the fragment only, so it
@@ -173,24 +173,24 @@ const endName = e => (e && e.name ? `${e.name}${e.address ? `, ${e.address}` : '
 // to, country }, each end with its name, address and point.
 export function statusLine(a, ends = null) {
   switch (a.status) {
-    case 'notCovered': return `SafeRoute can’t preview this walk. Both ends need to be in the same area that SafeRoute covers.${ends && endName(ends.from) && endName(ends.to)
-      ? ` You chose from “${endName(ends.from)}” to “${endName(ends.to)}”. If one is the wrong place, choose it again.` : ''}`;
+    case 'notCovered': return `Can’t preview this walk: both ends must be in the same area SafeRoute covers.${ends && endName(ends.from) && endName(ends.to)
+      ? ` You chose “${endName(ends.from)}” to “${endName(ends.to)}”.` : ''}`;
     case 'outOfRange': {
       const min = isCount(a.minMetres) && a.minMetres ? a.minMetres : 100, max = isCount(a.maxMetres) && a.maxMetres ? a.maxMetres : 4000;
       const m = ends && ends.from && ends.to ? gap([ends.from.lng, ends.from.lat], [ends.to.lng, ends.to.lat]) : null, c = ends && ends.country;
-      if (m == null || (m >= min && m <= max)) return `Walk previews cover walks whose ends are ${reach(min, c)} to ${reach(max, c)} apart.`;
-      if (m < min) return `These two places are less than ${reach(min, c)} apart, too close for a preview.`;
-      return `These two places are ${reach(Math.round(m / 100) * 100, c)} apart in a straight line. Previews cover up to ${reach(max, c)}. Going by train or bus? Preview the walk to your stop, then the walk from the last stop to your door.`;
+      if (m == null || (m >= min && m <= max)) return `Choose two places ${reach(min, c)} to ${reach(max, c)} apart.`;
+      if (m < min) return `Less than ${reach(min, c)} apart: too close for a preview.`;
+      return `These places are ${reach(Math.round(m / 100) * 100, c)} apart in a straight line. Previews cover up to ${reach(max, c)}. Taking a train or bus? Preview each walk to or from the stop.`;
     }
-    case 'noRoute': return 'No walking route was found between these two places.';
-    case 'badRequest': return 'Those two places couldn’t be read. Choose them again, then press Preview.';
-    case 'forbidden': return 'Walk previews only work on safe-route.app. Open this page there and try again.';
-    case 'busy': return a.scope === 'client' ? 'You’ve asked for several walks in the last minute. Wait a minute, then press Preview again.'
-      : a.scope === 'day' ? 'Walk previews have reached their limit for today. Try again tomorrow.'
-      : 'Lots of walks are being previewed right now. Wait a minute, then press Preview again.';
-    case 'off': return 'Walk previews are switched off at the moment.';
-    case 'unavailable': return 'The walk couldn’t be worked out just now. Try again in a moment.';
-    default: return 'Couldn’t load the walk. Check your connection, then press Preview again.';
+    case 'noRoute': return 'No walking route found between these places.';
+    case 'badRequest': return 'Couldn’t read those places. Choose them again.';
+    case 'forbidden': return 'Walk previews only work on safe-route.app.';
+    case 'busy': return a.scope === 'client' ? 'That’s a lot of walks at once. Try again in a minute.'
+      : a.scope === 'day' ? 'Walk previews have reached today’s limit. Try again tomorrow.'
+      : 'Walk previews are busy. Try again in a minute.';
+    case 'off': return 'Walk previews are switched off right now.';
+    case 'unavailable': return 'Couldn’t work out the walk. Try again in a moment.';
+    default: return 'Couldn’t load the walk. Check your connection and try again.';
   }
 }
 
@@ -222,13 +222,13 @@ export function walkListHtml(a, selected) {
   const rows = a.walks.map((w, i) => `<label class="walk"><input type="radio" name="walk" value="${i}"${i === selected ? ' checked' : ''}>`
     + `<span class="wn">Walk ${i + 1}</span> <span class="wt">${minutes(w.duration)}</span> <span class="wd">${distance(w.distance, a.country)}</span></label>`).join('');
   const n = a.walks.length;
-  return `<fieldset class="walks"><legend>${n === 1 ? 'One walk found' : `${n} walks found`}</legend>${rows}</fieldset>`
-    + (n > 1 ? '<p class="tiny">SafeRoute doesn’t score or rank these. Choose one to see its details.</p>' : '');
+  return `<fieldset class="walks"><legend>${n === 1 ? 'One walk' : `${n} walks`}</legend>${rows}</fieldset>`
+    + (n > 1 ? '<p class="tiny">Not scored or ranked.</p>' : '');
 }
 
 // ── lighting ───────────────────────────────────────────────────────────────
 export const KINDS = ['lit', 'unlit', 'noRecord'];
-export const KIND_LABEL = { lit: 'Mapped as lit', unlit: 'Mapped as unlit', noRecord: 'No lighting record' };
+export const KIND_LABEL = { lit: 'Lights on record', unlit: 'Mapped as unlit', noRecord: 'No record' };
 // How each kind is drawn: also told apart without colour (a solid line, a
 // hollow one, a dashed one). No green and no red. No record is the neutral
 // grey, and lighter than mapped unlit, so a gap in the data never looks like
@@ -274,7 +274,7 @@ export function share(fraction, there, whole) {
   return `${p}%`;
 }
 const kindMetres = runs => Object.fromEntries(KINDS.map(k => [k, Math.round(runs.filter(r => r.kind === k).reduce((s, r) => s + r.end - r.start, 0))]));
-const NO_LIGHTING = 'Couldn’t load lighting for this walk.';
+const NO_LIGHTING = 'Couldn’t load street lights.';
 
 // Each stretch is as wide as its share of the walk and nothing else. A gap or a
 // minimum width here (or in .lbar's CSS) would make many short lit stretches
@@ -287,38 +287,50 @@ export function lightingBar(l, country) {
   // counts them in the shares, so a kind can have a share and no stretch.
   const long = Object.fromEntries(KINDS.map(k => [k, m[k] ? long1(m[k], country) : l[k] > 0 ? 'short stretches only' : 'none']));
   const name = KINDS.map(k => `${KIND_LABEL[k]}: ${long[k]}`).join('. ');
-  return `<div class="lbar" role="img" aria-label="${esc(`The walk from start to end. ${name}.`)}">`
-    + runs.map(r => `<i class="k-${r.kind}" style="flex-grow:${((r.end - r.start) / total * 1000).toFixed(3)}"></i>`).join('') + '</div>'
-    + `<ul class="lkey" aria-hidden="true">${KINDS.map(k => `<li><i class="k-${k}"></i><span>${KIND_LABEL[k]}</span><b>${long[k]}</b></li>`).join('')}</ul>`;
+  // A share for every kind the walk has, so what has no record always stands
+  // beside what is lit. Where most of it has none, lengths: a "12%" here would
+  // read as how lit the walk is, not as how little is known.
+  const there = KINDS.filter(k => runs.some(r => r.kind === k) || l[k] > 0);
+  const figure = k => (l.headline === true ? share(l[k], true, there.length === 1) : long[k]);
+  return `<ul class="lkey" aria-hidden="true">${there.map(k => `<li><i class="k-${k}"></i><span>${KIND_LABEL[k]}</span><b>${figure(k)}</b></li>`).join('')}</ul>`
+    + `<div class="lbar" role="img" aria-label="${esc(`The walk from start to end. ${name}.`)}">`
+    + runs.map(r => `<i class="k-${r.kind}" style="flex-grow:${((r.end - r.start) / total * 1000).toFixed(3)}"></i>`).join('') + '</div>';
 }
 
+const stretch = (r, country) => `${long1(r.metres, country)}, ${r.start < 1 ? 'from the start' : `starting ${long1(r.start, country)} in`}`;
 export function lightingHtml(raw, metres, country) {
   const l = readLighting(raw, metres);
-  if (l.state === 'notCovered') return '<p class="say">Lighting isn’t available here.</p>';
+  if (l.state === 'notCovered') return '<p class="say">No street light records here.</p>';
   if (l.state === 'unavailable') return `<p class="say">${NO_LIGHTING}</p>`;
   const has = k => l.runs.some(r => r.kind === k);
   const out = [];
   if (l.state === 'none' || (l.recorded === 0 && l.runs.every(r => r.kind === 'noRecord'))) {
-    out.push('<p class="say">There’s no lighting record for this walk.</p>');
-  } else if (l.headline === true) {
-    const only = k => l.runs.every(r => r.kind === k);
-    out.push(`<p class="big">${share(l.lit, has('lit'), only('lit'))} of this walk is mapped as lit</p>`
-      + `<p class="say">${share(l.noRecord, has('noRecord'), only('noRecord'))} has no lighting record.${has('unlit') ? ` ${share(l.unlit, true, only('unlit'))} is mapped as unlit.` : ''}</p>`);
-  } else {
-    out.push(`<p class="say">Lighting is mapped on ${share(l.recorded, true, !has('noRecord')).replace(/^[UO]/, c => c.toLowerCase())} of this walk.</p>`);
+    return '<p class="say">No street light record for this walk.</p><p class="tiny">No record doesn’t mean dark.</p>';
+  }
+  if (l.headline !== true) {
+    out.push(`<p class="say">Only ${share(l.recorded, true, !has('noRecord')).replace(/^[UO]/, c => c.toLowerCase())} of this walk is recorded.</p>`);
   }
   out.push(lightingBar(l, country));
   const u = l.longestUnlit;
-  if (u && isNum(u.metres) && isNum(u.start)) {
-    out.push(`<p class="say">Longest stretch beside a way mapped as unlit: ${long1(u.metres, country)}, ${u.start < 1 ? 'from the start' : `starting ${long1(u.start, country)} in`}.</p>`);
-  }
-  // Only where most of the walk is recorded. Elsewhere this would name ordinary,
-  // often main, streets for a gap in the map.
+  if (u && isNum(u.metres) && isNum(u.start)) out.push(`<p class="say">Longest mapped as unlit: ${stretch(u, country)}.</p>`);
+  const gaps = [has('noRecord') || l.noRecord > 0 ? 'No record doesn’t mean dark.' : '',
+    // UK councils dim or switch off many lamps after midnight.
+    has('lit') || l.lit > 0 ? `Lamps on record can be ${country === 'uk' ? 'dim, out or switched off late' : 'dim or out tonight'}.` : ''].filter(Boolean);
+  if (gaps.length) out.push(`<p class="tiny">${gaps.join(' ')}</p>`);
+  return out.join('');
+}
+// The details' own lines about the lighting. The longest gap only where most of
+// the walk is recorded. Elsewhere it would name ordinary, often main, streets
+// for a gap in the map.
+function lightingMore(raw, metres, country) {
+  const l = readLighting(raw, metres), out = [];
+  if (!l.runs) return out;
+  out.push('“On record” means OpenStreetMap records street lighting there. “No record” means nobody has mapped it.');
   const g = l.headline === true && l.longestNoRecord;
   if (g && isNum(g.metres)) {
-    out.push(`<p class="say">Longest stretch with no lighting record: ${long1(g.metres, country)}${typeof g.street === 'string' && g.street ? ` on ${esc(g.street)}` : isNum(g.start) ? `, ${g.start < 1 ? 'from the start' : `starting ${long1(g.start, country)} in`}` : ''}.</p>`);
+    out.push(`Longest stretch with no record: ${typeof g.street === 'string' && g.street ? `${long1(g.metres, country)} on ${esc(g.street)}` : isNum(g.start) ? stretch(g, country) : long1(g.metres, country)}.`);
   }
-  return out.join('');
+  return out;
 }
 
 // ── reports ────────────────────────────────────────────────────────────────
@@ -332,30 +344,30 @@ export function dateText(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   return m && MONTH[+m[2] - 1] ? `${+m[3]} ${MONTH[+m[2] - 1]} ${m[1]}` : null;
 }
-const NO_REPORTS = 'Couldn’t load reports for this walk.';
-const NO_COUNT = 'so this walk has no late-hour count.';
+const NO_REPORTS = 'Couldn’t load reports.';
+const NO_COUNT = 'so there’s no late-night count.';
 export const HIDDEN_REASONS = ['monthOnly', 'dateOnly', 'filedTime', 'withheld', 'callTime', 'notUsed', 'shortWindow'];
 // `none`: the police force there that publishes next to nothing, when the server
 // names one ({ name, all }, `all` when the whole walk is in its area).
 export function hiddenLine(reason, region, days, none) {
   if (none) {
     const who = typeof none.name === 'string' && none.name ? none.name : 'The police force there';
-    return `${none.all === true ? '' : 'Part of this walk is in an area with almost no police figures. '}${who} publishes almost no street-level reports, ${NO_COUNT} That doesn’t mean nothing happens here.`;
+    return `${none.all === true ? '' : 'Part of this walk has almost no police figures. '}${who} publishes almost no street-level reports, ${NO_COUNT} That doesn’t mean nothing happens here.`;
   }
   switch (reason) {
-    case 'monthOnly': return `Police in England, Wales and Northern Ireland publish only the month of each report, ${NO_COUNT}`;
-    case 'dateOnly': return `${agency(region)} publishes the date of each report, not the time, ${NO_COUNT}`;
+    case 'monthOnly': return `Police here publish only the month of each report, ${NO_COUNT}`;
+    case 'dateOnly': return `${agency(region)} publishes dates, not times, ${NO_COUNT}`;
     case 'filedTime': return `${agency(region)} publishes when a report was filed, not when it happened, ${NO_COUNT}`;
-    case 'withheld': return `Vancouver Police withhold the time of offences against a person, so a late-hour count here would leave out assaults. This walk has no late-hour count.`;
+    case 'withheld': return `Vancouver Police withhold the time of offences against a person. A late-night count would leave out assaults, so there isn’t one.`;
     case 'callTime': return `${cap(cityName(region))} publishes 911 calls, not confirmed reports, ${NO_COUNT}`;
     case 'notUsed': return `SafeRoute doesn’t use this city’s incident times yet, ${NO_COUNT}`;
     case 'shortWindow': {
       const weeks = isNum(days) ? Math.floor(days / 7) : null;
       // Why it is short isn't known here: a new year's set, or a feed that lost rows.
       const held = weeks == null ? 'less than three months' : weeks < 1 ? 'less than a week' : `only ${weeks} week${weeks === 1 ? '' : 's'}`;
-      return `SafeRoute has ${held} of reports for ${cityName(region)} so far, so this walk has no late-hour count yet.`;
+      return `${cap(cityName(region))} has ${held} of reports so far, so there’s no late-night count yet.`;
     }
-    default: return 'This walk has no late-hour count.';
+    default: return 'There’s no late-night count here.';
   }
 }
 
@@ -385,50 +397,56 @@ export function cityShareLine(r, region) {
   if (!c || !Object.hasOwn(CITY, region) || !r.timed || !isNum(c.late) || c.late <= 0 || c.late >= 1) return '';
   const near = Math.abs(r.late / r.timed - c.late) <= ABOUT;
   const says = { same: near ? 'about the same' : 'within the usual range for the city', larger: 'a larger part than usual', smaller: 'a smaller part than usual' };
-  const all = `Across ${CITY[region]}, ${share(c.late)} of reports are from these hours.`;
-  if (c.verdict === 'tooFew') return `${all} There are too few reports near this walk to compare.`;
+  const all = `${share(c.late)} across ${CITY[region]}`;
+  if (c.verdict === 'tooFew') return `These hours are ${all}. Too few reports near this walk to compare.`;
   if (!Object.hasOwn(says, c.verdict)) return '';
-  return `${all} Near this walk it’s ${share(r.late / r.timed, r.late > 0, r.late === r.timed).toLowerCase()}, ${says[c.verdict]}.`;
+  return `These hours are ${share(r.late / r.timed, r.late > 0, r.late === r.timed).toLowerCase()} of timed reports here and ${all}: ${says[c.verdict]}.`;
 }
 
+const nounOf = r => (Object.hasOwn(NOUN, r.noun) ? NOUN[r.noun] : NOUN.reports);
+const untimedLine = r => `${fmt(r.untimed)} ${r.untimed === 1 ? 'has' : 'have'} no recorded time.`;
+const manyUntimed = r => r.untimed / r.total > 0.1;
 export function reportsHtml(raw, region, when) {
   const r = readReports(raw);
   if (r.state === 'unavailable') return `<p class="say">${NO_REPORTS}</p>`;
   if (r.state === 'hidden') return `<p class="say">${esc(hiddenLine(r.reason, region, r.days, r.noSupply))}</p>`;
-  const [one, many] = Object.hasOwn(NOUN, r.noun) ? NOUN[r.noun] : NOUN.reports;
+  const [one, many] = nounOf(r);
   const dates = `${dateText(r.window.from)} to ${dateText(r.window.to)}`;
-  const near = `within 150 m${Object.hasOwn(CITY, region) && inFeet(region) ? ' (500 ft)' : ''} of this walk`;
-  const out = [], more = [], p = t => out.push(`<p class="say">${t}</p>`), small = t => out.push(`<p class="tiny">${t}</p>`);
+  const near = `within 150 m${Object.hasOwn(CITY, region) && inFeet(region) ? ' (500 ft)' : ''}`;
+  const out = [], p = t => out.push(`<p class="say">${t}</p>`);
+  const evening = when.window === 'evening';
+  const of = `${fmt(r.total)} ${r.total === 1 ? one : many}`;
   if (r.total === 0) {
     p(`No ${many} ${near}, ${dates}. That doesn’t mean it’s safe.`);
+  } else if (r.timed === 0) {
+    // "None at night" would be true and misleading: none has a time at all.
+    p(`${of} ${near}, ${dates}. None has a recorded time, so there’s no ${evening ? 'evening' : 'late-night'} count.`);
   } else {
-    const evening = when.window === 'evening';
     const n = evening ? r.evening : r.late;
     const span = evening ? 'between sunset and 10 p.m.' : 'between 10 p.m. and 5 a.m.';
-    const dispatch = r.kind === 'dispatch';
-    const of = r.total === 1 ? `the 1 ${one}` : `the ${fmt(r.total)} ${many}`;
-    if (r.timed === 0) {
-      // "None were recorded at night" would be true and misleading: none has
-      // a time at all.
-      p(`${cap(of)} ${near} ${r.total === 1 ? 'has' : 'have'} no recorded time, so there is no count for ${evening ? 'the evening' : 'late hours'}, ${dates}.`);
-    } else if (n === 0) {
-      p(`None of ${of} ${near} ${dispatch ? `were ones where police were dispatched ${span}` : `were recorded ${span}`}, ${dates}. That doesn’t mean nothing happens here.`);
-    } else {
-      const was = n === 1 ? 'was' : 'were';
-      p(`<b class="n">${fmt(n)}</b> of ${of} ${near} ${dispatch ? `${was} ${n === 1 ? 'one' : 'ones'} where police were dispatched ${span}` : `${was} recorded as happening ${span}`}, ${dates}.`);
-      if (r.timed >= 20) more.push(`That is ${share(n / r.timed, true, n === r.timed).toLowerCase()} of the ${fmt(r.timed)} with a recorded time.`);
-    }
-    if (dispatch) p('Philadelphia publishes when police were sent, not when it happened.');
-    if (when.window === 'other' && r.timed > 0) p(`This count covers 10 p.m. to 5 a.m., not ${when.time}`);   // "p.m." ends the sentence
-    if (r.untimed > 0 && r.timed > 0) more.push(`${fmt(r.untimed)} ${r.untimed === 1 ? 'has' : 'have'} no recorded time.`);
-    if (more.length) p(more.join(' '));
-    if (evening && r.timed) small('Sunset here means sunset on the day of each report.');
-    if (r.startOfWindow) small('Where the exact time isn’t known, this city gives the start of the period it could have happened in, so some may have happened later than counted here.');
+    const at = r.kind === 'dispatch' ? `had police dispatched ${span}` : `${n === 1 ? 'is' : 'are'} timed ${span}`;
+    p(n === 0 ? `None of ${of} ${near} ${at}, ${dates}. That doesn’t mean nothing happens here.`
+      : `<b class="n">${fmt(n)}</b> of ${of} ${near} ${at}, ${dates}.`);
+    // A few without a time go in the details; many would make the count read low.
+    if (manyUntimed(r)) p(untimedLine(r));
+    if (when.window === 'other') p(`This isn’t a count for ${when.time}`);   // "p.m." ends the sentence
   }
-  const line = when.window === 'evening' ? '' : cityShareLine(r, region);
-  if (line) p(`${line} This counts reports, not risk.${r.cityShare.verdict === 'smaller' ? ' A smaller part doesn’t mean fewer reports, or less risk.' : ''}`);
-  small(`${line ? 'Busy streets report more.' : 'Busy streets report more; this counts reports, not risk.'} A low count isn’t reassurance.${Object.hasOwn(MISSING, region) ? ` ${MISSING[region]}` : ''}`);
+  const line = evening ? '' : cityShareLine(r, region);
+  if (line) p(`${line}${r.cityShare.verdict === 'smaller' ? ' A smaller part doesn’t mean fewer reports, or less risk.' : ''}`);
+  out.push(`<p class="tiny">This counts reports, not risk. Busy streets report more, and a low count isn’t reassurance.${Object.hasOwn(MISSING, region) ? ` ${MISSING[region]}` : ''}</p>`);
   return out.join('');
+}
+// The details' own lines about the count.
+function reportsMore(raw, when) {
+  const r = readReports(raw), out = [];
+  if (r.state !== 'shown' || !r.total || !r.timed) return out;
+  const evening = when.window === 'evening', n = evening ? r.evening : r.late;
+  if (n && r.timed >= 20) out.push(`${share(n / r.timed, true, n === r.timed)} of the ${fmt(r.timed)} ${nounOf(r)[1]} with a recorded time.`);
+  if (r.untimed && !manyUntimed(r)) out.push(untimedLine(r));
+  if (r.kind === 'dispatch') out.push('Philadelphia publishes when police were sent, not when it happened.');
+  if (evening) out.push('Sunset means sunset on the day of each report.');
+  if (r.startOfWindow) out.push('Where the exact time isn’t known, this city gives the start of the period it could have happened in, so some may have happened later than counted here.');
+  return out;
 }
 
 // What is read out when the time is changed: the same sentences as on screen,
@@ -453,10 +471,7 @@ export function reportsCredit(r) {
   return `Reports: ${esc(text)}${text.includes(lic.name) ? '. Licence: ' : ', licence '}${link(lic.url, lic.name)}`;
 }
 
-export const FOOTNOTES = [
-  '“Mapped as lit” means OpenStreetMap records street lighting there. No record means nobody has mapped it, not that it is dark. A mapped light can be out tonight.',
-  'This is information, not a guarantee. The way itself can differ from the map.',
-];
+export const FOOTNOTE = 'Information, not a guarantee. The way itself can differ from the map.';
 
 // ── if something is wrong now ──────────────────────────────────────────────
 // Shown before a walk as well as with one: plain words and a number to tap. It
@@ -467,7 +482,7 @@ export const countryOfZone = zone => (/^Europe\/(London|Belfast)$/.test(zone || 
 export function helpHtml(country) {
   const call = n => `<a href="tel:${n}">${n}</a>`;
   const who = Object.hasOwn(DIAL, country || '') ? `call ${call(DIAL[country][0])}` : `call ${call('911')} in the US, Canada and Mexico, or ${call('999')} in the UK`;
-  return `<b>In danger now?</b> ${who[0].toUpperCase()}${who.slice(1)}. <b>Someone following you?</b> Go somewhere lit with people, like an open shop, and stay there. Don’t lead them home.`;
+  return `<b>In danger now?</b> ${who[0].toUpperCase()}${who.slice(1)}. <b>Someone following you?</b> Go where there are people, like an open shop, and stay there. Don’t lead them home.`;
 }
 
 // Both ends in full: the boxes cut long names short.
@@ -481,39 +496,25 @@ export function endsHtml(from, to) {
 // still show.
 const block = (build, failed) => { try { return build(); } catch { return `<p class="say">${failed}</p>`; } };
 export function sunsetHtml(a, when) {
-  const line = when.sunset == null ? 'Today’s sunset couldn’t be worked out for this walk.' : `Sunset today: <b>${clock(when.sunset)}</b>`;
-  const zone = when.differs ? `<p class="tiny">Times on this page are the walk’s local time (${esc(cityName(a.region))}), not yours.</p>`
-    : when.zoned ? '' : '<p class="tiny">Times on this page are your device’s, because the walk’s time zone couldn’t be read.</p>';
+  const line = when.sunset == null ? 'Couldn’t work out today’s sunset.' : `Sunset today: <b>${clock(when.sunset)}</b>`;
+  const zone = when.differs ? `<p class="tiny">Times are ${a.region && Object.hasOwn(CITY, a.region) ? `local to ${esc(CITY[a.region])}` : 'local to the walk'}, not yours.</p>`
+    : when.zoned ? '' : '<p class="tiny">Times are your device’s: the walk’s time zone couldn’t be read.</p>';
   return `<p class="say">${line}</p>${zone}`;
 }
 // Only `selected` is ever read for its reports: the other walks' counts are
 // not shown anywhere.
 export function detailHtml(a, selected, when) {
   const w = a.walks[selected];
-  const read = (() => { try { return readLighting(w.lighting, w.distance); } catch { return { state: 'unavailable' }; } })();
-  const lit = read.state, rep = (() => { try { return readReports(w.reports).state; } catch { return 'unavailable'; } })();
-  const lighting = block(() => lightingHtml(w.lighting, w.distance, a.country), NO_LIGHTING);
-  const reports = block(() => reportsHtml(w.reports, a.region, when), NO_REPORTS);
-  // Lighting leads only where most of this walk is recorded.
-  const lead = lit === 'ok' && read.headline === true;
-  // No count is published here, and lighting has little to say: open with what a
-  // preview here can do and why there's no count. The reason is not then
-  // repeated in a block of its own. Reports that failed to load are not this: a
-  // failure must not read as a limit of the city.
-  // Nor is a city that has counts but too few weeks of reports for one yet.
-  const opener = rep === 'hidden' && w.reports.reason !== 'shortWindow' && !lead;
+  const lit = (() => { try { return readLighting(w.lighting, w.distance).state; } catch { return 'unavailable'; } })();
+  const more = f => { try { return f(); } catch { return []; } };
   const h = t => `<h3 class="h3">${t}</h3>`;
-  const out = [];
-  if (opener) {
-    out.push(`<section class="opener"><p class="say">In ${esc(cityName(a.region))}, a walk preview can show the walk’s time, today’s sunset and lighting where OpenStreetMap maps it.</p>${reports}</section>`);
-  }
-  const lightSec = `<section>${h('Lighting on this walk')}${lighting}</section>`;
-  const repSec = opener ? '' : `<section>${h('Reports near this walk')}${reports}</section>`;
-  out.push(lead || rep !== 'shown' ? lightSec + repSec : repSec + lightSec);
-  out.push(`<section>${h('Sunset')}${block(() => sunsetHtml(a, when), 'Today’s sunset couldn’t be worked out for this walk.')}</section>`);
+  const details = [...more(() => lightingMore(w.lighting, w.distance, a.country)), ...more(() => reportsMore(w.reports, when))];
   const credits = [lit === 'ok' || lit === 'none' ? LIGHTING_CREDIT : '', block(() => reportsCredit(w.reports), '')].filter(Boolean);
-  out.push(`<section class="notes">${FOOTNOTES.map(t => `<p>${t}</p>`).join('')}${credits.map(c => `<p>${c}</p>`).join('')}</section>`);
-  return out.join('');
+  return `<section>${h('Street lights')}${block(() => lightingHtml(w.lighting, w.distance, a.country), NO_LIGHTING)}</section>`
+    + `<section>${h('Reported crime')}${block(() => reportsHtml(w.reports, a.region, when), NO_REPORTS)}</section>`
+    + `<section>${block(() => sunsetHtml(a, when), 'Couldn’t work out today’s sunset.')}</section>`
+    + (details.length ? `<details class="more"><summary>Details</summary>${details.map(t => `<p>${t}</p>`).join('')}</details>` : '')
+    + `<section class="notes"><p>${FOOTNOTE}</p>${credits.map(c => `<p>${c}</p>`).join('')}</section>`;
 }
 export function sayWalk(a, i) {
   const w = a.walks[i];

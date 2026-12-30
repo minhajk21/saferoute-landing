@@ -20,7 +20,7 @@ const PAGE = read('walk-preview/index.html').replace(/^const MB_TOKEN =.*$/m, 'c
 const SCRIPT = PAGE.slice(PAGE.indexOf('<script type="module">'));
 
 // What a reader sees: tags out, entities back, blocks on their own lines.
-const plain = html => html.replace(/<\/(p|h3|li|legend|label|section)>/g, '\n').replace(/<[^>]*>/g, '')
+const plain = html => html.replace(/<\/(p|h3|li|legend|label|section|summary)>/g, '\n').replace(/<[^>]*>/g, '')
   .replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\n+/g, '\n').trim();
 // 22 December 2026, 5:30 p.m. in Chicago: after sunset, before 10 p.m.
 const NOW = new Date('2026-12-22T23:30:00Z');
@@ -30,7 +30,8 @@ const when = (a, choice, now = NOW, here = a.timeZone) => W.whenContext(choice, 
 const detail = (id, choice = 'late', sel = 0, now = NOW) => { const a = ask(id); return plain(W.detailHtml(a, sel, when(a, choice, now))); };
 const reports = (r, window = 'late', region = 'chicago', time = '2:15 p.m.') => plain(W.reportsHtml(r, region, { window, time }));
 const SHOWN = ask('us').walks[0].reports;
-const TAIL = '\nBusy streets report more; this counts reports, not risk. A low count isn’t reassurance.';
+const TAIL = '\nThis counts reports, not risk. Busy streets report more, and a low count isn’t reassurance.';
+const more = (r, window = 'late', region = 'chicago') => { const a = ask('us'); a.region = region; a.walks[0].reports = r; return plain(W.detailHtml(a, 0, { window, time: '' })).split('\nDetails\n')[1]; };
 const OK = Object.keys(SCENARIOS).filter(id => ask(id).status === 'ok');
 
 // ── what is sent ──
@@ -103,7 +104,7 @@ test('the chosen time picks the window, on the walk’s own clock', () => {
   // 17:30 in Chicago is 23:30 in London: the visitor's clock must not decide.
   const c = when(a, 'now', NOW, 'Europe/London');
   assert.equal(c.window, 'evening'); assert.equal(c.differs, true); assert.equal(c.time, '5:30 p.m.');
-  assert.match(plain(W.detailHtml(a, 0, c)), /Times on this page are the walk’s local time \(Chicago\), not yours\./);
+  assert.match(plain(W.detailHtml(a, 0, c)), /Times are local to Chicago, not yours\./);
   assert.equal(when(a, 'now', NOW, 'America/Menominee').differs, false, 'same clock, another zone name');
   // Edges, and a summer evening still in daylight at 9 p.m.
   const at = iso => when(a, 'now', new Date(iso)).window;
@@ -114,7 +115,7 @@ test('the chosen time picks the window, on the walk’s own clock', () => {
   // An unreadable zone: no sunset is claimed, and the page says whose clock it is.
   const bad = { ...a, timeZone: 'Nowhere/Else' }, b = when(bad, 'now', NOON, 'UTC');
   assert.equal(b.window, 'other'); assert.equal(b.sunset, null);
-  assert.match(plain(W.sunsetHtml(bad, b)), /couldn’t be worked out[^]*your device’s/);
+  assert.match(plain(W.sunsetHtml(bad, b)), /Couldn’t work out today’s sunset[^]*your device’s/);
 });
 
 // ── how it ends ──
@@ -124,17 +125,17 @@ test('every status has its own line, and none shows a 0', () => {
   const got = {};
   for (const id of Object.keys(SCENARIOS)) { const a = ask(id); if (a.status !== 'ok') got[id] = W.statusLine(a); }
   assert.deepEqual(got, {
-    notcovered: 'SafeRoute can’t preview this walk. Both ends need to be in the same area that SafeRoute covers.',
-    outofrange: 'Walk previews cover walks whose ends are 100 m to 4 km apart.',
-    noroute: 'No walking route was found between these two places.',
-    badrequest: 'Those two places couldn’t be read. Choose them again, then press Preview.',
-    forbidden: 'Walk previews only work on safe-route.app. Open this page there and try again.',
-    'busy-client': 'You’ve asked for several walks in the last minute. Wait a minute, then press Preview again.',
-    'busy-minute': 'Lots of walks are being previewed right now. Wait a minute, then press Preview again.',
-    'busy-day': 'Walk previews have reached their limit for today. Try again tomorrow.',
-    off: 'Walk previews are switched off at the moment.',
-    unavailable: 'The walk couldn’t be worked out just now. Try again in a moment.',
-    'not-json': 'Couldn’t load the walk. Check your connection, then press Preview again.',
+    notcovered: 'Can’t preview this walk: both ends must be in the same area SafeRoute covers.',
+    outofrange: 'Choose two places 100 m to 4 km apart.',
+    noroute: 'No walking route found between these places.',
+    badrequest: 'Couldn’t read those places. Choose them again.',
+    forbidden: 'Walk previews only work on safe-route.app.',
+    'busy-client': 'That’s a lot of walks at once. Try again in a minute.',
+    'busy-minute': 'Walk previews are busy. Try again in a minute.',
+    'busy-day': 'Walk previews have reached today’s limit. Try again tomorrow.',
+    off: 'Walk previews are switched off right now.',
+    unavailable: 'Couldn’t work out the walk. Try again in a moment.',
+    'not-json': 'Couldn’t load the walk. Check your connection and try again.',
   });
   const seen = new Set(Object.keys(SCENARIOS).map(id => ask(id).status));
   for (const s of contract) assert.ok(seen.has(s), `the mock has no ${s}`);
@@ -152,28 +153,29 @@ test('an answer that cannot be used is a failure, never an empty walk', () => {
 // ── lighting ──
 const light = l => plain(W.lightingHtml(l));
 const run = (kind, start, end) => ({ kind, start, end });
-test('lighting: the headline only when the answer says so, always with the share that has no record', () => {
+test('street lights: shares only when the answer says so, always with the share that has no record', () => {
   const uk = ask('london').walks[0].lighting;
-  assert.equal(light(uk), ['71% of this walk is mapped as lit', '19% has no lighting record. 10% is mapped as unlit.',
-    'Mapped as lit1,079 m', 'Mapped as unlit152 m', 'No lighting record289 m',
-    'Longest stretch beside a way mapped as unlit: 152 m, starting 608 m in.', 'Longest stretch with no lighting record: 289 m on Lamb’s Conduit Passage.'].join('\n'));
+  const said = plain(W.lightingHtml(uk, undefined, 'uk'));
+  assert.equal(said, ['Lights on record71%', 'Mapped as unlit10%', 'No record19%', 'Longest mapped as unlit: 152 m, starting 608 m in.',
+    'No record doesn’t mean dark. Lamps on record can be dim, out or switched off late.'].join('\n'));
   const us = ask('us').walks[0].lighting;
-  assert.equal(light(us), ['Lighting is mapped on 18% of this walk.', 'Mapped as lit182 m', 'Mapped as unlit91 m', 'No lighting record1,246 m',
-    'Longest stretch beside a way mapped as unlit: 91 m, starting 1,064 m in.'].join('\n'));
-  for (const headline of [false, undefined, 'true', 1]) assert.doesNotMatch(light({ ...uk, headline }), /% of this walk is mapped as lit|Longest stretch with no lighting record|Conduit/, String(headline));
+  assert.equal(light(us), ['Only 18% of this walk is recorded.', 'Lights on record182 m', 'Mapped as unlit91 m', 'No record1,246 m',
+    'Longest mapped as unlit: 91 m, starting 1,064 m in.', 'No record doesn’t mean dark. Lamps on record can be dim or out tonight.'].join('\n'));
+  for (const headline of [false, undefined, 'true', 1]) assert.doesNotMatch(light({ ...uk, headline }), /Lights on record\d+%/, String(headline));
+  assert.match(detail('london'), /\nDetails\n“On record” means OpenStreetMap records street lighting there\. “No record” means nobody has mapped it\.\nLongest stretch with no record: 289 m on Lamb’s Conduit Passage\./);
 });
-test('lighting: none, not covered and failed are three different lines', () => {
-  assert.equal(light(ask('toronto').walks[0].lighting), 'There’s no lighting record for this walk.\nMapped as litnone\nMapped as unlitnone\nNo lighting record1,520 m');
-  assert.equal(light({ state: 'notCovered' }), 'Lighting isn’t available here.');
+test('street lights: none, not covered and failed are three different lines', () => {
+  assert.equal(light(ask('toronto').walks[0].lighting), 'No street light record for this walk.\nNo record doesn’t mean dark.');
+  assert.equal(light({ state: 'notCovered' }), 'No street light records here.');
   for (const bad of [{ state: 'unavailable' }, undefined, null, {}, { state: 'ok' }, { ...ask('us').walks[0].lighting, recorded: null }, { ...ask('us').walks[0].lighting, runs: [] }]) {
-    assert.equal(light(bad), 'Couldn’t load lighting for this walk.');
+    assert.equal(light(bad), 'Couldn’t load street lights.');
   }
 });
-test('lighting: shares are not rounded into "all" or "none"', () => {
+test('street lights: shares are not rounded into "all" or "none"', () => {
   const base = { state: 'ok', headline: true, recorded: 1, longestUnlit: null, longestNoRecord: null };
-  assert.match(light({ ...base, lit: 1, unlit: 0, noRecord: 0, runs: [run('lit', 0, 1995), run('noRecord', 1995, 2000)] }), /^Over 99% of this walk is mapped as lit\nUnder 1% has no lighting record\./);
-  assert.match(light({ ...base, lit: 1, unlit: 0, noRecord: 0, runs: [run('lit', 0, 2000)] }), /^100% of this walk is mapped as lit\n0% has no lighting record\./);
-  assert.match(light({ ...base, headline: false, recorded: 0, lit: 0, unlit: 0, noRecord: 1, runs: [run('lit', 0, 5), run('noRecord', 5, 2000)] }), /^Lighting is mapped on under 1% of this walk\./);
+  assert.match(light({ ...base, lit: 1, unlit: 0, noRecord: 0, runs: [run('lit', 0, 1995), run('noRecord', 1995, 2000)] }), /^Lights on recordOver 99%\nNo recordUnder 1%\nNo record doesn’t mean dark/);
+  assert.match(light({ ...base, lit: 1, unlit: 0, noRecord: 0, runs: [run('lit', 0, 2000)] }), /^Lights on record100%\nLamps on record can be/);
+  assert.match(light({ ...base, headline: false, recorded: 0, lit: 0, unlit: 0, noRecord: 1, runs: [run('lit', 0, 5), run('noRecord', 5, 2000)] }), /^Only under 1% of this walk is recorded\./);
 });
 test('lighting: a hole or an unknown kind becomes "no record", never lit', () => {
   assert.deepEqual(W.readRuns([run('lit', 0, 10), run('unlit', 30, 40), run('bright', 40, 50)]),
@@ -188,23 +190,23 @@ test('lighting: a list that stops short of the walk ends in "no record", never i
   // As the page is given it, on the bar and on the map.
   const a = ask('london'), w = a.walks[0];
   w.lighting = cut;
-  assert.match(plain(W.detailHtml(a, 0, when(a, 'late'))), /Mapped as lit700 m\nMapped as unlitnone\nNo lighting record820 m/);
+  assert.match(W.detailHtml(a, 0, when(a, 'late')), /aria-label="The walk from start to end\. Lights on record: 700 m\. Mapped as unlit: none\. No record: 820 m\."/);
   const end = W.stretches(w.coordinates, cut, w.distance).at(-1);
   assert.equal(end.kind, 'noRecord'); assert.deepEqual(end.points.at(-1), w.coordinates.at(-1).toReversed());
   assert.match(SCRIPT, /W\.stretches\(w\.coordinates, w\.lighting, w\.distance\)/);
 });
-test('lighting: "no lighting record" is never said of a walk the answer says has some', () => {
+test('lighting: "no street light record" is never said of a walk the answer says has some', () => {
   const d = detail('lit-short-only');
-  assert.match(d, /Lighting is mapped on 5% of this walk\.\nMapped as litshort stretches only\nMapped as unlitnone\nNo lighting record1,520 m/);
-  assert.doesNotMatch(d, /There’s no lighting record/);
+  assert.match(d, /Only 5% of this walk is recorded\.\nLights on recordshort stretches only\nNo record1,520 m/);
+  assert.doesNotMatch(d, /No street light record/);
   const l = ask('lit-short-only').walks[0].lighting;
-  assert.match(light({ ...l, recorded: 0, lit: 0 }), /^There’s no lighting record for this walk\./);
-  assert.match(light({ ...l, state: 'none', recorded: 0, lit: 0 }), /^There’s no lighting record for this walk\./);
+  assert.match(light({ ...l, recorded: 0, lit: 0 }), /^No street light record for this walk\./);
+  assert.match(light({ ...l, state: 'none', recorded: 0, lit: 0 }), /^No street light record for this walk\./);
 });
 test('lighting: the bar gives each stretch its share of the walk and nothing more', () => {
   for (const id of ['stretches-60', 'stretches-90', 'london', 'us']) {
     const l = W.readLighting(ask(id).walks[0].lighting), total = l.runs.at(-1).end;
-    const drawn = [...W.lightingBar(l).split('</div>')[0].matchAll(/<i class="k-(\w+)" style="flex-grow:([\d.]+)"><\/i>/g)];
+    const drawn = [...W.lightingBar(l).matchAll(/<i class="k-(\w+)" style="flex-grow:([\d.]+)"><\/i>/g)];
     assert.equal(drawn.length, l.runs.length, id);
     drawn.forEach((d, i) => { assert.equal(d[1], l.runs[i].kind); assert.ok(Math.abs(d[2] / 1000 - (l.runs[i].end - l.runs[i].start) / total) < 1e-5, `${id} stretch ${i + 1}`); });
   }
@@ -216,53 +218,59 @@ test('lighting: the bar gives each stretch its share of the walk and nothing mor
 test('lighting: no US scenario names a street with no lighting record', () => {
   for (const id of OK) {
     const a = ask(id);
-    if (a.country === 'us') assert.doesNotMatch(detail(id), /Longest stretch with no lighting record/, id);
+    if (a.country === 'us') assert.doesNotMatch(detail(id), /Longest stretch with no record/, id);
   }
 });
 
 // ── reports ──
 test('reports: the late count, the evening count, and a time neither covers', () => {
-  const late = '37 of the 212 reports within 150 m (500 ft) of this walk were recorded as happening between 10 p.m. and 5 a.m., 15 Dec 2025 to 14 Dec 2026.';
-  assert.equal(reports(SHOWN), `${late}\nThat is 18% of the 205 with a recorded time. 7 have no recorded time.${TAIL}`);
-  assert.equal(reports(SHOWN, 'evening'), '41 of the 212 reports within 150 m (500 ft) of this walk were recorded as happening between sunset and 10 p.m., 15 Dec 2025 to 14 Dec 2026.'
-    + `\nThat is 20% of the 205 with a recorded time. 7 have no recorded time.\nSunset here means sunset on the day of each report.${TAIL}`);
-  assert.equal(reports(SHOWN, 'other'), `${late}\nThis count covers 10 p.m. to 5 a.m., not 2:15 p.m.\nThat is 18% of the 205 with a recorded time. 7 have no recorded time.${TAIL}`);
+  const late = '37 of 212 reports within 150 m (500 ft) are timed between 10 p.m. and 5 a.m., 15 Dec 2025 to 14 Dec 2026.';
+  assert.equal(reports(SHOWN), late + TAIL);
+  assert.equal(reports(SHOWN, 'evening'), `41 of 212 reports within 150 m (500 ft) are timed between sunset and 10 p.m., 15 Dec 2025 to 14 Dec 2026.${TAIL}`);
+  assert.equal(reports(SHOWN, 'other'), `${late}\nThis isn’t a count for 2:15 p.m.${TAIL}`);
+  assert.match(more(SHOWN), /\n18% of the 205 reports with a recorded time\.\n7 have no recorded time\.\n/);
+  assert.match(more(SHOWN, 'evening'), /\n20% of the 205 reports with a recorded time\.\n7 have no recorded time\.\nSunset means sunset on the day of each report\.\n/);
 });
 test('reports: a percentage only from 20 timed reports', () => {
-  const r = (timed, late) => reports({ ...SHOWN, total: timed, timed, untimed: 0, late, evening: 0 });
+  const r = (timed, late) => more({ ...SHOWN, total: timed, timed, untimed: 0, late, evening: 0 });
   assert.doesNotMatch(r(19, 10), /%/);
-  assert.match(r(20, 10), /That is 50% of the 20 with a recorded time\./);
-  assert.match(r(900, 1), /^1 of the 900 reports [^]*was recorded[^]*That is under 1% of the 900/);
+  assert.match(r(20, 10), /50% of the 20 reports with a recorded time\./);
+  assert.match(r(900, 1), /Under 1% of the 900/);
 });
 test('reports: zero, none at all, and none with a time', () => {
   const zero = { ...SHOWN, total: 9, late: 0, evening: 0, timed: 8, untimed: 1 };
-  assert.equal(reports(zero), `None of the 9 reports within 150 m (500 ft) of this walk were recorded between 10 p.m. and 5 a.m., 15 Dec 2025 to 14 Dec 2026. That doesn’t mean nothing happens here.\n1 has no recorded time.${TAIL}`);
-  assert.match(reports(zero, 'evening'), /^None of the 9 reports within 150 m \(500 ft\) of this walk were recorded between sunset and 10 p\.m\./);
-  assert.match(reports(zero, 'other'), /This count covers 10 p\.m\. to 5 a\.m\., not 2:15 p\.m\./, 'the zero line never stands without its note');
-  assert.equal(reports({ ...zero, total: 0, timed: 0, untimed: 0 }), `No reports within 150 m (500 ft) of this walk, 15 Dec 2025 to 14 Dec 2026. That doesn’t mean it’s safe.${TAIL}`);
+  assert.equal(reports(zero), `None of 9 reports within 150 m (500 ft) are timed between 10 p.m. and 5 a.m., 15 Dec 2025 to 14 Dec 2026. That doesn’t mean nothing happens here.\n1 has no recorded time.${TAIL}`);
+  assert.match(reports(zero, 'evening'), /^None of 9 reports within 150 m \(500 ft\) are timed between sunset and 10 p\.m\./);
+  assert.match(reports(zero, 'other'), /This isn’t a count for 2:15 p\.m\./, 'the zero line never stands without its note');
+  assert.equal(reports({ ...zero, total: 0, timed: 0, untimed: 0 }), `No reports within 150 m (500 ft), 15 Dec 2025 to 14 Dec 2026. That doesn’t mean it’s safe.${TAIL}`);
   const untimed = reports({ ...zero, total: 3, timed: 0, untimed: 3 });
-  assert.equal(untimed, `The 3 reports within 150 m (500 ft) of this walk have no recorded time, so there is no count for late hours, 15 Dec 2025 to 14 Dec 2026.${TAIL}`);
+  assert.equal(untimed, `3 reports within 150 m (500 ft), 15 Dec 2025 to 14 Dec 2026. None has a recorded time, so there’s no late-night count.${TAIL}`);
+});
+test('reports: many without a time are said beside the count, not only in the details', () => {
+  const r = { ...SHOWN, total: 212, timed: 180, untimed: 32 };
+  assert.match(reports(r), /\n32 have no recorded time\./); assert.doesNotMatch(more(r), /no recorded time/);
+  assert.doesNotMatch(reports(SHOWN), /no recorded time/);
 });
 test('reports: a broken or missing count is "couldn’t load", never a number', () => {
   for (const bad of [undefined, null, {}, { state: 'unavailable' }, { ...SHOWN, late: null }, { ...SHOWN, late: undefined }, { ...SHOWN, evening: -1 }, { ...SHOWN, total: '212' },
     { ...SHOWN, timed: 100 }, { ...SHOWN, late: 206 }, { ...SHOWN, window: null }, { ...SHOWN, window: { from: 'x', to: '2026-12-14' } }]) {
-    assert.equal(reports(bad), 'Couldn’t load reports for this walk.', JSON.stringify(bad));
+    assert.equal(reports(bad), 'Couldn’t load reports.', JSON.stringify(bad));
   }
 });
 test('reports: Philadelphia counts dispatches, and says so in every form', () => {
   const r = { ...SHOWN, kind: 'dispatch' };
-  assert.equal(reports(r, 'late', 'philly'), '37 of the 212 reports within 150 m (500 ft) of this walk were ones where police were dispatched between 10 p.m. and 5 a.m., 15 Dec 2025 to 14 Dec 2026.'
-    + `\nPhiladelphia publishes when police were sent, not when it happened.\nThat is 18% of the 205 with a recorded time. 7 have no recorded time.${TAIL}`);
+  assert.equal(reports(r, 'late', 'philly'), `37 of 212 reports within 150 m (500 ft) had police dispatched between 10 p.m. and 5 a.m., 15 Dec 2025 to 14 Dec 2026.${TAIL}`);
   for (const w of ['late', 'evening', 'other']) {
     for (const x of [r, { ...r, late: 0, evening: 0 }]) {
-      assert.match(reports(x, w, 'philly'), /police were dispatched between[^]*not when it happened\./);
-      assert.doesNotMatch(reports(x, w, 'philly'), /recorded as happening/);
+      assert.match(reports(x, w, 'philly'), /had police dispatched between/);
+      assert.match(more(x, w, 'philly'), /when police were sent, not when it happened\./);
+      assert.doesNotMatch(reports(x, w, 'philly'), /are timed/);
     }
   }
 });
 test('reports: each city’s own noun, its gaps, and feeds timed from the start of a window', () => {
-  assert.match(detail('toronto'), /37 of the 212 major-crime reports within 150 m[^]*A low count isn’t reassurance\. Toronto publishes five categories only\./);
-  assert.match(detail('mexico-city'), /37 of the 212 reports to the city prosecutor \(FGJ\) within 150 m[^]*high-impact crimes only\./);
+  assert.match(detail('toronto'), /37 of 212 major-crime reports within 150 m[^]*a low count isn’t reassurance\. Toronto publishes five categories only\./);
+  assert.match(detail('mexico-city'), /37 of 212 reports to the city prosecutor \(FGJ\) within 150 m[^]*high-impact crimes only\./);
   assert.match(detail('denver'), /this city gives the start of the period it could have happened in, so some may have happened later than counted here\./);
   assert.doesNotMatch(detail('us'), /start of the period/);
 });
@@ -271,17 +279,17 @@ test('reports: every hidden reason has its line', () => {
   assert.deepEqual(Object.keys(lines), W.HIDDEN_REASONS);
   const got = Object.entries(lines).flatMap(([reason, regions]) => regions.map(g => W.hiddenLine(reason, g, 41)));
   assert.deepEqual(got, [
-    'Police in England, Wales and Northern Ireland publish only the month of each report, so this walk has no late-hour count.',
-    'The Charlotte-Mecklenburg Police Department publishes the date of each report, not the time, so this walk has no late-hour count.',
-    'The San Diego Police Department publishes the date of each report, not the time, so this walk has no late-hour count.',
-    'The Las Vegas Metropolitan Police Department publishes when a report was filed, not when it happened, so this walk has no late-hour count.',
-    'The Long Beach Police Department publishes when a report was filed, not when it happened, so this walk has no late-hour count.',
-    'Vancouver Police withhold the time of offences against a person, so a late-hour count here would leave out assaults. This walk has no late-hour count.',
-    'New Orleans publishes 911 calls, not confirmed reports, so this walk has no late-hour count.',
-    'SafeRoute doesn’t use this city’s incident times yet, so this walk has no late-hour count.',
-    'SafeRoute has only 5 weeks of reports for New York City so far, so this walk has no late-hour count yet.',
+    'Police here publish only the month of each report, so there’s no late-night count.',
+    'The Charlotte-Mecklenburg Police Department publishes dates, not times, so there’s no late-night count.',
+    'The San Diego Police Department publishes dates, not times, so there’s no late-night count.',
+    'The Las Vegas Metropolitan Police Department publishes when a report was filed, not when it happened, so there’s no late-night count.',
+    'The Long Beach Police Department publishes when a report was filed, not when it happened, so there’s no late-night count.',
+    'Vancouver Police withhold the time of offences against a person. A late-night count would leave out assaults, so there isn’t one.',
+    'New Orleans publishes 911 calls, not confirmed reports, so there’s no late-night count.',
+    'SafeRoute doesn’t use this city’s incident times yet, so there’s no late-night count.',
+    'New York City has only 5 weeks of reports so far, so there’s no late-night count yet.',
   ]);
-  assert.equal(W.hiddenLine('somethingNew', 'chicago'), 'This walk has no late-hour count.');
+  assert.equal(W.hiddenLine('somethingNew', 'chicago'), 'There’s no late-night count here.');
   assert.match(W.hiddenLine('shortWindow', 'nyc', 9), /has only 1 week of reports/);
   assert.match(W.hiddenLine('shortWindow', 'nyc', 0), /has less than a week of reports/);
   const shown = new Set(OK.flatMap(id => ask(id).walks.map(w => w.reports.reason)).filter(Boolean));
@@ -290,18 +298,17 @@ test('reports: every hidden reason has its line', () => {
 
 // ── the walk's own city ──
 test('the late share is set beside the city’s, in the designed words, with the note straight after', () => {
-  const line = id => detail(id).split('\n').find(l => l.startsWith('Across '));
-  const NOTE = ' This counts reports, not risk.';
-  assert.equal(line('usual-same'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 23%, about the same.${NOTE}`);
+  const line = id => detail(id).split('\n').find(l => l.startsWith('These hours are '));
+  assert.equal(line('usual-same'), 'These hours are 23% of timed reports here and 23% across Chicago: about the same.');
   // Not "about the same" when the two numbers beside it plainly aren't.
-  assert.equal(line('usual-range'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 13%, within the usual range for the city.${NOTE}`);
-  assert.equal(line('usual-larger'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 47%, a larger part than usual.${NOTE}`);
-  assert.equal(line('usual-smaller'), `Across Chicago, 23% of reports are from these hours. Near this walk it’s 7%, a smaller part than usual.${NOTE} A smaller part doesn’t mean fewer reports, or less risk.`);
-  assert.equal(line('usual-too-few'), `Across Chicago, 23% of reports are from these hours. There are too few reports near this walk to compare.${NOTE}`);
+  assert.equal(line('usual-range'), 'These hours are 13% of timed reports here and 23% across Chicago: within the usual range for the city.');
+  assert.equal(line('usual-larger'), 'These hours are 47% of timed reports here and 23% across Chicago: a larger part than usual.');
+  assert.equal(line('usual-smaller'), 'These hours are 7% of timed reports here and 23% across Chicago: a smaller part than usual. A smaller part doesn’t mean fewer reports, or less risk.');
+  assert.equal(line('usual-too-few'), 'These hours are 23% across Chicago. Too few reports near this walk to compare.');
   for (const id of ['usual-same', 'usual-range', 'usual-larger', 'usual-smaller', 'usual-too-few']) {
     const d = detail(id);
     assert.equal(d.split('reports, not risk').length, 2, `${id}: once`);
-    assert.match(d, /\nBusy streets report more\. A low count isn’t reassurance\./);
+    assert.ok(d.includes(line(id) + TAIL), `${id}: the note comes straight after`);
     assert.doesNotMatch(line(id), /\bsafe|better|worse|danger|score/i);
     const a = ask(id);   // read out with the count when the time is changed
     assert.ok(W.sayReports(a.walks[0].reports, a.region, when(a, 'late')).endsWith(line(id)));
@@ -313,11 +320,11 @@ test('no city share, one that can’t be read, or the evening: the walk looks as
   for (const c of [null, {}, 'x', { ...r.cityShare, verdict: 'safer' }, { ...r.cityShare, verdict: 'constructor' }, { ...r.cityShare, late: '0.2' }, { ...r.cityShare, late: 23 }, { ...r.cityShare, late: 0 }]) {
     assert.equal(reports({ ...r, cityShare: c }), before, JSON.stringify(c));
   }
-  assert.doesNotMatch(reports(r, 'evening'), /Across Chicago/, 'the city’s figure is for 10 p.m. to 5 a.m.');
-  assert.doesNotMatch(reports(r, 'late', 'atlantis'), /Across/);
-  assert.doesNotMatch(reports({ ...r, total: 0, late: 0, evening: 0, timed: 0, untimed: 0 }), /Across/);
-  assert.match(reports(r, 'other'), /covers 10 p\.m\. to 5 a\.m\.[^]*Across Chicago, 23% of reports are from these hours\./);
-  assert.match(reports({ ...r, late: 0 }), /Near this walk it’s 0%/);
+  assert.doesNotMatch(reports(r, 'evening'), /across Chicago/, 'the city’s figure is for 10 p.m. to 5 a.m.');
+  assert.doesNotMatch(reports(r, 'late', 'atlantis'), /across/);
+  assert.doesNotMatch(reports({ ...r, total: 0, late: 0, evening: 0, timed: 0, untimed: 0 }), /across/);
+  assert.match(reports(r, 'other'), /isn’t a count for[^]*23% across Chicago/);
+  assert.match(reports({ ...r, late: 0 }), /These hours are 0% of timed reports here/);
 });
 
 // ── the whole panel ──
@@ -328,7 +335,7 @@ test('only the selected walk’s reports are ever shown', () => {
     own.forEach((mine, sel) => {
       const html = plain(W.walkListHtml(a, sel)) + '\n' + plain(W.detailHtml(a, sel, when(a, choice)));
       const count = choice === 'late' ? mine[1] : mine[2];
-      assert.match(html, new RegExp(`\\b${count} of the ${mine[0]} reports\\b`));
+      assert.match(html, new RegExp(`\\b${count} of ${mine[0]} reports\\b`));
       own.forEach((other, i) => { if (i !== sel) for (const n of other) assert.doesNotMatch(html, new RegExp(`\\b${n}\\b(?! m)`), `walk ${i + 1}'s ${n} beside walk ${sel + 1}`); });
     });
   }
@@ -336,63 +343,50 @@ test('only the selected walk’s reports are ever shown', () => {
 test('walks keep the answer’s order, with minutes and distance only', () => {
   const a = ask('us');
   a.walks.reverse();
-  assert.equal(plain(W.walkListHtml(a, 0)), ['3 walks found', 'Walk 1 25 min 1.2 mi · 1.9 km', 'Walk 2 22 min 1.1 mi · 1.7 km', 'Walk 3 20 min 0.9 mi · 1.5 km',
-    'SafeRoute doesn’t score or rank these. Choose one to see its details.'].join('\n'));
+  assert.equal(plain(W.walkListHtml(a, 0)), ['3 walks', 'Walk 1 25 min 1.2 mi · 1.9 km', 'Walk 2 22 min 1.1 mi · 1.7 km', 'Walk 3 20 min 0.9 mi · 1.5 km',
+    'Not scored or ranked.'].join('\n'));
   assert.equal(W.distance(1520, 'ca'), '1.5 km');
 });
 test('each block fails on its own', () => {
-  assert.match(detail('lighting-unavailable'), /37 of the 212 reports[^]*Couldn’t load lighting for this walk\.[^]*Sunset today: 4:23 p\.m\./);
-  assert.match(detail('reports-unavailable'), /Lighting is mapped on 18%[^]*Couldn’t load reports for this walk\.[^]*Sunset today/);
-  assert.match(detail('both-unavailable'), /^Lighting on this walk\nCouldn’t load lighting for this walk\.\nReports near this walk\nCouldn’t load reports for this walk\.\nSunset\n/);
+  assert.match(detail('lighting-unavailable'), /Couldn’t load street lights\.[^]*37 of 212 reports[^]*Sunset today: 4:23 p\.m\./);
+  assert.match(detail('reports-unavailable'), /Only 18%[^]*Couldn’t load reports\.[^]*Sunset today/);
+  assert.match(detail('both-unavailable'), /^Street lights\nCouldn’t load street lights\.\nReported crime\nCouldn’t load reports\.\nSunset today/);
   // One that throws outright must not take the others with it.
   const a = ask('us');
   Object.defineProperty(a.walks[0], 'lighting', { get() { throw new Error('x'); } });
-  assert.match(plain(W.detailHtml(a, 0, when(a, 'late'))), /37 of the 212 reports[^]*Couldn’t load lighting for this walk\./);
+  assert.match(plain(W.detailHtml(a, 0, when(a, 'late'))), /Couldn’t load street lights\.[^]*37 of 212 reports/);
 });
-test('no count published and lighting not in the lead: opens with what a preview here can do, and why', () => {
-  assert.match(detail('hidden-filedtime'), /^In Las Vegas, a walk preview can show the walk’s time, today’s sunset and lighting where OpenStreetMap maps it\.\nThe Las Vegas Metropolitan Police Department publishes when a report was filed, not when it happened, so this walk has no late-hour count\.\nLighting on this walk\nThere’s no lighting record for this walk\./);
-  // Some mapped lighting, but not most of the walk: still the opener, and the
-  // reason once only.
+test('a city with no count says why, once, and one that failed to load is never put down to the city', () => {
   const d = detail('hidden-calltime');
-  assert.match(d, /^In New Orleans, a walk preview can show [^\n]*\nNew Orleans publishes 911 calls, not confirmed reports, [^\n]*\nLighting on this walk\nLighting is mapped on 18% of this walk\./);
-  assert.equal(d.split('publishes 911 calls').length, 2); assert.doesNotMatch(d, /Reports near this walk/);
-  for (const id of OK) {
-    const w = ask(id).walks[0], want = w.reports.state === 'hidden' && w.reports.reason !== 'shortWindow' && w.lighting.headline !== true;
-    assert.equal(/a walk preview can show/.test(detail(id)), want, id);
-  }
-});
-test('reports that failed to load keep their heading, and are never put down to the city', () => {
-  // Whatever the lighting says: Chicago has counts, so a failure there never opens that way.
+  assert.match(d, /\nReported crime\nNew Orleans publishes 911 calls, not confirmed reports, /);
+  assert.equal(d.split('publishes 911 calls').length, 2);
   for (const from of ['us', 'toronto', 'london', 'lighting-unavailable', 'lighting-notcovered']) {
     const a = ask('reports-unavailable');
     a.walks[0].lighting = ask(from).walks[0].lighting;
-    const d = plain(W.detailHtml(a, 0, when(a, 'late')));
-    assert.doesNotMatch(d, /a walk preview can show/, from);
-    assert.match(d, /\nReports near this walk\nCouldn’t load reports for this walk\.\n/, from);
+    assert.match(plain(W.detailHtml(a, 0, when(a, 'late'))), /\nReported crime\nCouldn’t load reports\.\nSunset today/, from);
   }
 });
 test('changing When: the new figures are put into words, with the note a count never goes without', () => {
   const said = (id, choice, now) => { const a = ask(id); return W.sayReports(a.walks[0].reports, a.region, when(a, choice, now)); };
-  assert.equal(said('us', 'evening'), '41 of the 212 reports within 150 m (500 ft) of this walk were recorded as happening between sunset and 10 p.m., 15 Dec 2025 to 14 Dec 2026. That is 20% of the 205 with a recorded time. 7 have no recorded time.');
-  assert.match(said('us', 'late'), /^37 of the 212 reports [^<]*between 10 p\.m\. and 5 a\.m\./);
-  assert.match(said('us-zero', 'now', NOON), /^None of the 9 [^<]*That doesn’t mean nothing happens here\. This count covers 10 p\.m\. to 5 a\.m\., not 12:30 p\.m\./);
-  assert.match(said('philadelphia', 'late'), /police were dispatched[^<]*not when it happened\./);
-  assert.match(said('london', 'late'), /^Police in England, Wales and Northern Ireland publish only the month/);
-  assert.equal(said('reports-unavailable', 'late'), 'Couldn’t load reports for this walk.');
+  assert.equal(said('us', 'evening'), '41 of 212 reports within 150 m (500 ft) are timed between sunset and 10 p.m., 15 Dec 2025 to 14 Dec 2026.');
+  assert.match(said('us', 'late'), /^37 of 212 reports [^<]*between 10 p\.m\. and 5 a\.m\./);
+  assert.match(said('us-zero', 'now', NOON), /^None of 9 [^<]*That doesn’t mean nothing happens here\. 1 has no recorded time\. This isn’t a count for 12:30 p\.m\./);
+  assert.match(said('philadelphia', 'late'), /had police dispatched/);
+  assert.match(said('london', 'late'), /^Police here publish only the month/);
+  assert.equal(said('reports-unavailable', 'late'), 'Couldn’t load reports.');
   const change = /\$\('opts'\)\.addEventListener\('change'[^]*?\n\}\);/.exec(SCRIPT)[0];
   assert.match(change, /paintDetail\(\);\s*say\(W\.sayReports\(answer\.walks\[selected\]\.reports/);
 });
 test('late-hour reports are promised only where the city’s times are used, and the 4 km is between the ends', () => {
-  const said = [plain(/<p class="lead" id="lead">.*<\/p>/.exec(PAGE)[0]), ...PAGE.match(/<meta (?:name|property)="(?:og:)?description"[^>]*>/g), /<p><b>Reports late at night.*<\/p>/.exec(PAGE)[0]];
+  const said = [plain(/<p class="lead" id="lead">.*<\/p>/.exec(PAGE)[0]), ...PAGE.match(/<meta (?:name|property)="(?:og:)?description"[^>]*>/g), /<p><b>Late-night reports.*<\/p>/.exec(PAGE)[0]];
   assert.equal(said.length, 4);
-  for (const t of said) { assert.match(t, /report/); assert.match(t, /where SafeRoute uses the city['’]s incident times/, t); }
+  for (const t of said) { assert.match(t, /report/); assert.match(t, /in some cities|where SafeRoute uses the city['’]s incident times/i, t); }
   assert.match(plain(PAGE), /Walks whose ends are 100 m to 4 km \(2\.5 miles\) apart, in the areas SafeRoute covers\./);
   assert.doesNotMatch(PAGE, /Walks from 100 m/);
 });
-test('lighting leads only where most of the walk is recorded', () => {
+test('street lights come first on every walk, recorded or not', () => {
   const first = id => detail(id).split('\n')[0];
-  assert.equal(first('london'), 'Lighting on this walk');
-  assert.equal(first('us'), 'Reports near this walk');
+  for (const id of OK) assert.equal(first(id), 'Street lights', id);
 });
 test('sources are credited, with their licences', () => {
   const html = id => { const a = ask(id); return W.detailHtml(a, 0, when(a, 'late')); };
@@ -404,8 +398,8 @@ test('sources are credited, with their licences', () => {
 });
 test('the notes under every walk', () => {
   const d = detail('us');
-  assert.match(d, /No record means nobody has mapped it, not that it is dark\. A mapped light can be out tonight\./);
-  assert.match(d, /This is information, not a guarantee\./);
+  assert.match(d, /No record doesn’t mean dark\. Lamps on record can be dim or out tonight\./);
+  assert.match(d, /Information, not a guarantee\./);
 });
 test('server text is escaped wherever it is shown', () => {
   const x = '<img src=x onerror=alert(1)>"\'';
@@ -433,7 +427,7 @@ test('no claim that a walk is safe, best, dark or well lit, anywhere', () => {
   const banned = /\b(un)?safe(r|st|ly|ty)?\b|\bdanger|\bwell[- ]lit\b|\bdark\b|\bbest\b|\brecommend|\bquiet|\bfastest\b|\bopens? in the app\b|Open in SafeRoute|Copy link|\bNaN\b|undefined|\bnull\b/i;
   for (const t of said) {
     // Our own domain, and the two places a word is used to deny the claim.
-    const rest = t.replace(/safe-route\.app/g, '').replace('That doesn’t mean it’s safe.', '').replace('not that it is dark', '');
+    const rest = t.replace(/safe-route\.app/g, '').replace('That doesn’t mean it’s safe.', '').replace('No record doesn’t mean dark.', '');
     const hit = banned.exec(rest);
     assert.equal(hit, null, hit && `"${hit[0]}" in: ${rest.slice(Math.max(0, hit.index - 60), hit.index + 60)}`);
   }
@@ -531,7 +525,7 @@ test('the times offered are the ones the figures can tell apart', () => {
 test('Greater Manchester is told its police publish almost nothing, not that they publish the month', () => {
   const r = { state: 'hidden', reason: 'monthOnly', source: 'data.police.uk', noSupply: { force: 'greater-manchester', name: 'Greater Manchester Police', all: true } };
   const t = plain(W.reportsHtml(r, 'uk', { window: 'late', time: '' }));
-  assert.match(t, /^Greater Manchester Police publishes almost no street-level reports, so this walk has no late-hour count\. That doesn’t mean nothing happens here\.$/);
+  assert.match(t, /^Greater Manchester Police publishes almost no street-level reports, so there’s no late-night count\. That doesn’t mean nothing happens here\.$/);
   assert.equal(W.reportsCredit(r), '', 'no credit for figures there are none of');
   assert.match(plain(W.reportsHtml({ ...r, noSupply: { name: null, all: false } }, 'uk', { window: 'late', time: '' })), /^Part of this walk .* The police force there publishes/);
   assert.match(plain(W.reportsHtml({ ...r, noSupply: undefined }, 'uk', { window: 'late', time: '' })), /only the month/, 'an older server');
