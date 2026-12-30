@@ -141,7 +141,8 @@ test('removeLeftovers: a killed build\'s staging goes; its only copy of the outp
   const out = join(tmp, 'data'), dead = 2147483646;
   mkdirSync(out); mkdirSync(`${out}.staging-${dead}`); mkdirSync(`${out}.staging-${process.pid}`);
   mkdirSync(`${tmp}/other.staging-${dead}`);   // not ours
-  assert.deepEqual(removeLeftovers(out), [`removed data.staging-${dead}`, `removed data.staging-${process.pid}`]);
+  // Either may be listed first: the order is the folders' names, and one holds this process's number.
+  assert.deepEqual(removeLeftovers(out).sort(), [`removed data.staging-${dead}`, `removed data.staging-${process.pid}`].sort());
   assert.deepEqual(readdirSync(tmp).sort(), ['data', `other.staging-${dead}`]);
   // Killed between the two renames: the published set is only in .old-<pid>.
   rmSync(out, { recursive: true });
