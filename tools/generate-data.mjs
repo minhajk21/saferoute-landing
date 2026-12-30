@@ -62,7 +62,7 @@ function samplePoints(incidents) {
 async function fetchArea(a, attempt = 1) {
   try {
     const url = KEY
-      ? `${BASE}/area-safety?lat=${a.lat}&lng=${a.lng}&radius=${RADIUS}`
+      ? `${BASE}/area-safety?lat=${a.lat}&lng=${a.lng}&radius=${RADIUS}&hours=1`
       : `${BASE}/public/area?lat=${a.lat}&lng=${a.lng}`;   // keyless: public endpoint is fixed at 1 km
     const res = await fetch(url,
       { headers: KEY ? { 'X-SafeRoute-Key': KEY } : {}, signal: AbortSignal.timeout(45_000) });
@@ -124,6 +124,7 @@ async function worker() {
         densityPerKm2: j.densityPerKm2,
         breakdown: j.breakdown,
         timeOfDay: j.timeOfDay, timeOfDayIsRealData: j.timeOfDayIsRealData,
+        ...(j.hourCounts && { hourCounts: j.hourCounts }),   // left out where the server gives none
         dataSource: j.dataSource, policeForce: j.policeForce,
         incidents: samplePoints(j.incidents).map(p => ({ lat: +p.lat.toFixed(5), lng: +p.lng.toFixed(5), w: p.weight ?? p.w })),
         fetchedAt: new Date().toISOString().slice(0, 10),

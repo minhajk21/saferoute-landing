@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { centred, homesInside, mapFits } from '../centre-on-homes.mjs';
 import { judge } from '../audit-homes.mjs';
+import { hourCounts, realTimeOfDay } from '../time-of-day.mjs';
 import { BUSY } from '../busy-areas.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -114,9 +115,12 @@ test('a district page adds nothing up: its areas’ circles overlap', () => {
 test('New Orleans counts calls in every table', () => {
   for (const p of ['neworleans', 'neworleans/night']) assert.doesNotMatch(page(p), />Incidents<\/th>/, p);
 });
-test('night figures are marked as estimates and rounded', () => {
-  const nights = pages.filter(p => /\/night\/index\.html$/.test(p.rel));
-  assert.ok(nights.length > 10);
+test('night figures are marked as estimates and rounded, unless every area has the real count', () => {
+  const all = pages.filter(p => /\/night\/index\.html$/.test(p.rel));
+  assert.ok(all.length > 10);
+  const counted = p => { const list = areas.filter(x => p.rel.includes(`/${x.city}/`) && realTimeOfDay(x.a)); return list.length > 0 && list.every(x => hourCounts(x.a)); };
+  for (const p of all.filter(counted)) assert.doesNotMatch(p.html, /≈|\(est\.\)|estimate/, p.rel);
+  const nights = all.filter(p => !counted(p));
   for (const p of nights) {
     assert.match(p.html, /6pm–6am \(est\.\)/, p.rel);
     assert.match(p.html, /are estimates, not counts/, p.rel);

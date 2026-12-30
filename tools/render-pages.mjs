@@ -24,7 +24,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { realTimeOfDay } from './time-of-day.mjs';
+import { hourCounts, realTimeOfDay } from './time-of-day.mjs';
 import { mostReported } from './most-reported.mjs';
 import { bannerContent } from './smart-banner.mjs';
 import { GAP_NOTES, dataGap } from './data-gap.mjs';
@@ -2449,18 +2449,26 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
   // backend reads give a date only or the time the report was filed
   // (tools/time-of-day.mjs). That is the right outcome rather than a gap.
   if (nightPage) {
+    const pct = v => `${Math.round(v * 100)}%`;
     const shareOf = a => NIGHT.reduce((s, i) => s + (a.timeOfDay[i] || 0), 0);
-    const withNight = todAreas.map(a => ({
-      a, share: shareOf(a), nightInc: (a.totalIncidents || 0) * shareOf(a),
-    }));
+    // Real counts only when every area has them, so one table never mixes a
+    // count with an estimate.
+    const hours = todAreas.map(hourCounts), real = hours.every(Boolean);
+    const heavy = real ? '' : ', with serious ones counting for more,';
+    const night = n => (real ? fmt(n) : `≈${est(n)}`);
+    const withNight = todAreas.map((a, i) => (real
+      ? { a, share: hours[i].night / hours[i].timed, nightInc: hours[i].night }
+      : { a, share: shareOf(a), nightInc: (a.totalIncidents || 0) * shareOf(a) }));
 
     // City-wide chart: each area's profile weighted by how much it contributes,
     // so downtown does not count the same as a 40-incident suburb.
     const totalInc = withNight.reduce((s, x) => s + (x.a.totalIncidents || 0), 0) || 1;
     const cityTod = Array.from({ length: 6 }, (_, i) =>
       withNight.reduce((s, x) => s + (x.a.timeOfDay[i] || 0) * (x.a.totalIncidents || 0), 0) / totalInc);
-    const cityShare = NIGHT.reduce((s, i) => s + cityTod[i], 0);
-    const lateShare = cityTod[2] + cityTod[5];          // midnight to 6am
+    const sum = k => hours.reduce((s, h) => s + h[k], 0);
+    const cityShare = real ? sum('night') / sum('timed') : NIGHT.reduce((s, i) => s + cityTod[i], 0);
+    const lateShare = real ? sum('overnight') / sum('timed') : cityTod[2] + cityTod[5];          // midnight to 6am
+    const untimed = real && sum('untimed') ? ` Reports with no recorded time are left out: about ${pct(sum('untimed') / (sum('untimed') + sum('timed')))} here.` : '';
     const shares = withNight.map(x => x.share).sort((x, y) => x - y);
     const medShare = shares[Math.floor(shares.length / 2)];
 
@@ -2468,10 +2476,9 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
     const byConcentration = [...withNight].sort((x, y) => y.share - x.share);
     const date = through;
     const url = `${SITE}/safety/${citySlug}/night/`;
-    const pct = v => `${Math.round(v * 100)}%`;
 
     const volRows = byNightVolume.slice(0, 25).map((x, i) =>
-      `<tr><td><span class="rk">${i + 1}</span> <a href="/safety/${citySlug}/${x.a.slug}/">${esc(x.a.name)}</a></td><td class="n">≈${est(x.nightInc)}</td><td class="n">${pct(x.share)}</td><td class="n" style="color:${bandText(x.a.band)}">${x.a.safetyScore}/100</td></tr>`).join('');
+      `<tr><td><span class="rk">${i + 1}</span> <a href="/safety/${citySlug}/${x.a.slug}/">${esc(x.a.name)}</a></td><td class="n">${night(x.nightInc)}</td><td class="n">${pct(x.share)}</td><td class="n" style="color:${bandText(x.a.band)}">${x.a.safetyScore}/100</td></tr>`).join('');
 
     const concRows = byConcentration.slice(0, 12).map(x =>
       `<tr><td><a href="/safety/${citySlug}/${x.a.slug}/">${esc(x.a.name)}</a></td><td class="n">${pct(x.share)}</td><td class="n">${fmt(x.a.totalIncidents)}</td><td class="n" style="color:${bandText(x.a.band)}">${x.a.safetyScore}/100</td></tr>`).join('');
@@ -2497,9 +2504,9 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
 
     const faq = [
       { q: `Is ${cfg.name} safe to walk at night?`,
-        a: `About ${pct(cityShare)} of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, with serious ones counting for more, and ${pct(lateShare)} fall in the small hours between midnight and 6am. That is a description of ${when.means}, not a verdict on the city: the figure varies far more between ${cfg.areaWordPlural} than it does between cities, from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} here. The useful question is which ${cfg.areaWord} and which route, not whether a whole city is safe.` },
+        a: `About ${pct(cityShare)} of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am${heavy || ','} and ${pct(lateShare)} fall in the small hours between midnight and 6am. That is a description of ${when.means}, not a verdict on the city: the figure varies far more between ${cfg.areaWordPlural} than it does between cities, from ${pct(shares[0])} to ${pct(shares[shares.length - 1])} here. The useful question is which ${cfg.areaWord} and which route, not whether a whole city is safe.` },
       { q: `Which ${cfg.areaWord} in ${cfg.name} has the most ${cfg.incidentNoun ?? 'reported crime'} at night?`,
-        a: `${top.a.name}, with an estimated ${est(top.nightInc)} ${noun} between 6pm and 6am, about ${pct(top.share)} of its total. The estimate is its total times its night share, in which serious ones count for more; it is not a count. Somewhere busy usually tops this list because more people are out, so read it alongside the daytime picture on its own page rather than on its own.` },
+        a: `${top.a.name}, ${real ? `with ${fmt(top.nightInc)} ${noun} between 6pm and 6am, ${pct(top.share)} of those with a recorded time.` : `with an estimated ${est(top.nightInc)} ${noun} between 6pm and 6am, about ${pct(top.share)} of its total. The estimate is its total times its night share, in which serious ones count for more; it is not a count.`} Somewhere busy usually tops this list because more people are out, so read it alongside the daytime picture on its own page rather than on its own.` },
       { q: `Which ${cfg.areaWord} changes most after dark?`,
         a: `${conc.a.name} is the most night-concentrated in ${cfg.name}: ${pct(conc.share)} of ${cfg.whatReported ?? 'what is reported'} there ${when.happens} between 6pm and 6am, against a ${cfg.name} median of ${pct(medShare)}. A high share does not mean a high total — a quiet ${cfg.areaWord} whose few ${cfg.timedNoun ?? 'incidents'} ${when.atNight} will rank high here — which is why the table shows the count beside it.` },
       { q: `How does SafeRoute use this at night?`,
@@ -2521,7 +2528,7 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
     const html = `${head(title, desc, url, jsonld)}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a> › At night`)}
 <p class="eyebrow">Night-time safety · ${cfg.hubName} · data through ${date}</p>
 <h1>Is ${esc(cfg.name)} safe at night?</h1>
-<p class="lead">About <strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am, with serious ones counting for more, and ${pct(lateShare)} fall between midnight and 6am. By ${cfg.areaWord}, that share runs from ${pct(shares[0])} to ${pct(shares[shares.length - 1])}.</p>
+<p class="lead">About <strong>${pct(cityShare)}</strong> of ${cfg.name}'s ${noun} ${when.happen} between 6pm and 6am${heavy || ','} and ${pct(lateShare)} fall between midnight and 6am. By ${cfg.areaWord}, that share runs from ${pct(shares[0])} to ${pct(shares[shares.length - 1])}.</p>
 
 <div class="citychips"><span>${pct(cityShare)} after 6pm</span><span>${pct(lateShare)} after midnight</span><span>${todAreas.length} ${cfg.areaWordPlural}</span>${windowPhrase(windowDays) ? `<span>covers ${windowPhrase(windowDays).replace(/^the month$/, '1 month').replace(/^the /, '')}${cfg.ownWindow ? `, by ${cfg.areaWord}` : ''}</span>` : ''}<span><a href="/safety/${citySlug}/">all of ${esc(cfg.name)}</a></span></div>${gapNote}
 ${cfg.nightCorrection ? `\n<p class="notice">${cfg.nightCorrection}</p>\n` : ''}
@@ -2533,8 +2540,8 @@ ${todSVG({ ...areas[0], timeOfDay: cityTod, name: cfg.name }, cfg, when.label)}
 <p class="notice">These figures describe <strong>${when.notice}</strong>, not how dangerous a street is. Places with a night-time crowd report more because more people are there.${cfg.nightCaution ? ` ${cfg.nightCaution}` : ''}</p>
 
 <h2>Most ${noun} after dark</h2>
-<p style="font-size:15.5px;color:var(--ink-2)">The 6pm–6am figures are estimates, not counts, and nothing here is per resident.</p>
-<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">6pm–6am (est.)</th><th style="text-align:right">Share</th><th style="text-align:right">Index</th></tr></thead><tbody>${volRows}</tbody></table>${hubBox(citySlug, cfg.name)}
+<p style="font-size:15.5px;color:var(--ink-2)">${real ? `Counts, not per resident.${untimed}` : 'The 6pm–6am figures are estimates, not counts, and nothing here is per resident.'}</p>
+<table class="rank"><thead><tr><th>${cfg.areaWord.replace(/^./, c => c.toUpperCase())}</th><th style="text-align:right">6pm–6am${real ? '' : ' (est.)'}</th><th style="text-align:right">Share</th><th style="text-align:right">Index</th></tr></thead><tbody>${volRows}</tbody></table>${hubBox(citySlug, cfg.name)}
 
 ${cta(cfg.name)}
 
@@ -2549,7 +2556,7 @@ ${cta(cfg.name)}
 ${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('\n')}
 
 <h2>Methodology</h2>
-<details><summary>How these figures are made</summary><p>${cfg.nightTimeClause ?? `Every incident ${cfg.reportedTo} carries an occurrence time`}, which is bucketed into daytime (6am–6pm), evening (6pm–midnight) and the small hours (midnight–6am), split weekday against weekend, and weighted by severity so violence counts for more than shoplifting.${cfg.nightTimeNote ? ` ${cfg.nightTimeNote}` : ''} A ${cfg.areaWord}'s night share is the weighted proportion falling between 6pm and 6am; its night figure is an estimate, that share applied to its total, and a straight count can differ by several percent. The city-wide chart weights each ${cfg.areaWord} by its own volume, so a busy centre is not averaged against a quiet suburb as though they were the same size.</p>
+<details><summary>How these figures are made</summary><p>${cfg.nightTimeClause ?? `Every incident ${cfg.reportedTo} carries an occurrence time`}, which is bucketed into daytime (6am–6pm), evening (6pm–midnight) and the small hours (midnight–6am), split weekday against weekend${real ? '. In the chart, serious ones count for more' : ', and weighted by severity so violence counts for more than shoplifting'}.${cfg.nightTimeNote ? ` ${cfg.nightTimeNote}` : ''} A ${cfg.areaWord}'s ${real ? 'night share is the part of its reports with a recorded time that falls between 6pm and 6am.' : 'night share is the weighted proportion falling between 6pm and 6am; its night figure is an estimate, that share applied to its total, and a straight count can differ by several percent.'} The city-wide chart weights each ${cfg.areaWord} by its own volume, so a busy centre is not averaged against a quiet suburb as though they were the same size.</p>
 <p>${methodology}</p></details>
 ${footer(cfg, through, citySlug, windowDays, patrol)}`;
 
