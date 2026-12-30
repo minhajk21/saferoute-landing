@@ -223,7 +223,7 @@ function openLink() {
   $('out').replaceChildren();
   ends = parseWalkLink(hash);
   $('ask').hidden = !ends;
-  $('ends').innerHTML = ends && ends.from.name && ends.to.name ? `From <b>${W.esc(ends.from.name)}</b> to <b>${W.esc(ends.to.name)}</b>` : '';
+  $('ends').innerHTML = ends ? [['From', ends.from.name], ['To', ends.to.name]].filter(e => e[1]).map(([way, name]) => `${way}: <b>${W.esc(name)}</b>`).join('<br>') : '';
   msg(ends ? '' : hash ? 'This walk link is incomplete.' : 'Open the link again to see the walk.');
   $('help').innerHTML = W.helpHtml(ends ? SRPlaces.countryOf(ends.from) : W.countryOfZone(HERE));
 }

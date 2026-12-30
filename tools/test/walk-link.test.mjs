@@ -88,7 +88,7 @@ for (const [size, w, h] of [['phone', 393, 852], ['small phone', 320, 568], ['de
       assert.deepEqual(p.requests, []); assert.deepEqual(p.tiles, []);
       assert.equal(await p.ev('location.href.includes("#")'), false, 'the walk is out of the address');
       assert.equal(await p.ev(`document.querySelectorAll('#ends img').length`), 0);
-      assert.equal(await p.ev(`document.getElementById('ends').textContent`), 'From <img src=x onerror=alert(1)> to Union Station');
+      assert.equal(await p.ev(`document.getElementById('ends').textContent`), 'From: <img src=x onerror=alert(1)>To: Union Station');
       assert.equal(await p.ev(`!!document.querySelector('.leaflet-container')`), false, 'no map yet');
       assert.ok(await p.ev(`document.getElementById('go').getBoundingClientRect().bottom`) <= h, 'the button is on the first screen');
       await p.ev(`document.getElementById('go').click()`);
@@ -112,6 +112,12 @@ test('a bad or newer link says so and leads to the planner; a reload asks for th
       assert.equal(await p.ev(`document.querySelector('#other a').getAttribute('href')`), '/walk-preview/');
       assert.deepEqual([...p.requests, ...p.tiles, ...p.errors], []);
     } finally { await p.close(); }
+  }
+});
+test('a link that names one end shows that name', opts, async () => {
+  for (const [more, says] of [['&fn=Union%20Station', 'From: Union Station'], ['&tn=Union%20Station', 'To: Union Station'], ['', '']]) {
+    const p = await b.page(link('us', more), { w: 393, h: 852 });
+    try { assert.equal(await p.ev(`document.getElementById('ends').textContent`), says); } finally { await p.close(); }
   }
 });
 test('ends too far apart get the planner’s line; a second link in the same tab starts again', opts, async () => {
