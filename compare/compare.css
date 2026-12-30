@@ -1,0 +1,15 @@
+/* /compare/: the pickers and the side-by-side table. The rest is sr.css and safety.css. */
+#pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:22px 0 10px}
+#pick label{font-size:14px;color:var(--ink-2);min-width:0}
+#pick select{display:block;width:100%;min-height:44px;margin-top:4px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--paper);color:var(--ink)}
+#pick select:disabled{opacity:.5}
+#pick select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+table.side{width:100%;table-layout:fixed;border-collapse:collapse;margin:20px 0 6px}
+table.side thead th{font-size:16px;text-align:left;vertical-align:bottom;padding:0 10px 8px 0;overflow-wrap:break-word;hyphens:auto}
+/* Each row's name on a line of its own, so three columns fit a phone. */
+table.side tbody th{font-size:13px;font-weight:500;text-align:left;color:var(--ink-3);padding:10px 0 0;border-top:1px solid var(--line)}
+table.side td{padding:2px 10px 10px 0;vertical-align:top;font-size:15px;overflow-wrap:break-word}
+table.side .v{font-family:var(--mono);font-size:22px;font-weight:600}
+table.side .v small{font-size:13px;color:var(--ink-3);font-weight:500}
+table.side .band{font-size:12px;letter-spacing:0;padding:3px 6px;margin:4px 0 0;white-space:nowrap}
+@media(max-width:359px){table.side .band{font-size:11px;padding:3px 4px}table.side .v{font-size:19px}}

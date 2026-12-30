@@ -139,3 +139,28 @@ test('the Map with schools and home values both on is never wider than the phone
     try { assert.deepEqual(await p.ev('[document.documentElement.scrollWidth, innerWidth]'), [w, w], `${tz} ${w}`); } finally { await p.close(); }
   }
 });
+test('compare: two or three areas of one city, in the order picked, no winner, and the picks stay in the fragment', opts, async () => {
+  const at = async p => p.ev(`[...document.querySelectorAll('table.side thead th')].map(th => th.textContent)`);
+  const pick = (p, i, v) => p.ev(`(() => { const s = document.querySelectorAll('select.area')[${i}]; s.value = '${v}'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  const p = await b.page('/compare/#birmingham/ladywood,sutton-trinity', { w: 320, h: 568 });
+  try {
+    await p.until(`document.querySelector('table.side')`);
+    assert.deepEqual(await at(p), ['Ladywood', 'Sutton Trinity']);
+    await pick(p, 0, 'sutton-vesey'); await pick(p, 2, 'ladywood');
+    assert.deepEqual(await at(p), ['Sutton Vesey', 'Sutton Trinity', 'Ladywood'], 'the order picked, whatever the index');
+    assert.equal(await p.ev('location.hash'), '#birmingham/sutton-vesey,sutton-trinity,ladywood');
+    assert.equal(await p.ev(`document.querySelectorAll('select.area')[1].querySelector('[value=ladywood]').disabled`), true, 'an area is picked once');
+    const text = await p.ev(`document.querySelector('main').innerText`);
+    assert.doesNotMatch(text, /winner|best|worst|safest|better|undefined|NaN|null/i);
+    assert.match(text, /In the order you picked/);
+    assert.equal(await p.ev('document.documentElement.scrollWidth'), 320);
+    // Another city starts again: never two cities' numbers side by side.
+    await p.ev(`(() => { const c = document.getElementById('city'); c.value = 'neworleans'; c.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await p.until(`document.querySelector('select.area option[value=marigny]')`);
+    assert.equal(await p.ev(`document.querySelector('table.side')`), null);
+    await pick(p, 0, 'marigny'); await pick(p, 1, 'french-quarter');
+    assert.match(await p.ev(`document.querySelector('main').innerText`), /911 calls within 1 km[\s\S]*A call is not a confirmed crime/);
+    assert.deepEqual(p.errors, []);
+    await p.goto('/compare/#nowhere/x'); assert.equal(await p.ev(`document.getElementById('city').value`), '');
+  } finally { await p.close(); }
+});

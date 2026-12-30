@@ -2129,7 +2129,7 @@ ${mapSVG(a, shape, bm, cfg)}
 </figure>
 <a class="checkmap" href="/check/?${at}"><span class="dot"></span>Open ${esc(a.name)} on the live interactive map →</a>
 <p style="margin:0 0 10px;font-size:15.5px">The live map may have newer ${cfg.reportsNoun ?? 'reports'}, so its figure can differ.</p>
-<p class="alsohere"><a href="/check/?schools&${at}">Schools near ${esc(a.name)} →</a><a href="/check/?prices&${at}">Home values near ${esc(a.name)} →</a></p>${areaLine(citySlug, a)}
+<p class="alsohere"><a href="/check/?schools&${at}">Schools near ${esc(a.name)} →</a><a href="/check/?prices&${at}">Home values near ${esc(a.name)} →</a><a href="/compare/#${citySlug}/${a.slug}">Compare areas →</a></p>${areaLine(citySlug, a)}
 
 <div class="grid2">
 <section>
@@ -2567,6 +2567,19 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
       newestOf(areas.map(a => a.fetchedAt)) || `${cityYm}-01`);
   }
 
+  // What /compare/ shows of each area: [slug, name, index, band, reports, most reported kind, period, under half the homes].
+  const names = areas.map(a => a.name);
+  mkdirSync(join(ROOT, 'compare', 'data'), { recursive: true });
+  writeFileSync(join(ROOT, 'compare', 'data', `${citySlug}.json`), JSON.stringify({
+    calls: cfg.reportsNoun === 'calls',
+    note: [gap?.text, unplaced(areas[0]).trim()].filter(Boolean).join(' '),
+    areas: [...areas].sort((a, b) => a.name.localeCompare(b.name) || a.borough.localeCompare(b.borough)).map(a => {
+      const top = mostReported(a.breakdown).find(c => c.category !== 'other-crime'), span = windowPhrase(((cfg.ownWindow || apart(a)) && a.windowDays) || windowDays);
+      return [a.slug, names.indexOf(a.name) === names.lastIndexOf(a.name) ? a.name : `${a.name}, ${a.borough}`, a.safetyScore, a.band, a.totalIncidents,
+        top ? catName(top.category, cfg) : '', [span === 'the month' ? '' : span?.replace(/^the /, ''), gap ? gap.through : monthName(((uk || apart(a)) && a.crimeDate) || cityYm)].filter(Boolean).join(' to '), misses(a) ? 1 : 0];
+    }),
+  }));
+
   if (redraw.length) console.warn(`warn ${citySlug}: ${redraw.length} moved area(s) shown without streets until their map is fetched — ${redraw.join(', ')}`);
   return { citySlug, cfg, count: areas.length, median, ranked, noBasemap, windowDays, districts, nightPage };
 }
@@ -2608,6 +2621,25 @@ ${cta('your city')}
 ${rootFooter()}`;
   writePage(join(ROOT, 'safety'), url, html, newestOf(rendered.flatMap(r => r.ranked.map(a => a.fetchedAt)))
     || `${newestOf(rendered.flatMap(r => r.ranked.map(a => a.crimeDate)))}-01`);
+}
+
+{
+  // Two or three areas of one city side by side, in the order picked. No winner,
+  // no sorting, no second city: each city has its own scale. The picks stay in
+  // the fragment, which browsers never send.
+  const url = `${SITE}/compare/`;
+  const html = `${head('Compare Areas in One City — SafeRoute', 'Two or three areas in one city side by side: safety index, reports within 1 km and the most reported kind, from official police data.', url, null, '<link rel="stylesheet" href="/compare/compare.css">\n')}${chrome('<a href="/safety/">Safety index</a> › Compare')}
+<h1>Compare areas</h1>
+<form id="pick">
+<label>City<select id="city"><option value="">Pick a city</option>${[...rendered].sort((a, b) => a.cfg.name.localeCompare(b.cfg.name)).map(r => `<option value="${r.citySlug}">${esc(r.cfg.name)}</option>`).join('')}</select></label>
+${[1, 2, 3].map(n => `<label>Area ${n}${n > 2 ? ' (optional)' : ''}<select class="area" disabled><option value="">Pick an area</option></select></label>`).join('\n')}
+</form>
+<p id="status" class="ckr-note" role="status"></p>
+<div id="out"></div>
+<noscript><p>This page needs JavaScript. Each city’s areas are listed in the <a href="/safety/">safety index</a>.</p></noscript>
+<script src="/compare/compare.js"></script>
+${rootFooter()}`;
+  writePage(join(ROOT, 'compare'), url, html, newestOf(rendered.flatMap(r => r.ranked.map(a => a.fetchedAt))) || LASTMOD.get(`${SITE}/safety/`));
 }
 
 {
@@ -2662,6 +2694,7 @@ ${rootFooter()}`;
     // exactly why /check/ kept missing from the sitemap: the generator only
     // ever listed what it produced itself. They are real, indexable pages
     // and the homepage's primary calls to action.
+    { loc: `${SITE}/compare/`, pri: '0.6', mod: LASTMOD.get(`${SITE}/compare/`) },
     ...hand('/check/', 'check/index.html', '0.9'),
     ...hand('/walk-preview/', 'walk-preview/index.html', '0.8'),
     ...hand('/tonight/', 'tonight/index.html', '0.8'),

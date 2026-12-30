@@ -1,5 +1,5 @@
 // node --test tools/test/*.test.mjs
-// Figures the stored data does not always have, so the published
+// Two sets of figures the stored data does not always have, so the published
 // pages alone can't test them: the night page's real counts, and "Month by
 // month". Rendered from a made-up copy of one city, away from the site.
 import test from 'node:test';
@@ -43,4 +43,16 @@ test('hour counts that don’t add up, or come without real times, are not used'
   const a = { totalIncidents: 10, timeOfDay: [1, 0, 0, 0, 0, 0], timeOfDayIsRealData: true, hourCounts: { day: 5, evening: 2, overnight: 2, untimed: 1 } };
   assert.deepEqual(hourCounts(a), { night: 4, overnight: 2, untimed: 1, timed: 9 });
   for (const bad of [{ timeOfDayIsRealData: false }, { totalIncidents: 11 }, { hourCounts: undefined }, { hourCounts: { ...a.hourCounts, untimed: null } }]) assert.equal(hourCounts({ ...a, ...bad }), null);
+});
+test('compare shows what each area’s own page shows', () => {
+  const site = join(TOOLS, '..');
+  for (const f of readdirSync(join(site, 'compare', 'data'))) {
+    const city = f.replace('.json', ''), { areas } = JSON.parse(readFileSync(join(site, 'compare', 'data', f), 'utf8'));
+    assert.equal(new Set(areas.map(a => a[1])).size, areas.length, `${city}: two areas read the same`);
+    for (const [slug, , index, , count] of areas) {
+      const html = readFileSync(join(site, 'safety', city, slug, 'index.html'), 'utf8');
+      assert.match(html, new RegExp(`>${index}<small>/100`), `${city}/${slug}`);
+      assert.ok(html.includes(`${count.toLocaleString('en-US')} `), `${city}/${slug}`);
+    }
+  }
 });

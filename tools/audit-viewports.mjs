@@ -235,12 +235,12 @@ const VIEWPORTS = [
 // phone sideways by up to 264px while Peckham, the other area page here, was
 // fine. /404.html is what Pages serves for every missing path, so it is a
 // page type of its own with the same header and footer.
-const ALL_PAGES = ['/', '/check/', '/check/?schools', '/check/?prices', '/walk-preview/', '/walk-preview/?result', '/tonight/#seattle', '/safety/', '/safety/london/', '/safety/london/peckham/',
+const ALL_PAGES = ['/', '/check/', '/check/?schools', '/check/?prices', '/walk-preview/', '/walk-preview/?result', '/tonight/#seattle', '/safety/', '/compare/#birmingham/ladywood,sutton-trinity,druids-heath-and-monyhull', '/safety/london/', '/safety/london/peckham/',
   '/safety/baltimore/medfield-hampden-woodberry-remington/', '/transparency/', '/whats-new/', '/404.html'];
 // The tab each page type is ON, by its nav link's href (null: none — the
 // homepage and the 404 page are not one of the tabs).
 const CURRENT_TAB = p => p.startsWith('/check/') ? '/check/' : p.startsWith('/tonight/') ? '/tonight/'
-  : p.startsWith('/safety/') ? '/safety/' : p.startsWith('/transparency/') ? '/transparency/' : p.startsWith('/walk-preview/') ? '/walk-preview/' : null;
+  : /^\/(safety|compare)\//.test(p) ? '/safety/' : p.startsWith('/transparency/') ? '/transparency/' : p.startsWith('/walk-preview/') ? '/walk-preview/' : null;
 // A filter names one page; a listed page also brings its ?query variants.
 const PAGES = !FILTER ? ALL_PAGES
   : ALL_PAGES.includes(FILTER) ? ALL_PAGES.filter(p => p === FILTER || p.startsWith(FILTER + '?'))

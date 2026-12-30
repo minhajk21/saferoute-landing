@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare Areas in One City — SafeRoute</title>
+<meta name="description" content="Two or three areas in one city side by side: safety index, reports within 1 km and the most reported kind, from official police data.">
+<link rel="canonical" href="https://safe-route.app/compare/">
+<meta name="apple-itunes-app" content="app-id=6768244297">
+<meta property="og:title" content="Compare Areas in One City — SafeRoute">
+<meta property="og:description" content="Two or three areas in one city side by side: safety index, reports within 1 km and the most reported kind, from official police data.">
+<meta property="og:image" content="https://safe-route.app/assets/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://safe-route.app/compare/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/fonts/ibm-plex-mono.css">
+<meta name="theme-color" content="#0A0D12">
+<link rel="stylesheet" href="/assets/sr.css">
+<link rel="stylesheet" href="/safety/assets/safety.css">
+
+<link rel="stylesheet" href="/compare/compare.css">
+<script defer src="/assets/analytics.js"></script>
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="wordmark" href="/"><span class="shield" aria-hidden="true"></span><span>SAFEROUTE</span></a>
+<nav class="site-nav" aria-label="Site">
+<a class="on" aria-current="page" href="/safety/">Safety<span class="nav-long"> index</span></a>
+<a href="/check/">Map</a>
+<a href="/walk-preview/">Walk</a>
+<a class="hide-sm" href="/tonight/">Tonight</a>
+<a class="hide-sm" href="/transparency/">Transparency</a>
+<a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-safety-pages&mt=8">Get the app</a>
+</nav>
+</div></header><div class="crumbbar"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/safety/">Safety index</a> › Compare</nav></div></div><main id="main"><div class="wrap">
+<h1>Compare areas</h1>
+<form id="pick">
+<label>City<select id="city"><option value="">Pick a city</option><option value="baltimore">Baltimore</option><option value="birmingham">Birmingham</option><option value="boston">Boston</option><option value="bristol">Bristol</option><option value="cardiff">Cardiff</option><option value="chicago">Chicago</option><option value="cleveland">Cleveland</option><option value="dallas">Dallas</option><option value="denver">Denver</option><option value="detroit">Detroit</option><option value="kansascity">Kansas City</option><option value="leeds">Leeds</option><option value="liverpool">Liverpool</option><option value="london">London</option><option value="longbeach">Long Beach</option><option value="la">Los Angeles</option><option value="minneapolis">Minneapolis</option><option value="neworleans">New Orleans</option><option value="new-york">New York</option><option value="philly">Philadelphia</option><option value="sandiego">San Diego</option><option value="sf">San Francisco</option><option value="seattle">Seattle</option><option value="toronto">Toronto</option><option value="vancouver">Vancouver</option><option value="dc">Washington, D.C.</option></select></label>
+<label>Area 1<select class="area" disabled><option value="">Pick an area</option></select></label>
+<label>Area 2<select class="area" disabled><option value="">Pick an area</option></select></label>
+<label>Area 3 (optional)<select class="area" disabled><option value="">Pick an area</option></select></label>
+</form>
+<p id="status" class="ckr-note" role="status"></p>
+<div id="out"></div>
+<noscript><p>This page needs JavaScript. Each city’s areas are listed in the <a href="/safety/">safety index</a>.</p></noscript>
+<script src="/compare/compare.js"></script>
+</div></main><footer class="site"><div class="wrap">
+<p><strong>Sources.</strong> Each city's police open-data service and, in the UK, <a href="https://data.police.uk/">data.police.uk</a> (Open Government Licence v3.0). Each city page names its source and the period it covers, and the <a href="/transparency/">Transparency index</a> measures how well each one publishes.</p>
+<p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police (in New Orleans, 911 calls) — reporting practices vary and not all crime is reported. Drug, weapon and public-order figures partly show where police patrol, not only where harm is done. Informational only: not a guarantee of safety, a prediction, or a judgment of any community.</p>
+<nav class="footlinks" aria-label="Footer"><ul>
+<li><a href="/safety/">Safety index</a></li>
+<li><a href="/check/">Map</a></li>
+<li><a href="/walk-preview/">Preview a walk</a></li>
+<li><a href="/tonight/">Tonight</a></li>
+<li><a href="/transparency/">Transparency</a></li>
+<li><a href="https://minhajk21.github.io/saferoute-support/">Support</a></li>
+<li><a href="https://minhajk21.github.io/saferoute-privacy/">Privacy</a></li>
+</ul></nav>
+</div></footer></body></html>
