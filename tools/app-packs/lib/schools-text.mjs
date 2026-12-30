@@ -239,6 +239,23 @@ export function orphanProblems(source, display) {
   return Object.entries(source.strings || {}).filter(([, e]) => typeof e?.en === 'string' && !display.has(e.en)).map(([k, e]) => `orphaned key ${k}: ${show(e.en)} is not a display string of this pack`);
 }
 
+// A source's vintage names the days its files were fetched, which move with
+// every monthly refresh. Where nothing but those days changed, the Spanish
+// keeps its words and takes the new days. Any other change is still an orphan.
+const DAY = /\d{4}-\d{2}-\d{2}/g;
+export function redated(source, display) {
+  const shape = s => s.replace(DAY, 'day');
+  const now = new Map([...display].filter(([, e]) => e.kinds.includes('source.vintage')).map(([en]) => [shape(en), en]));
+  const strings = Object.entries(source.strings || {}).map(([k, e]) => {
+    const en = typeof e?.en === 'string' && typeof e.es === 'string' && !display.has(e.en) && k === textKey(e.en) ? now.get(shape(e.en)) : null;
+    if (!en) return [k, e];
+    const was = e.en.match(DAY), is = en.match(DAY), to = new Map(was.map((d, i) => [d, is[i]]));
+    if (was.some((d, i) => to.get(d) !== is[i])) return [k, e];     // one old day, two new ones: which is which is not known
+    return [textKey(en), { ...e, en, es: e.es.replace(DAY, d => to.get(d) ?? d) }];
+  });
+  return { ...source, strings: Object.fromEntries(strings) };
+}
+
 // 3–5. Same placeholders, same <b> structure (no other tag, no raw "<"), the
 //      same trailing " ↗".
 export function formProblems(source) {
@@ -368,6 +385,7 @@ export function ratingValueProblems(source, display, rows) {
 export function buildSchoolsText({ json, bin, rows, source, landingCommit, textCommit, strictEs = false }) {
   const { pack, ...index } = JSON.parse(json);
   const display = displayStrings(index);
+  source = redated(source, display);
   const S = source.strings || {};
   const strings = {}, keep = [], all = [], missingKeys = [];
   let identity = 0;

@@ -122,7 +122,7 @@ summary, which O2 requires all PASS):
 | Gate | Fails when |
 |---|---|
 | `es-keys` | a key is not the hash of its English; text that is not NFC, has edge whitespace or is empty; two display strings share a key |
-| `es-orphans` | a source entry whose English this pack does not display (an orphaned key) |
+| `es-orphans` | a source entry whose English this pack does not display (an orphaned key). A source's vintage whose days alone moved is not one: its Spanish takes the new days (`redated`) |
 | `es-form` | different `{placeholder}` sets; a different number of `<b>` runs, any other tag, a raw `<` or an HTML entity in the Spanish; a trailing " ↗" in one language only |
 | `es-licences` | a licence name or a source's dataset name translated; a licence name (or its bracketed short form) in an English string but not its Spanish; an attribution that would no longer link its licence (the page's `linkLicence`) |
 | `es-words` | a label, title or filter word whose Spanish matches `FORBIDDEN_KEY` or religi/confesi/denominaci/diócesis; "anónimo" anywhere; the formal usted/ustedes |

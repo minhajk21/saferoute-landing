@@ -15,7 +15,7 @@ import { packSchools } from '../lib/schools.mjs';
 import { sha256 } from '../lib/container.mjs';
 import {
   displayStrings, buildSchoolsText, readTextSource, openTextSource, textKey, licenceNames, linksLicence,
-  keyProblems, orphanProblems, formProblems, licenceProblems, wordProblems, glossaryProblems, glossProblems, ratingValueProblems,
+  keyProblems, orphanProblems, redated, formProblems, licenceProblems, wordProblems, glossaryProblems, glossProblems, ratingValueProblems,
   SOURCE_PATH, I18N_DIR, TEXT_SOURCES,
 } from '../lib/schools-text.mjs';
 import { realSchools, LANDING } from './helpers.mjs';
@@ -107,6 +107,19 @@ test('es-orphans: an entry whose English the pack does not show fails the build'
   const en = 'Texas publishes an A–F accountability rating for its public schools.';
   s.strings[textKey(en)] = { en, es: 'Texas publica una calificación para sus escuelas públicas.' };
   failsGate(run(b, s), 'es-orphans', /orphaned key/);
+});
+
+test('a vintage whose days alone moved keeps its Spanish, with the new days; any other change is an orphan', async () => {
+  const { display } = await real();
+  const now = [...display.keys()].find(en => /^GIAS \d{4}-/.test(en));
+  const was = '2001-02-03', then = '2001-01-31', [d1, d2] = now.match(/\d{4}-\d{2}-\d{2}/g);
+  const old = now.replace(d1, was).replace(d2, then), of = (en, es) => ({ strings: { [textKey(en)]: { en, es } } });
+  const got = redated(of(old, `GIAS ${was}; Ofsted MI al ${then}`), display).strings;
+  assert.deepEqual(got, { [textKey(now)]: { en: now, es: `GIAS ${d1}; Ofsted MI al ${d2}` } });
+  for (const en of [old.replace('Ofsted', 'Estyn'), now.replace(d1, was).replace(d2, was)]) {
+    const s = of(en, `GIAS ${was}`);
+    assert.deepEqual(redated(s, display).strings, s.strings, en);
+  }
 });
 
 test('es-form: placeholders, <b> runs, other tags, entities and the arrow', async () => {

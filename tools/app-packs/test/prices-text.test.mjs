@@ -101,7 +101,7 @@ test('the display paths: what PriceDataText shows, never an attribution line or 
 // ── periods ─────────────────────────────────────────────────────────────────
 test('pr-periods fails on a changed window, a new form, or a label the rebuild does not know', async () => {
   const { b, source, schools } = await real();
-  failsGate(run(withIndex(b, d => { d.sources['dc-cama-sales'].window.to = '2026-09'; }), source, schools), 'pr-periods', /dc-cama-sales: period .* rebuild gives "Sales recorded Sep 2025 – Sep 2026"/);
+  failsGate(run(withIndex(b, d => { Object.assign(d.sources['dc-cama-sales'].window, { from: '2025-09', to: '2026-09' }); }), source, schools), 'pr-periods', /dc-cama-sales: period .* rebuild gives "Sales recorded Sep 2025 – Sep 2026"/);
   failsGate(run(withIndex(b, d => { d.sources['ni-ward'].cadence = 'monthly'; }), source, schools), 'pr-periods', /ni-ward: a period form the rebuild does not know/);
   failsGate(run(withIndex(b, d => { d.scales[0].period = '12 months to Mar 2026'; }), source, schools), 'pr-periods', /scale TLC: period/);
   failsGate(run(withIndex(b, d => { d.sources['nyc-dof-sales'].window.span = 'Aug 2024 – Jul 2026 '; }), source, schools), 'pr-periods', /window\.span/);
