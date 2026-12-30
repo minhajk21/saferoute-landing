@@ -15,6 +15,9 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://safe-route.app/walk-preview/">
 <link rel="canonical" href="https://safe-route.app/walk-preview/">
+<link rel="alternate" hreflang="en" href="https://safe-route.app/walk-preview/">
+<link rel="alternate" hreflang="es" href="https://safe-route.app/es/walk-preview/">
+<link rel="alternate" hreflang="x-default" href="https://safe-route.app/walk-preview/">
 <meta name="apple-itunes-app" content="app-id=6768244297">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -37,6 +40,9 @@
     --lit:#F2CF7A;--unlit:#8F9BFF;--norec:#A8B6C4}
   .head{position:relative;z-index:5;padding:18px var(--gutter) 18px}
   .head h1{font-size:clamp(1.5rem,calc(.9vw + 0.8125rem),2rem);line-height:1.12;margin:0 0 6px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .lang{flex:none;margin:-8px -8px 0 0;padding:12px 8px;font-size:.875rem;line-height:1.2;color:var(--ink-2)}
+  .lang:hover{color:var(--teal)}
   .head .lead{font-size:0.9062rem;line-height:1.5;margin:0}
   .stage{position:relative;isolation:isolate;z-index:0;display:flex;flex-direction:column;background:var(--cream-deep)}
   #map{width:100%;background:var(--cream-deep)}
@@ -161,7 +167,7 @@
   #map:focus-visible{outline:none}
   #map:focus-visible::after{content:"";position:absolute;inset:0;z-index:1000;pointer-events:none;box-shadow:inset 0 0 0 2px var(--teal)}
   @keyframes spin{to{transform:rotate(360deg)}}
-  @media(max-width:359px){ .end{grid-template-columns:38px minmax(0,1fr) 44px;gap:6px} .ac{left:44px} .when{grid-template-columns:38px minmax(0,1fr);gap:6px} .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5em),1fr))} }
+  @media(max-width:359px){ .end{grid-template-columns:38px minmax(0,1fr) 44px;gap:6px} .ac{left:44px} .when{grid-template-columns:38px minmax(0,1fr);gap:6px} .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5em),1fr))} :lang(es) .opts label{font-size:.8125rem} }
 </style>
 </head>
 <body>
@@ -180,7 +186,8 @@
 
 <main class="shell" id="main">
   <div class="head">
-    <h1>Preview a walk at night</h1>
+    <div class="top"><h1>Preview a walk at night</h1>
+    <a class="lang" lang="es" hreflang="es" href="/es/walk-preview/">Español</a></div>
     <p class="lead" id="lead">See the street lights on record and, in some cities, late-night reports.</p>
     <form id="form" autocomplete="off" novalidate>
       <div class="end" id="from-end">
@@ -242,13 +249,15 @@
 </template>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
-<script src="/assets/places.js?v=97dea217"></script>
+<script src="/assets/places.js?v=d072abbe"></script>
 <script type="module">
 // ?v is a hash of walk.js, so a page cached just before a release never runs
 // with the other release's file. tools/test/walk-preview.test.mjs says what it
 // should be whenever walk.js changes.
-import * as W from './walk.js?v=7c7ad7ea';
+import * as W from '/walk-preview/walk.js?v=40e4aadf';
 
+W.speak(document.documentElement.lang);     // before anything is said
+const T = W.T;
 const $ = id => document.getElementById(id);
 const API = W.apiBase(location);
 const HERE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
@@ -288,9 +297,9 @@ const streets = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/ti
 {
   let timer = 0, failed = false;
   const line = t => { $('tiles').textContent = t; $('tiles').hidden = !t; };
-  const start = () => { failed = false; clearTimeout(timer); timer = setTimeout(line, 700, 'Loading the street map…'); };
+  const start = () => { failed = false; clearTimeout(timer); timer = setTimeout(line, 700, T.mapLoading); };
   streets.on('loading', start).on('tileerror', () => { failed = true; })
-    .on('load', () => { clearTimeout(timer); line(failed ? 'Some of the street map didn’t load.' : ''); });
+    .on('load', () => { clearTimeout(timer); line(failed ? T.mapPart : ''); });
   if (streets.isLoading()) start();
 }
 const Logo = L.Control.extend({
@@ -403,18 +412,18 @@ function box(key) {
     if (found) last = { text: asked, other, found };
     if (!open || ends[key] || text() !== asked) return;
     if (otherEnd() !== other) return search(asked);     // the other end changed while this was on its way
-    if (found) show(); else { note('Search isn’t working. Try again in a moment.'); failed = true; }
+    if (found) show(); else { note(T.searchDown); failed = true; }
   }
   function show() {
     const { text: asked, found } = last;
-    if (!found.length) return note(`No places found for “${asked}”. Try a street, postcode or neighborhood.`);
+    if (!found.length) return note(T.noPlaces(asked));
     close();
     items = found;
-    const other = otherEnd(), notes = SRPlaces.twinNotes(items, other && { ...other, label: key === 'from' ? 'where you’re going' : 'your start' });
-    ac.innerHTML = items.map((r, i) => `<li id="${key}-opt-${i}" role="option" aria-selected="false"><span class="nm">${W.esc(r.name)}</span>${r.address || SRPlaces.kindOf(r) ? `<span class="ad">${W.esc([SRPlaces.kindOf(r), r.address].filter(Boolean).join(' · '))}</span>` : ''}${notes[i] ? `<span class="ad">${W.esc(notes[i])}</span>` : ''}</li>`).join('');
+    const other = otherEnd(), notes = SRPlaces.twinNotes(items, other && { ...other, label: key === 'from' ? T.yourEnd : T.yourStart }, T.places);
+    ac.innerHTML = items.map((r, i) => `<li id="${key}-opt-${i}" role="option" aria-selected="false"><span class="nm">${W.esc(r.name)}</span>${r.address || SRPlaces.kindOf(r, T.places) ? `<span class="ad">${W.esc([SRPlaces.kindOf(r, T.places), r.address].filter(Boolean).join(' · '))}</span>` : ''}${notes[i] ? `<span class="ad">${W.esc(notes[i])}</span>` : ''}</li>`).join('');
     [...ac.children].forEach((li, i) => li.addEventListener('click', () => pick(items[i])));
     q.setAttribute('aria-expanded', 'true'); wrap.classList.add('open'); fit();
-    say(`${items.length} result${items.length === 1 ? '' : 's'}. The first is ${items[0].name}${items[0].address ? ', ' + items[0].address : ''}.${TOUCH.matches ? '' : ' Up and down arrows choose; Enter picks.'}`);
+    say(T.results(items.length, `${items[0].name}${items[0].address ? ', ' + items[0].address : ''}`, !TOUCH.matches));
   }
   // Nothing chosen for this text, and nothing on screen to choose from.
   const bring = () => { if (!ends[key] && text().length >= 2 && (failed || !ac.childElementCount)) search(text()); };
@@ -456,7 +465,7 @@ function setEnd(key, end, typing = false) {
 }
 function drawPins() {
   pins.clearLayers();
-  for (const [key, label] of [['from', 'From'], ['to', 'To']]) {
+  for (const [key, label] of [['from', T.from], ['to', T.to]]) {
     if (ends[key]) L.marker([ends[key].lat, ends[key].lng], { interactive: false, keyboard: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'pin', html: label, iconSize: null }) }).addTo(pins);
   }
 }
@@ -466,7 +475,7 @@ let geoSeq = 0;
 function geoBusy(on) { on ? $('geo').setAttribute('aria-busy', 'true') : $('geo').removeAttribute('aria-busy'); }
 $('geo').addEventListener('click', () => {
   const mine = ++geoSeq;
-  const fail = () => { if (mine === geoSeq) { geoBusy(false); msg('Couldn’t get your location. Allow it in your browser, or search instead.'); } };
+  const fail = () => { if (mine === geoSeq) { geoBusy(false); msg(T.noLocation); } };
   boxes.from.drop(); msg('');
   if (!navigator.geolocation) return fail();
   geoBusy(true);
@@ -475,8 +484,8 @@ $('geo').addEventListener('click', () => {
     if (mine !== geoSeq) return;
     geoBusy(false);
     boxes.from.drop();
-    setEnd('from', { ...W.roundPoint({ lat: p.coords.latitude, lng: p.coords.longitude }), src: 'location', name: 'Your location' });
-    say('From is your location.');
+    setEnd('from', { ...W.roundPoint({ lat: p.coords.latitude, lng: p.coords.longitude }), src: 'location', name: T.handover.location });
+    say(T.fromLocation);
   }, fail, { enableHighAccuracy: false, timeout: 8000 });
 });
 
@@ -489,12 +498,12 @@ $('swap').addEventListener('click', () => {
   [boxes.from.q.value, boxes.to.q.value] = text;
   const had = !!answer;
   clearResult(); drawPins();
-  if (had) msg('Swapped. Press Preview for the walk back.'); else say('From and To swapped.');
+  if (had) msg(T.swappedAsk); else say(T.swapped);
 });
 
 // ── when: only ever read here, never sent ──
 let choice = 'now';
-$('opts').innerHTML = W.WHENS.map(w => `<label><input type="radio" name="when" value="${w.id}"${w.id === choice ? ' checked' : ''}>${w.label}<small>${w.hint || ''}</small></label>`).join('');
+$('opts').innerHTML = W.WHENS.map(w => `<label><input type="radio" name="when" value="${w.id}"${w.id === choice ? ' checked' : ''}>${T.when[w.id][0]}<small>${T.when[w.id][1] || ''}</small></label>`).join('');
 const nowLabel = $('opts').querySelector('small');
 $('opts').addEventListener('change', e => {
   choice = e.target.value;
@@ -548,7 +557,7 @@ function drawWalks() {
     const pts = w.coordinates.map(c => [c[1], c[0]]);
     line(pts, { color: '#6F7E8F', weight: 3 });
     // An unseen wide line on top, so a thumb can hit a thin one.
-    L.polyline(pts, { color: '#000', opacity: 0, weight: 24 }).on('click', () => select(i)).bindTooltip(`Walk ${i + 1}`, { sticky: true }).addTo(lines);
+    L.polyline(pts, { color: '#000', opacity: 0, weight: 24 }).on('click', () => select(i)).bindTooltip(T.walk(i + 1), { sticky: true }).addTo(lines);
   });
   const w = answer.walks[selected], parts = W.stretches(w.coordinates, w.lighting, w.distance);
   line(w.coordinates.map(c => [c[1], c[0]]), { color: '#0A0D12', weight: 11, opacity: 0.75 });
@@ -559,9 +568,9 @@ function drawWalks() {
     else line(p.points, { color: '#DCE5EC', weight: 5 });
   }
   const plain = parts[0].kind == null;
-  $('mapkey').innerHTML = (plain ? '<span><i class="k-plain"></i>This walk, street lights not shown</span>'
-    : W.KINDS.map(k => `<span><i class="k-${k}"></i>${W.KIND_LABEL[k]}</span>`).join(''))
-    + (answer.walks.length > 1 ? '<span><i class="k-other"></i>Other walks</span>' : '');
+  $('mapkey').innerHTML = (plain ? '<span><i class="k-plain"></i>' + T.mapPlain + '</span>'
+    : W.KINDS.map(k => `<span><i class="k-${k}"></i>${T.kindLabel[k]}</span>`).join(''))
+    + (answer.walks.length > 1 ? '<span><i class="k-other"></i>' + T.mapOthers + '</span>' : '');
   $('mapkey').hidden = false;
 }
 function showWalks(a) {
@@ -574,7 +583,7 @@ function showWalks(a) {
   map.invalidateSize();
   map.fitBounds(a.walks.flatMap(w => w.coordinates.map(c => [c[1], c[0]])), { padding: [36, 36], maxZoom: 17, animate: false });
   if (matchMedia('(max-width: 860px)').matches) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
-  say(`${a.walks.length === 1 ? 'One walk' : `${a.walks.length} walks`} found. ${W.sayWalk(a, 0)}`);
+  say(T.found(a.walks.length, W.sayWalk(a, 0)));
 }
 
 // ── the one request, and the only thing that makes it ──
@@ -585,7 +594,7 @@ $('form').addEventListener('submit', async e => {
   const missing = ['from', 'to'].find(k => !ends[k]);
   if (missing) {
     const typed = boxes[missing].q.value.trim();
-    msg(typed.length >= 2 ? `Choose a place from the list for ${missing === 'from' ? 'From' : 'To'}.` : `Add a place for ${missing === 'from' ? 'From' : 'To'}.`);
+    msg((typed.length >= 2 ? T.pickFor : T.addFor)(T[missing]));
     boxes[missing].q.focus();
     boxes[missing].bring();                // it may have had the focus already
     return;
@@ -594,7 +603,7 @@ $('form').addEventListener('submit', async e => {
   // end clears it), so pressing again brings it into view and asks nobody.
   // Unless a part of it didn't load: then pressing again is asking for that part.
   if (answer && !W.partMissing(answer) && Date.now() - answeredAt < 36e5) {
-    msg('That’s the walk shown.');
+    msg(T.shown);
     if (matchMedia('(max-width: 860px)').matches) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     return;
   }
@@ -602,7 +611,7 @@ $('form').addEventListener('submit', async e => {
   // half way must not take the route away.
   const mine = asking = new AbortController(), t = setTimeout(() => mine.abort(), 30000);
   $('go').setAttribute('aria-busy', 'true');
-  msg('Working out the walk…');
+  msg(T.working);
   let a;
   try {
     const r = await fetch(W.walkUrl(API, ends.from, ends.to), { signal: mine.signal, credentials: 'omit', cache: 'no-store' });
@@ -616,7 +625,7 @@ $('form').addEventListener('submit', async e => {
   const why = W.statusLine(a, { from: ends.from, to: ends.to, country: SRPlaces.countryOf(ends.from) });
   if (!answer) return msg(why);
   const then = W.wallClock(new Date(answeredAt), answer.timeZone) || W.wallClock(new Date(answeredAt), HERE);
-  msg(`Couldn’t refresh. This is the walk from ${then ? W.clock(then.minute) : 'earlier.'}`);   // "p.m." ends the sentence
+  msg(T.stale(then && W.clock(then.minute)));
 });
 
 boxes.from = box('from');

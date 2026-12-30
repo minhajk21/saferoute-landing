@@ -100,6 +100,32 @@ for (const [size, w, h] of SIZES) {
     } finally { await p.close(); }
   });
 }
+test('the Spanish planner speaks Spanish from the list to the walk, and each page leads to the other', opts, async () => {
+  const from = startOf('mexico-city'), to = placeOf('mexico-city');
+  const api = u => (u.pathname === '/public/search' ? { body: { results: u.searchParams.get('q') === 'inicio' ? [from, { ...from, lat: from.lat + 0.004 }] : [to] } }
+    : { body: JSON.parse(answerFor('mexico-city', from, to).raw) });
+  const p = await b.page('/walk-preview/', { w: 393, h: 852, tz: 'America/Mexico_City', api });
+  try {
+    await p.ev(`document.querySelector('a.lang').click()`);
+    await p.until(`location.pathname === '/es/walk-preview/' && document.querySelector('#help a')`);
+    assert.match(await p.ev(`document.getElementById('help').textContent`), /^¿Estás en peligro\? Llama al 911\./);
+    await typeIn(p, 'from-q', 'inicio');
+    await p.until(`document.querySelector('#from-ac [role=option]')`);
+    assert.match(await p.ev(`document.getElementById('from-ac').textContent`), /El primero de 2 con este nombre.*A 440 m al norte del primero/);
+    await p.ev(`document.querySelector('#from-ac [role=option]').click()`);
+    await typeIn(p, 'to-q', 'final');
+    await p.until(`document.querySelector('#to-ac [role=option]')`);
+    await p.ev(`document.querySelector('#to-ac [role=option]').click()`);
+    await p.ev(`document.getElementById('go').click()`);
+    await p.until(`document.querySelector('#out .ends')`);
+    assert.match(await p.ev(`document.getElementById('detail').textContent`), /de 212 denuncias ante la fiscalía \(FGJ\)/);
+    assert.match(await p.ev(`document.getElementById('mapkey').textContent`), /Alumbrado registrado/);
+    assert.equal(p.requests.filter(r => r.startsWith('/public/walk')).length, 1);
+    assert.deepEqual(p.errors, []);
+    await p.ev(`document.querySelector('a.lang').click()`);
+    await p.until(`location.pathname === '/walk-preview/'`);
+  } finally { await p.close(); }
+});
 test('in the UK the planner says 999', opts, async () => {
   const p = await b.page('/walk-preview/', { w: 393, h: 852, tz: 'Europe/London' });
   try { assert.equal(await p.ev(`document.querySelector('#help a').getAttribute('href')`), 'tel:999'); } finally { await p.close(); }

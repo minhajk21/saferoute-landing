@@ -109,8 +109,15 @@
 
   // What kind of place a result is, where the server says and it helps: a station and
   // a sandwich shop can both be called "Subway".
-  const KIND = { transit: 'Transport', shop: 'Shop', restaurant: 'Food and drink' };
-  const kindOf = r => (Object.hasOwn(KIND, r.category || '') ? KIND[r.category] : '');
+  // The words these two use; a page in another language hands in its own (walk-preview/words.js).
+  const EN = {
+    kind: { transit: 'Transport', shop: 'Shop', restaurant: 'Food and drink' },
+    ft: 'ft',
+    ways: ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'],
+    away: (dist, way, label) => `${dist} ${way} of ${label}`,
+    first: n => `The first of ${n} with this name`, firstOne: 'the first one',
+  };
+  const kindOf = (r, say = EN) => (Object.hasOwn(say.kind, r.category || '') ? say.kind[r.category] : '');
 
   function metresBetween(a, b) {
     const rad = Math.PI / 180, s = Math.sin((b.lat - a.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lng - a.lng) * rad / 2) ** 2;
@@ -118,27 +125,27 @@
   }
   // Feet and miles for the US, miles for the UK's longer distances, metres and
   // kilometres everywhere else. Rounded: these say how far away a thing is.
-  function dist(m, country) {
-    if (country === 'us') { const ft = Math.max(10, Math.round(m / 0.3048 / 10) * 10); return ft < 1000 ? `${ft} ft` : `${(m / 1609.344).toFixed(1)} mi`; }
+  function dist(m, country, ft = EN.ft) {
+    if (country === 'us') { const n = Math.max(10, Math.round(m / 0.3048 / 10) * 10); return n < 1000 ? `${n} ${ft}` : `${(m / 1609.344).toFixed(1)} mi`; }
     if (country === 'uk' && m >= 1000) return `${(m / 1609.344).toFixed(1)} mi`;
     return m < 950 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1)} km`;
   }
-  const WAYS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
-  function wayTo(a, b) {
+  function wayTo(a, b, ways = EN.ways) {
     const east = (b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180), north = b.lat - a.lat;
-    return WAYS[(Math.round(Math.atan2(east, north) / (Math.PI / 4)) + 8) % 8];
+    return ways[(Math.round(Math.atan2(east, north) / (Math.PI / 4)) + 8) % 8];
   }
   // Results that read exactly alike get something that differs: how far each is
   // from `from` ({ lat, lng, label }) when there is one, else from the first of them.
-  function twinNotes(items, from) {
+  function twinNotes(items, from, say = EN) {
     const key = r => `${words(r.name).join(' ')}|${words(r.address).join(' ')}`;
     return items.map((r, i) => {
       const alike = items.filter(o => key(o) === key(r));
       if (alike.length < 2) return '';
       const c = countryOf(r);
-      if (from) return `${dist(metresBetween(from, r), c)} ${wayTo(from, r)} of ${from.label}`;
+      const away = (a, label) => say.away(dist(metresBetween(a, r), c, say.ft), wayTo(a, r, say.ways), label);
+      if (from) return away(from, from.label);
       const first = alike[0];
-      return r === first ? `The first of ${alike.length} with this name` : `${dist(metresBetween(first, r), c)} ${wayTo(first, r)} of the first one`;
+      return r === first ? say.first(alike.length) : away(first, say.firstOne);
     });
   }
 

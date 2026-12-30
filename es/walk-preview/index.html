@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<!-- Written by tools/render-es.mjs from /walk-preview/index.html. Edit that page, not this one. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A0D12">
+<title>Mira tu caminata de noche — SafeRoute</title>
+<!-- Promises no late-hour count everywhere (UK police publish no times) and no
+     lighting figure for any city: tools/test/walk-preview.test.mjs. -->
+<meta name="description" content="Elige de dónde sales y a dónde vas para ver la caminata de noche: dónde hay alumbrado registrado, cuánto dura, la puesta del sol de hoy y los reportes nocturnos cercanos, donde SafeRoute usa las horas que publica la ciudad.">
+<meta property="og:image" content="https://safe-route.app/assets/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Mira tu caminata de noche — SafeRoute">
+<meta property="og:description" content="Elige un inicio y un final para ver dónde hay alumbrado registrado y los reportes nocturnos cercanos, donde SafeRoute usa las horas que publica la ciudad.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://safe-route.app/es/walk-preview/">
+<link rel="canonical" href="https://safe-route.app/es/walk-preview/">
+<link rel="alternate" hreflang="en" href="https://safe-route.app/walk-preview/">
+<link rel="alternate" hreflang="es" href="https://safe-route.app/es/walk-preview/">
+<link rel="alternate" hreflang="x-default" href="https://safe-route.app/walk-preview/">
+<meta name="apple-itunes-app" content="app-id=6768244297">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/fonts/ibm-plex-mono.css">
+<link rel="stylesheet" href="/assets/sr.css">
+<link href="/assets/vendor/leaflet-1.9.4/leaflet.css" rel="stylesheet" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
+<!-- NO VISIT COUNTER HERE, unlike every other page: it can report the address
+     of the largest image on screen, and on this page that can be a map tile
+     around someone's own location. Nothing is kept in the browser either, and
+     no script comes from anywhere but this site. The map tiles and our own API
+     are the only outside requests. -->
+<style>
+  /* One column of controls and results beside the map. Unlike /check/ the PAGE
+     scrolls and the map stays put (sticky), because this column starts with a
+     form that is too tall to pin on a laptop. Under 861px it stacks in DOM
+     order: form, map, results. */
+  :root{--maxw:none;--gutter:clamp(16px,1.6vw,28px);--rail:clamp(368px,calc(18vw + 120px),540px);
+    /* LINE in walk.js, where the reasons are; a test keeps the two in step. */
+    --lit:#F2CF7A;--unlit:#8F9BFF;--norec:#A8B6C4}
+  .head{position:relative;z-index:5;padding:18px var(--gutter) 18px}
+  .head h1{font-size:clamp(1.5rem,calc(.9vw + 0.8125rem),2rem);line-height:1.12;margin:0 0 6px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .lang{flex:none;margin:-8px -8px 0 0;padding:12px 8px;font-size:.875rem;line-height:1.2;color:var(--ink-2)}
+  .lang:hover{color:var(--teal)}
+  .head .lead{font-size:0.9062rem;line-height:1.5;margin:0}
+  .stage{position:relative;isolation:isolate;z-index:0;display:flex;flex-direction:column;background:var(--cream-deep)}
+  #map{width:100%;background:var(--cream-deep)}
+  aside{padding:18px var(--gutter) 24px;border-top:1px solid var(--line)}
+  @media(min-width:861px){
+    .shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto 1fr}
+    .head{grid-area:1/1/2/2}
+    .stage{grid-area:1/2/3/3;position:sticky;top:var(--hdr,61px);align-self:start;height:calc(100vh - var(--hdr,61px));height:calc(100dvh - var(--hdr,61px));border-left:1px solid var(--line)}
+    #map{flex:1 1 auto;min-height:0}
+    aside{grid-area:2/1/3/2}
+  }
+  /* Short of the full screen, so a thumb can still scroll past the map and the
+     walks show under it. svh: no resize as the browser's toolbar hides. */
+  @media(max-width:860px){
+    .stage{border-top:1px solid var(--line);scroll-margin-top:var(--hdr,61px)}
+    #map{height:56vh;height:56svh;min-height:220px;max-height:640px}
+    main :is(a,button,input){scroll-margin-top:calc(var(--hdr,61px) + 8px)}
+  }
+
+  form{margin:14px 0 0}
+  .end{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 48px;align-items:center;gap:8px;margin-bottom:8px}
+  .end.open{z-index:1200}
+  .end>label{font-size:0.875rem;color:var(--ink-2)}
+  .end input{width:100%;min-width:0;font-family:var(--sans);font-size:1rem;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);
+    padding:12px 13px;outline:none;-webkit-appearance:none;border-radius:10px;text-overflow:ellipsis}
+  .end input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,217,192,.14)}
+  .end input::placeholder{color:var(--ink-3)}
+  .sq{height:48px;display:grid;place-items:center;color:var(--ink-2);background:var(--cream-deep);border:1px solid var(--line-2);border-radius:10px;padding:0;cursor:pointer}
+  .sq:hover{border-color:var(--teal);color:var(--teal)}
+  .sq svg{width:19px;height:19px}
+  .sq[aria-busy="true"] svg{animation:spin 1.1s linear infinite}
+  @media(prefers-reduced-motion:reduce){ .sq[aria-busy="true"] svg{animation:none;opacity:.5} }
+  .ac{list-style:none;margin:0;padding:0;position:absolute;left:52px;right:0;top:calc(100% + 4px);background:var(--paper);border:1px solid var(--line-2);
+    max-height:min(320px,50vh);overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.6);border-radius:10px}
+  .ac:empty{display:none}
+  .ac li{display:flex;flex-direction:column;gap:2px;padding:11px 14px;cursor:pointer}
+  .ac li[role="option"]:hover,.ac li.on{background:var(--cream-deep)}
+  .ac .nm{font-size:0.9688rem;font-weight:500;line-height:1.35}
+  .ac .ad{font-family:var(--mono);font-size:0.75rem;color:var(--ink-3);line-height:1.45}
+  .ac li:hover .ad,.ac li.on .ad{color:var(--ink-2)}
+  .ac li.acnote{cursor:default;font-size:0.8438rem;line-height:1.45;color:var(--ink-2)}
+
+  fieldset{border:0;min-width:0}
+  .when{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px;margin:12px 0}
+  .when>span{font-size:0.875rem;color:var(--ink-2)}
+  /* Three across at any phone width; with larger text they wrap. */
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5em),1fr));gap:6px}
+  .opts label{position:relative;display:block;text-align:center;border:1px solid var(--line-2);border-radius:10px;padding:7px 2px 6px;cursor:pointer;
+    font-size:0.9375rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  .opts small{display:block;font-size:0.75rem;color:var(--ink-2)}
+  .opts input,.walk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  /* Only for a pointer that hovers: a phone leaves :hover on what was last tapped. */
+  @media(hover:hover){ .opts label:hover,.walk:hover{border-color:var(--ink-3)} }
+  .opts label:has(:checked){border-color:var(--teal);background:rgba(63,217,192,.1);box-shadow:inset 0 0 0 1px var(--teal)}
+  .go{width:100%;font-family:var(--sans);font-size:1rem;font-weight:680;color:#04231E;background:var(--teal);border:0;border-radius:10px;padding:13px;cursor:pointer}
+  .go:hover{background:#5CE8D2}
+  .go[aria-busy="true"]{opacity:.7;cursor:progress}
+  .msg{font-size:0.9375rem;line-height:1.45;color:var(--ink)}
+  .msg:not(:empty){margin-top:12px;padding:11px 13px;border:1px solid var(--line-2);border-radius:10px;background:var(--paper)}
+  .help{margin-top:12px;font-size:.875rem;line-height:1.5;color:var(--ink-2)}
+  .help b{color:var(--ink);font-weight:640}
+  .help a{color:var(--teal);font-weight:640;padding:11px 4px;margin:0 -4px}
+  .ends{font-size:.9375rem;line-height:1.45;color:var(--ink-2);margin-bottom:12px;overflow-wrap:anywhere}
+  .ends b{color:var(--ink);font-weight:640}
+  .tiles{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:1100;pointer-events:none;padding:6px 12px;border-radius:999px;
+    background:rgba(10,13,18,.88);border:1px solid var(--line-2);font-size:.8125rem;line-height:1.4;color:var(--ink)}
+  .tiles[hidden]{display:none}
+  @media(pointer:coarse){ .leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px} .opts label{min-height:48px} }
+  .tiny{font-size:0.7812rem;line-height:1.5;color:var(--ink-2)}
+  form .tiny{margin-top:10px}
+  .tiny a,.notes a{color:var(--ink-2)}
+  .tiny a:hover,.notes a:hover{color:var(--teal)}
+
+  #out,#detail{display:flex;flex-direction:column;gap:22px}
+  .h2{font-size:1.25rem;margin:0}
+  .h3{font-family:var(--mono);font-size:0.75rem;font-weight:500;letter-spacing:.09em;line-height:1.4;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px}
+  .say{font-size:0.9375rem;line-height:1.55;color:var(--ink-2)}
+  :is(.say,.tiny)+:is(.say,.tiny){margin-top:8px}
+  .say b{color:var(--ink);font-weight:640}
+  .say b.n{font-size:1.25rem;font-variant-numeric:tabular-nums}
+  .say+.lkey{margin-top:8px}
+  .more :is(p,ol){margin-top:6px;font-size:0.875rem;line-height:1.5;color:var(--ink-2)}
+  .more ol{padding-left:1.6em}
+  .more li+li{margin-top:4px}
+  .more .kinds{margin-top:6px;gap:3px;font-size:.875rem;color:var(--ink-2)}
+  .walks{display:grid;gap:7px}
+  .walks legend{font-size:1.25rem;font-weight:680;letter-spacing:-.02em;margin-bottom:9px;padding:0}
+  .walk{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(92px,auto);align-items:baseline;gap:12px;border:1px solid var(--line-2);border-radius:10px;padding:11px 14px;cursor:pointer}
+  .walk:has(:checked){border-color:var(--teal);background:rgba(63,217,192,.08);box-shadow:inset 3px 0 0 var(--teal)}
+  .wn{font-size:0.9375rem}
+  .wt{font-size:1.0625rem;font-weight:640;font-variant-numeric:tabular-nums}
+  .wd{font-size:0.8125rem;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+  .walks+.tiny{margin-top:8px}
+
+  /* Lit is solid, unlit hollow, no record broken: the same three on the map. */
+  .k-lit{background:var(--lit)}
+  .k-unlit{background:#0A0D12;box-shadow:inset 0 0 0 2.5px var(--unlit)}
+  .k-noRecord{background:repeating-linear-gradient(90deg,var(--norec) 0 7px,transparent 7px 12px)}
+  .k-plain{background:#DCE5EC}
+  .k-other{background:#6F7E8F}
+  /* Strictly in proportion: no gap and no minimum width (see lightingBar). */
+  .lbar{display:flex;height:12px;margin:12px 0 9px}
+  .lbar i{flex-basis:0;min-width:0}
+  .lkey{list-style:none;display:grid;gap:5px;margin:0;font-size:0.9375rem;line-height:1.4;color:var(--ink)}
+  .lkey li{display:flex;align-items:center;gap:10px}
+  .lkey i,.mapkey i{flex:none;width:30px;height:8px;border-radius:2px}
+  .mapkey i.k-other{height:3px}
+  .lkey b{margin-left:auto;font-weight:640;color:var(--ink);font-variant-numeric:tabular-nums}
+  .mapkey{flex:none;display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 12px;background:var(--paper);border-top:1px solid var(--line);font-size:0.7812rem;line-height:1.4;color:var(--ink-2)}
+  .mapkey[hidden]{display:none}
+  .mapkey span{display:inline-flex;align-items:center;gap:7px}
+
+  .what{display:grid;gap:12px}
+  .what p{font-size:0.9062rem;line-height:1.5;color:var(--ink-2)}
+  .what b{display:block;color:var(--ink);font-weight:640}
+  .notes{padding-top:16px;border-top:1px solid var(--line);font-size:0.7812rem;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+  .notes p+p{margin-top:7px}
+  .colophon{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:0.75rem;line-height:1.6;color:var(--ink-3)}
+  .pin{display:grid;place-items:center;width:auto!important;height:22px!important;margin:-11px 0 0 -19px!important;min-width:38px;padding:0 8px;border-radius:999px;
+    background:#F3F7FA;color:#0A0D12;font:600 0.75rem/22px var(--sans);box-shadow:0 0 0 2px #0A0D12}
+  .sq:focus-visible,.go:focus-visible,.opts label:has(:focus-visible),.walk:has(:focus-visible){outline:2px solid var(--teal);outline-offset:2px}
+  #map:focus-visible{outline:none}
+  #map:focus-visible::after{content:"";position:absolute;inset:0;z-index:1000;pointer-events:none;box-shadow:inset 0 0 0 2px var(--teal)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:359px){ .end{grid-template-columns:38px minmax(0,1fr) 44px;gap:6px} .ac{left:44px} .when{grid-template-columns:38px minmax(0,1fr);gap:6px} .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5em),1fr))} :lang(es) .opts label{font-size:.8125rem} }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="site"><div class="wrap">
+<a class="wordmark" href="/"><span class="shield" aria-hidden="true"></span><span>SAFEROUTE</span></a>
+<nav class="site-nav" aria-label="Sitio">
+<a hreflang="en" href="/safety/">Seguridad</a>
+<a hreflang="en" href="/check/">Mapa</a>
+<a class="on" aria-current="page" href="/es/walk-preview/">A pie</a>
+<a class="hide-sm" hreflang="en" href="/tonight/">Esta noche</a>
+<a class="hide-sm" hreflang="en" href="/transparency/">Transparencia</a>
+<a class="cta" href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-walk&mt=8">La app</a>
+</nav>
+</div></header>
+
+<main class="shell" id="main">
+  <div class="head">
+    <div class="top"><h1>Mira tu caminata de noche</h1>
+    <a class="lang" lang="en" hreflang="en" href="/walk-preview/">English</a></div>
+    <p class="lead" id="lead">Mira el alumbrado registrado y, en algunas ciudades, los reportes nocturnos.</p>
+    <form id="form" autocomplete="off" novalidate>
+      <div class="end" id="from-end">
+        <label for="from-q">De</label>
+        <input id="from-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Dirección o lugar"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-ac">
+        <button id="geo" class="sq" type="button" title="Usar mi ubicación" aria-label="Usar mi ubicación como inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/></svg></button>
+        <ul class="ac" id="from-ac" role="listbox" aria-label="Lugares para el inicio" tabindex="-1"></ul>
+      </div>
+      <div class="end" id="to-end">
+        <label for="to-q">A</label>
+        <input id="to-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Dirección o lugar"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-ac">
+        <button id="swap" class="sq" type="button" title="Invertir inicio y final" aria-label="Invertir inicio y final"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button>
+        <ul class="ac" id="to-ac" role="listbox" aria-label="Lugares para el final" tabindex="-1"></ul>
+      </div>
+      <fieldset class="when" aria-labelledby="when-l">
+        <span id="when-l">Hora</span>
+        <div class="opts" id="opts"></div>
+      </fieldset>
+      <button class="go" id="go" type="submit">Ver caminata</button>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="tiny">Al pulsar Ver caminata se envían los dos lugares, redondeados a unos 100 m, a SafeRoute. Pedimos a Mapbox la caminata y, en algunos lugares, a la policía o a la ciudad los reportes de alrededor. La hora que elijas se queda en esta página. <a hreflang="en" href="https://minhajk21.github.io/saferoute-privacy/">Privacidad (en inglés)</a></p>
+    </form>
+    <!-- Before a walk as well as with one. The number follows the walk's country,
+         or the places chosen, or the browser's clock, or it names both. -->
+    <p class="help" id="help"></p>
+    <p id="say" class="sr-only" role="status"></p>
+  </div>
+
+  <div class="stage" id="stage">
+    <div id="map" role="region" aria-label="Mapa de la caminata"></div>
+    <p class="tiles" id="tiles" hidden></p>
+    <div class="mapkey" id="mapkey" hidden></div>
+  </div>
+
+  <aside id="side" aria-label="La caminata">
+    <div id="out"></div>
+    <footer class="colophon">
+      <nav class="footlinks" aria-label="Pie de página"><ul>
+<li><a hreflang="en" href="/safety/">Índice de seguridad</a></li>
+<li><a hreflang="en" href="/check/">Mapa</a></li>
+<li><a aria-current="page" href="/es/walk-preview/">Ver una caminata</a></li>
+<li><a hreflang="en" href="/tonight/">Esta noche</a></li>
+<li><a hreflang="en" href="/transparency/">Transparencia</a></li>
+<li><a hreflang="en" href="https://minhajk21.github.io/saferoute-support/">Ayuda</a></li>
+<li><a hreflang="en" href="https://minhajk21.github.io/saferoute-privacy/">Privacidad</a></li>
+</ul></nav>
+    </footer>
+  </aside>
+</main>
+<template id="intro">
+  <h2 class="h2">Qué verás</h2>
+  <div class="what">
+    <p><b>Alumbrado</b>Registrado, figura sin alumbrado o sin registro. Muchas calles no tienen registro.</p>
+    <p><b>Reportes nocturnos</b>Donde SafeRoute usa las horas que publica la ciudad. La policía del Reino Unido no las publica.</p>
+    <p>Caminatas con el inicio y el final separados por entre 100 m y 4 km (2.5 millas), en las <a hreflang="en" href="/transparency/">zonas que cubre SafeRoute</a>.</p>
+  </div>
+</template>
+
+<script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="/assets/places.js?v=d072abbe"></script>
+<script type="module">
+// ?v is a hash of walk.js, so a page cached just before a release never runs
+// with the other release's file. tools/test/walk-preview.test.mjs says what it
+// should be whenever walk.js changes.
+import * as W from '/walk-preview/walk.js?v=40e4aadf';
+
+W.speak(document.documentElement.lang);     // before anything is said
+const T = W.T;
+const $ = id => document.getElementById(id);
+const API = W.apiBase(location);
+const HERE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+
+// ── a place handed over in the address ──
+// Read once and cleared before anything else happens (grammar in walk.js), so
+// it isn't left in the history or copied with the address. #main is the skip
+// link's own.
+function takeHandover() {
+  if (!location.hash || location.hash === '#main') return null;
+  const end = W.parseHandover(location.hash);
+  history.replaceState(null, '', location.pathname + location.search);
+  return end;
+}
+const handed = takeHandover();
+
+// ── the map: tiles, credits and wordmark as on /check/ ──
+const map = L.map('map', { zoomControl: true, attributionControl: true, fadeAnimation: false });
+// Opens on the country the browser's time zone suggests, as /check/ does. No
+// location is asked for.
+const VIEWS = {
+  gb: [[49.9, -8.2], [56.0, 1.8]], us: [[24.5, -124.8], [49.6, -66.9]], mx: [[19.18, -99.34], [19.6, -98.94]], both: [[19, -124], [58.6, 1.8]],
+};
+const NEAR_ZOOM = 9;                       // from here in, the map shows a place and not a country
+const START = /^Europe\//.test(HERE) ? 'gb'
+  : /^America\/(Mexico_City|Monterrey|Merida|Cancun|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/.test(HERE) ? 'mx'
+  : /^(America|US|Canada)\//.test(HERE) ? 'us' : 'both';
+map.fitBounds(VIEWS[START], { padding: [16, 16] });
+// Mapbox's public token, the same line as /check/'s (public by design; split
+// only so push protection doesn't stop the deploy). A test keeps them the same.
+const MB_TOKEN = ['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
+const streets = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token=' + MB_TOKEN, {
+  tileSize: 512, zoomOffset: -1, maxZoom: 19,
+  attribution: '© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>',
+}).addTo(map);
+// On a slow phone the walk is drawn before the streets under it: say so.
+{
+  let timer = 0, failed = false;
+  const line = t => { $('tiles').textContent = t; $('tiles').hidden = !t; };
+  const start = () => { failed = false; clearTimeout(timer); timer = setTimeout(line, 700, T.mapLoading); };
+  streets.on('loading', start).on('tileerror', () => { failed = true; })
+    .on('load', () => { clearTimeout(timer); line(failed ? T.mapPart : ''); });
+  if (streets.isLoading()) start();
+}
+const Logo = L.Control.extend({
+  options: { position: 'bottomleft' },
+  onAdd() {
+    const a = L.DomUtil.create('a', 'mapbox-logo');
+    a.href = 'https://www.mapbox.com/'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Mapbox');
+    L.DomEvent.disableClickPropagation(a);
+    return a;
+  },
+});
+new Logo().addTo(map);
+if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+const pins = L.layerGroup().addTo(map), lines = L.layerGroup().addTo(map);
+
+const header = document.querySelector('header.site');
+const setHdr = () => document.documentElement.style.setProperty('--hdr', (getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0) + 'px');
+setHdr();
+addEventListener('resize', setHdr);
+
+// ── state ──
+const ends = { from: null, to: null };     // { lat, lng, src, name }, or null until one is chosen
+let answer = null, selected = 0, asking = null;
+let answeredAt = 0;                        // when the walk on screen arrived
+const TOUCH = matchMedia('(hover: none) and (pointer: coarse)');
+const countryHere = () => { const e = ends.from || ends.to; return answer?.country || (e && SRPlaces.countryOf(e)) || W.countryOfZone(HERE); };
+const paintHelp = () => { const html = W.helpHtml(countryHere()); if ($('help').dataset.html !== html) { $('help').innerHTML = html; $('help').dataset.html = html; } };
+const say = t => { $('say').textContent = $('say').textContent === t ? t + '\u00a0' : t; };
+const msg = t => { $('msg').textContent = t; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── From and To: two comboboxes that work alike ──
+// The list always belongs to the text in its box: any edit empties it, and a
+// slow reply for an earlier text is dropped. A list that was closed with
+// nothing chosen comes back when the box is used again, or when Preview asks for
+// a choice; the last results are kept for that, so it takes no second search
+// while the other end, which decides what ranks first, is still the same.
+const boxes = {};
+function box(key) {
+  const q = $(`${key}-q`), ac = $(`${key}-ac`), wrap = $(`${key}-end`);
+  let items = [], idx = -1, timer = null;
+  let open = false;                        // the list, or its note, is wanted on screen
+  let last = null, flying = null;          // { text, other, found } that came back; { text, other, stop } on its way
+  let failed = false;                      // the note on screen says the search didn't work
+  const close = () => {
+    ac.replaceChildren(); items = []; idx = -1; failed = false; wrap.classList.remove('open');
+    q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant');
+  };
+  const drop = () => { clearTimeout(timer); open = false; close(); };
+  // The iPhone's keyboard covers the page without making innerHeight smaller; only
+  // visualViewport says what can still be seen, and it changes after the list opens.
+  const fit = () => {
+    const vv = window.visualViewport, seen = vv ? vv.offsetTop + vv.height : innerHeight;
+    const bar = innerHeight - seen > 100 ? 48 : 0;     // Safari's arrows and tick, over the page above the keyboard
+    ac.style.maxHeight = Math.max(150, Math.min(320, seen - bar - q.getBoundingClientRect().bottom - 16)) + 'px';
+  };
+  for (const type of ['resize', 'scroll']) window.visualViewport?.addEventListener(type, () => { if (ac.childElementCount) fit(); });
+  const note = t => {
+    close();
+    const li = document.createElement('li');
+    li.className = 'acnote'; li.setAttribute('aria-hidden', 'true'); li.textContent = t;
+    ac.append(li); wrap.classList.add('open'); fit(); say(t);
+  };
+  const activate = i => {
+    idx = i;
+    [...ac.children].forEach((li, k) => { li.classList.toggle('on', k === i); li.setAttribute('aria-selected', String(k === i)); });
+    if (i < 0) return q.removeAttribute('aria-activedescendant');
+    const li = ac.children[i];
+    q.setAttribute('aria-activedescendant', li.id);
+    if (li.offsetTop < ac.scrollTop) ac.scrollTop = li.offsetTop;
+    else if (li.offsetTop + li.offsetHeight > ac.scrollTop + ac.clientHeight) ac.scrollTop = li.offsetTop + li.offsetHeight - ac.clientHeight;
+  };
+  const pick = r => {
+    drop(); say('');
+    if (key === 'from') { geoSeq++; geoBusy(false); }     // the later choice wins over a location still on its way
+    setEnd(key, { ...W.roundPoint(r), src: 'search', name: String(r.name || ''), address: String(r.address || '') });
+    // Off with the phone's keyboard, unless the other end is still wanted.
+    if (key === 'from' && !ends.to) boxes.to.q.focus();
+    else if (TOUCH.matches) q.blur();
+  };
+  const otherEnd = () => ends[key === 'from' ? 'to' : 'from'];
+  // The other end, or the map once it shows a place. The opening view of a whole
+  // country says nothing about where anyone is, and used to be sent as if it did.
+  const near = () => otherEnd() || (map.getZoom() >= NEAR_ZOOM ? map.getCenter() : null);
+  const text = () => q.value.trim();
+  async function search(asked) {
+    clearTimeout(timer);
+    open = true;
+    const other = otherEnd();
+    if (last?.text === asked && last.other === other) return show();
+    if (flying?.text === asked && flying.other === other) return;    // its reply will show it
+    flying?.stop.abort();
+    let found = null;
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000), mine = flying = { text: asked, other, stop };
+    // Once more without the point if nothing near it is anywhere we may cover.
+    try {
+      const at = near();
+      for (const point of at && asked.length >= 4 ? [at, null] : [at]) {
+        const r = await fetch(W.searchUrl(API, asked, point), { signal: stop.signal, credentials: 'omit' });
+        if (!r.ok) break;
+        const more = ((await r.json()).results || []).filter(x => x && Number.isFinite(x.lat) && Number.isFinite(x.lng));
+        found = found ? [...found, ...more.filter(x => SRPlaces.likelyCovered(x) && !found.some(f => f.lat === x.lat && f.lng === x.lng))] : more;
+        if (found.some(SRPlaces.likelyCovered)) break;
+      }
+    } catch { /* said below, unless the first try found something */ }
+    if (found) found = SRPlaces.order(found, asked).slice(0, 8);
+    clearTimeout(t);
+    if (flying !== mine) return;
+    flying = null;
+    if (found) last = { text: asked, other, found };
+    if (!open || ends[key] || text() !== asked) return;
+    if (otherEnd() !== other) return search(asked);     // the other end changed while this was on its way
+    if (found) show(); else { note(T.searchDown); failed = true; }
+  }
+  function show() {
+    const { text: asked, found } = last;
+    if (!found.length) return note(T.noPlaces(asked));
+    close();
+    items = found;
+    const other = otherEnd(), notes = SRPlaces.twinNotes(items, other && { ...other, label: key === 'from' ? T.yourEnd : T.yourStart }, T.places);
+    ac.innerHTML = items.map((r, i) => `<li id="${key}-opt-${i}" role="option" aria-selected="false"><span class="nm">${W.esc(r.name)}</span>${r.address || SRPlaces.kindOf(r, T.places) ? `<span class="ad">${W.esc([SRPlaces.kindOf(r, T.places), r.address].filter(Boolean).join(' · '))}</span>` : ''}${notes[i] ? `<span class="ad">${W.esc(notes[i])}</span>` : ''}</li>`).join('');
+    [...ac.children].forEach((li, i) => li.addEventListener('click', () => pick(items[i])));
+    q.setAttribute('aria-expanded', 'true'); wrap.classList.add('open'); fit();
+    say(T.results(items.length, `${items[0].name}${items[0].address ? ', ' + items[0].address : ''}`, !TOUCH.matches));
+  }
+  // Nothing chosen for this text, and nothing on screen to choose from.
+  const bring = () => { if (!ends[key] && text().length >= 2 && (failed || !ac.childElementCount)) search(text()); };
+  q.addEventListener('focus', bring);
+  q.addEventListener('click', bring);
+  q.addEventListener('input', () => {
+    drop(); say('');
+    if (ends[key] || answer || asking) setEnd(key, null, true);
+    if (key === 'from') { geoSeq++; geoBusy(false); }     // To can be filled in while From waits for a location
+    if (text().length >= 2) timer = setTimeout(() => search(text()), 250);
+  });
+  q.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' && items.length) { e.preventDefault(); activate(Math.min(idx + 1, items.length - 1)); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); bring(); }
+    else if (e.key === 'ArrowUp' && items.length) { e.preventDefault(); activate(Math.max(idx - 1, -1)); }
+    else if (e.key === 'Enter') {
+      // Enter chooses a place. It never previews: that is the button's job.
+      e.preventDefault();
+      if (items.length) pick(items[Math.max(idx, 0)]);
+      else if (!ends[key] && text().length >= 2) search(text());
+    }
+    else if (e.key === 'Escape' && ac.childElementCount) { e.preventDefault(); drop(); say(''); }
+  });
+  ac.addEventListener('mousedown', e => e.preventDefault());    // keep focus in the box for the click
+  q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) drop(); }, 0));
+  return { q, drop, bring };
+}
+
+function setEnd(key, end, typing = false) {
+  ends[key] = end;
+  if (!typing) boxes[key].q.value = end ? end.name : '';
+  clearResult();
+  drawPins();
+  const pts = [ends.from, ends.to].filter(Boolean);
+  // Never fly in from the whole country: it downloads every zoom level passed.
+  const animate = !calm && map.getZoom() >= 12;
+  if (end) pts.length > 1 ? map.fitBounds(pts.map(p => [p.lat, p.lng]), { padding: [48, 48], maxZoom: 16, animate }) : map.setView([end.lat, end.lng], 15, { animate });
+}
+function drawPins() {
+  pins.clearLayers();
+  for (const [key, label] of [['from', T.from], ['to', T.to]]) {
+    if (ends[key]) L.marker([ends[key].lat, ends[key].lng], { interactive: false, keyboard: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'pin', html: label, iconSize: null }) }).addTo(pins);
+  }
+}
+
+// ── my location: asked for only on this press ──
+let geoSeq = 0;
+function geoBusy(on) { on ? $('geo').setAttribute('aria-busy', 'true') : $('geo').removeAttribute('aria-busy'); }
+$('geo').addEventListener('click', () => {
+  const mine = ++geoSeq;
+  const fail = () => { if (mine === geoSeq) { geoBusy(false); msg(T.noLocation); } };
+  boxes.from.drop(); msg('');
+  if (!navigator.geolocation) return fail();
+  geoBusy(true);
+  // Low accuracy, and rounded at once: a finer fix is never kept or sent.
+  navigator.geolocation.getCurrentPosition(p => {
+    if (mine !== geoSeq) return;
+    geoBusy(false);
+    boxes.from.drop();
+    setEnd('from', { ...W.roundPoint({ lat: p.coords.latitude, lng: p.coords.longitude }), src: 'location', name: T.handover.location });
+    say(T.fromLocation);
+  }, fail, { enableHighAccuracy: false, timeout: 8000 });
+});
+
+$('swap').addEventListener('click', () => {
+  geoSeq++; geoBusy(false);
+  boxes.from.drop(); boxes.to.drop();
+  // Text not yet chosen from a list moves too.
+  const text = [boxes.to.q.value, boxes.from.q.value];
+  [ends.from, ends.to] = [ends.to, ends.from];
+  [boxes.from.q.value, boxes.to.q.value] = text;
+  const had = !!answer;
+  clearResult(); drawPins();
+  if (had) msg(T.swappedAsk); else say(T.swapped);
+});
+
+// ── when: only ever read here, never sent ──
+let choice = 'now';
+$('opts').innerHTML = W.WHENS.map(w => `<label><input type="radio" name="when" value="${w.id}"${w.id === choice ? ' checked' : ''}>${T.when[w.id][0]}<small>${T.when[w.id][1] || ''}</small></label>`).join('');
+const nowLabel = $('opts').querySelector('small');
+$('opts').addEventListener('change', e => {
+  choice = e.target.value;
+  if (!answer) return;
+  paintDetail();
+  say(W.sayReports(answer.walks[selected].reports, answer.region, context()));
+});
+const context = () => W.whenContext(choice, new Date(), answer || {}, HERE);
+let shownWindow = null;
+// "Now" moves on while the page is open: 9:59 p.m. and 10 p.m. read different
+// counts. Someone on a link in the results is left alone until that changes.
+function tick() {
+  const c = context();
+  nowLabel.textContent = W.clock(c.now);
+  if (answer && (c.window !== shownWindow || !$('detail').contains(document.activeElement))) paintDetail();
+}
+setInterval(tick, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+// ── results ──
+function clearResult() {
+  asking?.abort(); asking = null;
+  $('go').removeAttribute('aria-busy');
+  answer = null; selected = 0;
+  lines.clearLayers(); $('mapkey').hidden = true;
+  $('out').replaceChildren($('intro').content.cloneNode(true));
+  msg(''); say(''); paintHelp();
+  nowLabel.textContent = W.clock(context().now);
+}
+function paintDetail() {
+  const c = context(), html = W.detailHtml(answer, selected, c), el = $('detail');
+  shownWindow = c.window;
+  if (el.dataset.html === html) return;
+  const lists = () => [...el.querySelectorAll('details')], key = d => d.firstChild.textContent;
+  const open = lists().filter(d => d.open).map(key);   // the clock alone must not close one
+  el.innerHTML = html; el.dataset.html = html;
+  for (const d of lists()) d.open = open.includes(key(d));
+}
+function select(i, spoken = true) {
+  selected = i;
+  const radio = document.querySelector(`input[name="walk"][value="${i}"]`);
+  if (radio) radio.checked = true;
+  paintDetail(); drawWalks();
+  if (spoken) say(W.sayWalk(answer, i));
+}
+function drawWalks() {
+  lines.clearLayers();
+  const line = (pts, o) => L.polyline(pts, { interactive: false, lineCap: 'butt', ...o }).addTo(lines);
+  answer.walks.forEach((w, i) => {
+    if (i === selected) return;
+    const pts = w.coordinates.map(c => [c[1], c[0]]);
+    line(pts, { color: '#6F7E8F', weight: 3 });
+    // An unseen wide line on top, so a thumb can hit a thin one.
+    L.polyline(pts, { color: '#000', opacity: 0, weight: 24 }).on('click', () => select(i)).bindTooltip(T.walk(i + 1), { sticky: true }).addTo(lines);
+  });
+  const w = answer.walks[selected], parts = W.stretches(w.coordinates, w.lighting, w.distance);
+  line(w.coordinates.map(c => [c[1], c[0]]), { color: '#0A0D12', weight: 11, opacity: 0.75 });
+  for (const p of parts) {
+    if (p.kind === 'lit') line(p.points, { color: W.LINE.lit, weight: 6 });
+    else if (p.kind === 'unlit') { line(p.points, { color: W.LINE.unlit, weight: 9 }); line(p.points, { color: '#0A0D12', weight: 4 }); }
+    else if (p.kind === 'noRecord') line(p.points, { color: W.LINE.noRecord, weight: 5, dashArray: '8 6' });
+    else line(p.points, { color: '#DCE5EC', weight: 5 });
+  }
+  const plain = parts[0].kind == null;
+  $('mapkey').innerHTML = (plain ? '<span><i class="k-plain"></i>' + T.mapPlain + '</span>'
+    : W.KINDS.map(k => `<span><i class="k-${k}"></i>${T.kindLabel[k]}</span>`).join(''))
+    + (answer.walks.length > 1 ? '<span><i class="k-other"></i>' + T.mapOthers + '</span>' : '');
+  $('mapkey').hidden = false;
+}
+function showWalks(a) {
+  answer = a; selected = 0; answeredAt = Date.now();
+  msg(''); paintHelp();
+  $('out').innerHTML = `<div>${W.endsHtml(ends.from, ends.to)}${W.walkListHtml(a, 0)}</div><div id="detail"></div>`;
+  $('out').querySelector('.walks').addEventListener('change', e => select(+e.target.value));
+  nowLabel.textContent = W.clock(context().now);
+  select(0, false);
+  map.invalidateSize();
+  map.fitBounds(a.walks.flatMap(w => w.coordinates.map(c => [c[1], c[0]])), { padding: [36, 36], maxZoom: 17, animate: false });
+  if (matchMedia('(max-width: 860px)').matches) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  say(T.found(a.walks.length, W.sayWalk(a, 0)));
+}
+
+// ── the one request, and the only thing that makes it ──
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (asking) return;
+  if (ends.from) { geoSeq++; geoBusy(false); }     // asked for as the boxes read now
+  const missing = ['from', 'to'].find(k => !ends[k]);
+  if (missing) {
+    const typed = boxes[missing].q.value.trim();
+    msg((typed.length >= 2 ? T.pickFor : T.addFor)(T[missing]));
+    boxes[missing].q.focus();
+    boxes[missing].bring();                // it may have had the focus already
+    return;
+  }
+  // The walk on screen is already the one for these two places (choosing another
+  // end clears it), so pressing again brings it into view and asks nobody.
+  // Unless a part of it didn't load: then pressing again is asking for that part.
+  if (answer && !W.partMissing(answer) && Date.now() - answeredAt < 36e5) {
+    msg(T.shown);
+    if (matchMedia('(max-width: 860px)').matches) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    return;
+  }
+  // An old walk stays on screen until a new one arrives. Losing the signal
+  // half way must not take the route away.
+  const mine = asking = new AbortController(), t = setTimeout(() => mine.abort(), 30000);
+  $('go').setAttribute('aria-busy', 'true');
+  msg(T.working);
+  let a;
+  try {
+    const r = await fetch(W.walkUrl(API, ends.from, ends.to), { signal: mine.signal, credentials: 'omit', cache: 'no-store' });
+    a = W.readAnswer(r.status, await r.json().catch(() => null));
+  } catch { a = { status: 'failed' }; }
+  clearTimeout(t);
+  if (asking !== mine) return;             // an end changed while we waited
+  asking = null;
+  $('go').removeAttribute('aria-busy');
+  if (a.status === 'ok') return showWalks(a);
+  const why = W.statusLine(a, { from: ends.from, to: ends.to, country: SRPlaces.countryOf(ends.from) });
+  if (!answer) return msg(why);
+  const then = W.wallClock(new Date(answeredAt), answer.timeZone) || W.wallClock(new Date(answeredAt), HERE);
+  msg(T.stale(then && W.clock(then.minute)));
+});
+
+boxes.from = box('from');
+boxes.to = box('to');
+$('form').reset();                         // a reload can bring back text with no place behind it
+clearResult();
+if (handed) setEnd('from', handed);
+// A second handover into a page that is already open.
+addEventListener('hashchange', () => { const end = takeHandover(); if (end) { geoSeq++; geoBusy(false); boxes.from.drop(); setEnd('from', end); } });
+</script>
+</body>
+</html>

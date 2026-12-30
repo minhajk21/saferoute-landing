@@ -135,7 +135,7 @@
 //     on the index's first region — areas drawn, and the hint naming it (for
 //     Mexico City, saying there is no open home-value data there).
 //
-// /walk-preview/ (FAIL)
+// /walk-preview/ and, in Spanish, /es/walk-preview/ (FAIL)
 //   ?result, at every size, for the London walk and for walks of 60 and 90
 //     stretches (STRETCHY):
 //     - the lighting bar's lit pixels are the lit share of the walk, and its
@@ -235,12 +235,12 @@ const VIEWPORTS = [
 // phone sideways by up to 264px while Peckham, the other area page here, was
 // fine. /404.html is what Pages serves for every missing path, so it is a
 // page type of its own with the same header and footer.
-const ALL_PAGES = ['/', '/check/', '/check/?schools', '/check/?prices', '/walk-preview/', '/walk-preview/?result', '/tonight/#seattle', '/safety/', '/compare/#birmingham/ladywood,sutton-trinity,druids-heath-and-monyhull', '/safety/london/', '/safety/london/peckham/',
+const ALL_PAGES = ['/', '/check/', '/check/?schools', '/check/?prices', '/walk-preview/', '/walk-preview/?result', '/es/walk-preview/', '/es/walk-preview/?result', '/tonight/#seattle', '/safety/', '/compare/#birmingham/ladywood,sutton-trinity,druids-heath-and-monyhull', '/safety/london/', '/safety/london/peckham/',
   '/safety/baltimore/medfield-hampden-woodberry-remington/', '/transparency/', '/whats-new/', '/404.html'];
 // The tab each page type is ON, by its nav link's href (null: none — the
 // homepage and the 404 page are not one of the tabs).
 const CURRENT_TAB = p => p.startsWith('/check/') ? '/check/' : p.startsWith('/tonight/') ? '/tonight/'
-  : /^\/(safety|compare)\//.test(p) ? '/safety/' : p.startsWith('/transparency/') ? '/transparency/' : p.startsWith('/walk-preview/') ? '/walk-preview/' : null;
+  : /^\/(safety|compare)\//.test(p) ? '/safety/' : p.startsWith('/transparency/') ? '/transparency/' : p.startsWith('/walk-preview/') ? '/walk-preview/' : p.startsWith('/es/walk-preview/') ? '/es/walk-preview/' : null;
 // A filter names one page; a listed page also brings its ?query variants.
 const PAGES = !FILTER ? ALL_PAGES
   : ALL_PAGES.includes(FILTER) ? ALL_PAGES.filter(p => p === FILTER || p.startsWith(FILTER + '?'))
@@ -319,6 +319,9 @@ const LIT_PIXELS = async png => {
 };
 // The form used as a person would. Returns what went wrong, in words.
 const WALK_FORM = async S => {
+  const says = document.documentElement.lang === 'es'
+    ? { choose: /^Elige de la lista un lugar para “De”/, add: /^Pon un lugar en “De”/, here: 'Tu ubicación', evening: /entre la puesta del sol y las 10 p\.m\./, late: /entre las 10 p\.m\. y las 5 a\.m\./ }
+    : { choose: /^Choose a place from the list for From/, add: /^Add a place for From/, here: 'Your location', evening: /between sunset and 10 p\.m\./, late: /between 10 p\.m\. and 5 a\.m\./ };
   const bad = [], $ = id => document.getElementById(id), nap = ms => new Promise(r => setTimeout(r, ms));
   let searches = 0, walks = 0, hold = 0;
   window.fetch = async u => {
@@ -337,7 +340,7 @@ const WALK_FORM = async S => {
   type(q, 'from');
   await back('typing');
   await leave(); $('go').click();
-  if (!/^Choose a place from the list for From/.test($('msg').textContent) || document.activeElement !== q) bad.push('Preview does not ask for the missing place');
+  if (!says.choose.test($('msg').textContent) || document.activeElement !== q) bad.push('Preview does not ask for the missing place');
   await back('Preview');
   $('go').click(); await back('Preview with the box already in use');
   await leave(); q.focus(); await back('focus');
@@ -357,7 +360,7 @@ const WALK_FORM = async S => {
   if (walks) bad.push('a walk was asked for before Preview was pressed');
   $('go').click();
   if (!await until(() => document.querySelector('#detail section'))) return [...bad, 'no result'];
-  for (const [id, want] of [['evening', /between sunset and 10 p\.m\./], ['late', /between 10 p\.m\. and 5 a\.m\./]]) {
+  for (const [id, want] of [['evening', says.evening], ['late', says.late]]) {
     $('say').textContent = '';
     document.querySelector(`input[name="when"][value="${id}"]`).click();
     await nap(30);
@@ -384,13 +387,13 @@ const WALK_FORM = async S => {
   let arrive = null;
   Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: f => { arrive = () => f({ coords: { latitude: 51.5, longitude: -0.1 } }); } } });
   type(q, ''); $('geo').click(); type(to, 'xyz'); await until(toList); document.querySelector('#to-ac [role="option"]')?.click();
-  arrive(); if (q.value !== 'Your location') bad.push('typing in To drops the location asked for in From');
+  arrive(); if (q.value !== says.here) bad.push('typing in To drops the location asked for in From');
   type(q, 'here'); await until(listed); $('geo').click(); q.focus(); q.click(); await until(listed); arrive();
-  if (q.value !== 'Your location' || listed()) bad.push('an old list stays open over the location');
+  if (q.value !== says.here || listed()) bad.push('an old list stays open over the location');
   type(q, 'here'); await until(listed); $('geo').click(); q.focus(); q.click(); await until(listed);
   document.querySelector('#from-ac [role="option"]')?.click(); arrive();
-  if (q.value === 'Your location') bad.push('a location that arrives late replaces the place chosen since');
-  type(q, 'a'); $('go').click(); if (!/^Add a place for From/.test($('msg').textContent)) bad.push('one letter is told to choose from a list that is not there');
+  if (q.value === says.here) bad.push('a location that arrives late replaces the place chosen since');
+  type(q, 'a'); $('go').click(); if (!says.add.test($('msg').textContent)) bad.push('one letter is told to choose from a list that is not there');
   return bad;
 };
 const WHEN_TEXT = scale => {
@@ -463,6 +466,9 @@ const MAPS = {
   // end on purpose: the walks and their figures should show under it.
   '/walk-preview/':        { sel: '#map', desktopMin: 0.85, desktopWidthMin: 0.55, strict: true },
   '/walk-preview/?result': { sel: '#map', desktopMin: 0.80, desktopWidthMin: 0.55, strict: true, mustPrepare: true, prepare: walkResult('london') },
+  // Its words are longer in Spanish, so it is measured too.
+  '/es/walk-preview/':        { sel: '#map', desktopMin: 0.85, desktopWidthMin: 0.55, strict: true },
+  '/es/walk-preview/?result': { sel: '#map', desktopMin: 0.80, desktopWidthMin: 0.55, strict: true, mustPrepare: true, prepare: walkResult('london') },
   // Tonight's Leaflet map is built only once LIVE data arrives, and the backend
   // answers only safe-route.app — so offline it never builds. What the audit
   // measures is the container, whose size does not depend on the data: the
@@ -1307,7 +1313,7 @@ async function main() {
         }
       }
       let drawn = '';
-      if (page === '/walk-preview/?result' && prepared === 'ok') {
+      if (page.endsWith('/walk-preview/?result') && prepared === 'ok') {
         for (const id of STRETCHY) {
           const want = litShare(id), m = await ev(`(${WALK_BAR.toString()})(${JSON.stringify(walkData(id).raw)})`, true);
           if (!m) { flag('FAIL', `${id}: no lighting bar`); continue; }
@@ -1339,8 +1345,8 @@ async function main() {
   }
 
   // ── /walk-preview/: the form in use ──
-  if (PAGES.includes('/walk-preview/')) {
-    const url = base + '/walk-preview/';
+  for (const form of ['/walk-preview/', '/es/walk-preview/'].filter(p => PAGES.includes(p))) {
+    const url = base + form;
     for (const [w, h] of [[390, 844], [1280, 720], [320, 568], [844, 390]]) {
       const issues = [], flag = msg => { issues.push(`FAIL ${msg}`); fails++; };
       await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 861 });
@@ -1358,7 +1364,7 @@ async function main() {
       const one = await ev(`(${WHEN_TEXT.toString()})(1)`), two = await ev(`(${WHEN_TEXT.toString()})(2)`);
       if (!one || one.rows !== 1 || one.spill.length) flag(`When at 100% text: ${one?.rows} rows${one?.spill.length ? `, ${one.spill.join('; ')}` : ''}`);
       if (!two || two.spill.length) flag(`When at 200% text spills out of its buttons: ${two?.spill.join('; ')}`);
-      rows.push({ vp: `form ${w}x${h}`, page: '/walk-preview/', map: `When: ${one?.rows} row at 100% text, ${two?.rows} at 200%`, issues });
+      rows.push({ vp: `form ${w}x${h}`, page: form, map: `When: ${one?.rows} row at 100% text, ${two?.rows} at 200%`, issues });
     }
   }
 
