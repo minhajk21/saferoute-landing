@@ -118,6 +118,15 @@ export const SCENARIOS = {
   'usual-larger': ok(CHI, 1, lightUS, () => shown({ late: 97, cityShare: city('larger') })),
   'usual-smaller': ok(CHI, 1, lightUS, () => shown({ late: 14, cityShare: city('smaller') })),
   'usual-too-few': ok(CHI, 1, lightUS, () => shown({ total: 14, late: 1, evening: 2, timed: 12, untimed: 2, cityShare: city('tooFew') })),
+  // What the server adds as it can: kinds of report, the UK's month, the walk in words.
+  'us-kinds': ok(CHI, 1, lightUS, () => shown({ kinds: [{ category: 'other-theft', count: 120 }, { category: 'sexual-offences', count: 52 }, { category: 'robbery', count: 40 }] })),
+  'uk-month': ok(LON, 1, lightUK, () => hidden('monthOnly', 'data.police.uk', { month: { from: '2026-10-01', to: '2026-10-31', total: 41, kinds: [{ category: 'violent-crime', count: 30 }, { category: 'shoplifting', count: 11 }] } })),
+  'uk-words': ok(LON, 2, m => ({ ...lightUK(m), words: [
+    { kind: 'lit', metres: 590, start: 0, end: Math.round(m * .4), street: 'Upper Street', path: false },
+    { kind: 'unlit', metres: Math.round(m * .1), start: Math.round(m * .4), end: Math.round(m * .5), street: null, path: true },
+    { kind: 'lit', metres: 470, start: Math.round(m * .5), end: Math.round(m * .81), street: null, path: false },
+    { kind: 'noRecord', metres: Math.round(m * .19), start: Math.round(m * .81), end: Math.round(m), street: null, path: false }],
+    paths: { metres: 150, atLeast: true } }), uk),
 };
 const ids = Object.keys(SCENARIOS);
 // The walk request carries no name, so each scenario's To has a latitude of its

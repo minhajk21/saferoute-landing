@@ -437,6 +437,47 @@ test('no claim that a walk is safe, best, dark or well lit, anywhere', () => {
 });
 
 // ── the drawing ──
+// ── what the server adds when it can ──
+test('kinds of report sit behind Details, add up, and a kind not listed is not said to be absent', () => {
+  const html = W.detailHtml(ask('us-kinds'), 0, when(ask('us-kinds'), 'late'));
+  assert.doesNotMatch(plain(html.split('<summary>Details')[0]), /Robbery/);
+  assert.match(plain(html), /Kinds of report, all hours:\nOther theft120\nSexual offenses52\nRobbery40\nA kind not listed may still happen here\./);
+  const kinds = SCENARIOS['us-kinds'].body(startOf('us'), placeOf('us')).walks[0].reports.kinds;
+  assert.doesNotMatch(more({ ...SHOWN, kinds: kinds.slice(1) }), /Kinds/, 'kinds that don’t add up are not shown');
+  assert.doesNotMatch(more({ ...SHOWN, kinds: undefined }), /Kinds/);
+  assert.match(more({ ...SHOWN, kinds: [{ category: '<img src=x>', count: SHOWN.total }] }).concat(''), /<img src=x>212/);
+  assert.doesNotMatch(W.detailHtml({ ...ask('us'), walks: [{ ...ask('us').walks[0], reports: { ...SHOWN, kinds: [{ category: '<img src=x>', count: SHOWN.total }] } }] }, 0, when(ask('us'), 'late')), /<img/);
+});
+test('the UK month: its number only when the server sends it, always with “no times”', () => {
+  const month = ask('uk-month').walks[0].reports;
+  assert.equal(reports(month, 'late', 'uk'), '41 reports within 150 m in October 2026. Police publish no times.' + TAIL);
+  assert.match(detail('uk-month'), /Violence and sexual offences30\nShoplifting11/);
+  assert.match(reports({ ...month, month: { ...month.month, total: 1 } }, 'late', 'uk'), /^1 report within/);
+  assert.match(reports({ ...month, month: { ...month.month, total: 0, kinds: [] } }, 'late', 'uk'), /^No reports within 150 m in October 2026\. That doesn’t mean it’s safe\. Police publish no times\./);
+  for (const bad of [undefined, null, {}, { ...month.month, total: null }, { ...month.month, from: '2026-13-01' }, { ...month.month, to: '2026-11-30' }]) {
+    assert.match(reports({ ...month, month: bad }, 'late', 'uk'), /^Police here publish only the month of each report/);
+  }
+  assert.match(reports({ ...month, noSupply: { name: 'Greater Manchester Police', all: true } }, 'late', 'uk'), /^Greater Manchester Police publishes almost no/);
+});
+test('the walk in words: behind a tap, the server’s streets, unlit named, and nothing when it sends none', () => {
+  const html = W.detailHtml(ask('uk-words'), 0, when(ask('uk-words'), 'late')), text = plain(html);
+  assert.match(text, /Longest mapped as unlit: 152 m on a path\.\nAt least 150 m on paths\./);
+  assert.match(text, /Street by street\n590 m on Upper Street, on record\n152 m on a path, mapped as unlit\n470 m, starting 760 m in, on record\n289 m, starting 1,231 m in, no record\n/);
+  assert.match(html, /<details class="more"><summary>Street by street/);
+  assert.doesNotMatch(detail('london'), /Street by street|on paths/);
+  const lighting = o => plain(W.lightingHtml({ ...ask('uk-words').walks[0].lighting, ...o }, 1520, 'uk')), words = ask('uk-words').walks[0].lighting.words;
+  assert.match(lighting({ paths: { metres: 400, atLeast: false } }), /\n400 m on paths\./);
+  assert.doesNotMatch(lighting({ paths: null }), /on paths/);
+  // A line that can't be read is never dropped by itself: it might be the unlit one.
+  assert.doesNotMatch(lighting({ words: [...words, { kind: 'unlit', metres: 'x' }] }), /Street by street/);
+  assert.match(lighting({ words: [{ kind: 'unlit', metres: 152, start: 608, end: 760, street: 'Mill Lane', path: false }] }), /Longest mapped as unlit: 152 m on Mill Lane\./);
+  assert.match(lighting({ words: [{ kind: 'noRecord', metres: 152, start: 608, end: 760, street: 'Mill Lane', path: true }] }), /\n152 m, starting 608 m in, no record/, 'a stretch with no record is never named');
+  assert.doesNotMatch(W.lightingHtml({ ...ask('uk-words').walks[0].lighting, words: [{ ...words[0], street: '<img src=x>' }] }, 1520, 'uk'), /<img/);
+});
+test('two walks: in the answer’s order, neither preferred', () => {
+  const a = ask('uk-words');
+  assert.match(plain(W.walkListHtml(a, 0)), /^2 walks\nWalk 1 20 min[^\n]*\nWalk 2 22 min[^\n]*\nNot scored or ranked\.$/);
+});
 test('drawing: the line is cut where the stretches change, end to end', () => {
   const coords = [[0, 0], [0.01, 0], [0.02, 0]];
   const l = { state: 'ok', lit: .25, unlit: .25, noRecord: .5, recorded: .5, headline: true, runs: [run('lit', 0, 250), run('unlit', 250, 500), run('noRecord', 500, 1000)] };
