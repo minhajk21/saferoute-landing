@@ -82,6 +82,8 @@ test('the same care: nothing called safe or dark, no advice, and what is missing
   assert.match(of('philadelphia'), /Se envió a la policía a 37 de 212 reportes/);
   assert.match(of('hidden-calltime'), /Nueva Orleans publica llamadas al 911, no reportes confirmados/);
   assert.match(of('uk-month'), /41 reportes a menos de 150 m en octubre de 2026\. La policía no publica las horas\./);
+  assert.match(of('usual-too-few'), /Estas horas son el 23% de los reportes con hora en Chicago\. Hay muy pocos reportes/);
+  assert.match(PAGE, /Pedimos a Mapbox la caminata y, en algunos lugares, a la fuente de datos de la policía o de la ciudad los reportes/);
   assert.match(of('us'), /para la 1[2:]|para las 12:30 p\.m\./);
 });
 test('small words agree', () => {

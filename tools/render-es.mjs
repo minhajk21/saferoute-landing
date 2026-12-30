@@ -49,7 +49,7 @@ const PAIRS = [
   ['<span id="when-l">When</span>', '<span id="when-l">Hora</span>'],
   ['type="submit">Preview</button>', 'type="submit">Ver caminata</button>'],
   ['Preview sends both places, rounded to about 100 m, to SafeRoute. We ask Mapbox for the walk and, in some places, the police or city data source for reports around it. The time you choose stays on this page. <a href="https://minhajk21.github.io/saferoute-privacy/">Privacy</a>',
-    'Al pulsar Ver caminata se envían los dos lugares, redondeados a unos 100 m, a SafeRoute. Pedimos a Mapbox la caminata y, en algunos lugares, a la policía o a la ciudad los reportes de alrededor. La hora que elijas se queda en esta página. <a hreflang="en" href="https://minhajk21.github.io/saferoute-privacy/">Privacidad (en inglés)</a>'],
+    'Al pulsar Ver caminata se envían los dos lugares, redondeados a unos 100 m, a SafeRoute. Pedimos a Mapbox la caminata y, en algunos lugares, a la fuente de datos de la policía o de la ciudad los reportes de alrededor. La hora que elijas se queda en esta página. <a hreflang="en" href="https://minhajk21.github.io/saferoute-privacy/">Privacidad (en inglés)</a>'],
   ['aria-label="Map of the walk"', 'aria-label="Mapa de la caminata"'],
   ['<aside id="side" aria-label="The walk">', '<aside id="side" aria-label="La caminata">'],
   ['aria-label="Footer"', 'aria-label="Pie de página"'],

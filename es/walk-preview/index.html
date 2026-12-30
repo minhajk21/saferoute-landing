@@ -211,7 +211,7 @@
       </fieldset>
       <button class="go" id="go" type="submit">Ver caminata</button>
       <p class="msg" id="msg" role="status"></p>
-      <p class="tiny">Al pulsar Ver caminata se envían los dos lugares, redondeados a unos 100 m, a SafeRoute. Pedimos a Mapbox la caminata y, en algunos lugares, a la policía o a la ciudad los reportes de alrededor. La hora que elijas se queda en esta página. <a hreflang="en" href="https://minhajk21.github.io/saferoute-privacy/">Privacidad (en inglés)</a></p>
+      <p class="tiny">Al pulsar Ver caminata se envían los dos lugares, redondeados a unos 100 m, a SafeRoute. Pedimos a Mapbox la caminata y, en algunos lugares, a la fuente de datos de la policía o de la ciudad los reportes de alrededor. La hora que elijas se queda en esta página. <a hreflang="en" href="https://minhajk21.github.io/saferoute-privacy/">Privacidad (en inglés)</a></p>
     </form>
     <!-- Before a walk as well as with one. The number follows the walk's country,
          or the places chosen, or the browser's clock, or it names both. -->
@@ -255,7 +255,7 @@
 // ?v is a hash of walk.js, so a page cached just before a release never runs
 // with the other release's file. tools/test/walk-preview.test.mjs says what it
 // should be whenever walk.js changes.
-import * as W from '/walk-preview/walk.js?v=40e4aadf';
+import * as W from '/walk-preview/walk.js?v=47f129ed';
 
 W.speak(document.documentElement.lang);     // before anything is said
 const T = W.T;
