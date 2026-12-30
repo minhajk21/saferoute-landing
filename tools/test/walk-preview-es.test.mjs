@@ -93,6 +93,11 @@ test('small words agree', () => {
   assert.equal(W.T.recorded('Menos del 1%', true), 'Menos del 1% de esta caminata tiene registro de alumbrado.');
   assert.match(W.T.zone('el Reino Unido'), /local del Reino Unido/);
   assert.equal(W.T.counted({ n: 0, of: '3 denuncias', noun: W.T.noun.prosecutorReports, near: 'x', dates: 'y' }).slice(0, 7), 'Ninguna');
+  const untimed = (of, noun) => W.T.allUntimed(of, noun, 'x', 'y').split('. ')[1].slice(0, 8);
+  assert.deepEqual([untimed('1 reporte', W.T.noun.reports), untimed('1,234 reportes', W.T.noun.reports), untimed('3 denuncias', W.T.noun.prosecutorReports)], ['No tiene', 'Ninguno ', 'Ninguna ']);
+  // The note names the share by the same word as the verdict it explains.
+  for (const k of ['larger', 'smaller']) assert.match(W.T.verdict[k], /^una proporción /);
+  assert.match(W.T.smallerNote, /^Una proporción menor /);
   const P = globalThis.SRPlaces, two = [{ name: 'A', address: 'B, United States', lat: 41.9, lng: -87.6 }, { name: 'A', address: 'B, United States', lat: 41.901, lng: -87.6 }];
   assert.deepEqual(P.twinNotes(two, null, W.T.places), ['El primero de 2 con este nombre', 'A 360 pies al norte del primero']);
   assert.equal(P.twinNotes(two, { lat: 41.899, lng: -87.6, label: W.T.yourStart }, W.T.places)[0], 'A 360 pies al norte de tu inicio');

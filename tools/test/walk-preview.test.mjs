@@ -248,6 +248,7 @@ test('reports: zero, none at all, and none with a time', () => {
   assert.equal(reports({ ...zero, total: 0, timed: 0, untimed: 0 }), `No reports within 150 m (500 ft), 15 Dec 2025 to 14 Dec 2026. That doesn’t mean it’s safe.${TAIL}`);
   const untimed = reports({ ...zero, total: 3, timed: 0, untimed: 3 });
   assert.equal(untimed, `3 reports within 150 m (500 ft), 15 Dec 2025 to 14 Dec 2026. None has a recorded time, so there’s no late-night count.${TAIL}`);
+  assert.match(reports({ ...zero, total: 1, timed: 0, untimed: 1 }), /^1 report within [^\n]* It has no recorded time, so there’s no late-night count\./);
 });
 test('reports: many without a time are said beside the count, not only in the details', () => {
   const r = { ...SHOWN, total: 212, timed: 180, untimed: 32 };

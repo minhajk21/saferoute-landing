@@ -62,7 +62,7 @@ const PAIRS = [
   ['What you’ll see', 'Qué verás'],
   ['<b>Street lights</b>On record, mapped as unlit, or no record. Many streets have no record.', '<b>Alumbrado</b>Registrado, figura sin alumbrado o sin registro. Muchas calles no tienen registro.'],
   ['<b>Late-night reports</b>Where SafeRoute uses the city’s incident times. UK police don’t publish times.', '<b>Reportes nocturnos</b>Donde SafeRoute usa las horas que publica la ciudad. La policía del Reino Unido no las publica.'],
-  ['Walks whose ends are 100 m to 4 km (2.5 miles) apart, in the <a href="/transparency/">areas SafeRoute covers</a>.', 'Caminatas con el inicio y el final separados por entre 100 m y 4 km (2.5 millas), en las <a hreflang="en" href="/transparency/">zonas que cubre SafeRoute</a>.'],
+  ['Walks whose ends are 100 m to 4 km (2.5 miles) apart, in the <a href="/transparency/">areas SafeRoute covers</a>.', 'Caminatas con el inicio y el final a una distancia de entre 100 m y 4 km (2.5 millas), en las <a hreflang="en" href="/transparency/">zonas que cubre SafeRoute</a>.'],
 ];
 
 export function spanish(english) {

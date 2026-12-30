@@ -113,7 +113,7 @@ const en = {
   // The UK's one number: b(n) sets the figure.
   month1: (n, count, near, month) => `${n ? `${count} report${n === 1 ? '' : 's'} ${near} in ${month}.` : `No reports ${near} in ${month}. That doesn’t mean it’s safe.`} Police publish no times.`,
   noneNear: (noun, near, dates) => `No ${noun[1]} ${near}, ${dates}. That doesn’t mean it’s safe.`,
-  allUntimed: (of, noun, near, dates, evening) => `${of} ${near}, ${dates}. None has a recorded time, so there’s no ${evening ? 'evening' : 'late-night'} count.`,
+  allUntimed: (of, noun, near, dates, evening) => `${of} ${near}, ${dates}. ${/^1 /.test(of) ? 'It has no' : 'None has a'} recorded time, so there’s no ${evening ? 'evening' : 'late-night'} count.`,
   // One sentence for each count: how many of how many, and in which hours.
   counted: ({ n, count, of, near, dates, evening, sent }) => {
     const span = evening ? 'between sunset and 10 p.m.' : 'between 10 p.m. and 5 a.m.';
@@ -191,7 +191,7 @@ const es = {
   missing: {
     seattle: 'Seattle no publica la ubicación de cerca del 16% de sus reportes.',
     memphis: 'Memphis no incluye los delitos sexuales.',
-    dc: 'Washington, DC publica solo las categorías más graves (Part I).',
+    dc: 'Washington, DC publica solo las categorías de delitos más graves (Part I).',
     toronto: 'Toronto publica solo cinco categorías.',
     mexicocity: 'Las cifras de la Ciudad de México incluyen solo delitos de alto impacto.',
   },
@@ -204,11 +204,11 @@ const es = {
   zone: city => `Es la hora local ${city ? de(city) : 'de la caminata'}, no la tuya.`,
   noZone: 'Es la hora de tu dispositivo: no se pudo leer la zona horaria de la caminata.',
   feet: n => `${n} pies`, miles: n => `${n} millas`, ft: n => `(${n} pies)`,
-  notCovered: (from, to) => `No podemos mostrar esta caminata: el inicio y el final deben estar en la misma zona que cubre SafeRoute.${from ? ` Elegiste “${from}” y “${to}”.` : ''}`,
-  chooseWithin: (min, max) => `Elige dos lugares separados por entre ${min} y ${max}.`,
+  notCovered: (from, to) => `No podemos mostrar esta caminata: el inicio y el final deben estar en una misma zona cubierta por SafeRoute.${from ? ` Elegiste “${from}” y “${to}”.` : ''}`,
+  chooseWithin: (min, max) => `Elige dos lugares a una distancia de entre ${min} y ${max}.`,
   tooClose: min => `Hay menos de ${min} entre estos lugares: están demasiado cerca.`,
-  tooFar: (far, max) => `Hay ${far} en línea recta entre estos lugares. El máximo es ${max}. ¿Vas en tren o autobús? Mira por separado la caminata a cada parada.`,
-  noRoute: 'No hay una ruta a pie entre estos lugares.',
+  tooFar: (far, max) => `Hay ${far} en línea recta entre estos lugares. El máximo es ${max}. ¿Vas en tren o autobús? Mira por separado cada tramo a pie.`,
+  noRoute: 'No encontramos una ruta a pie entre estos lugares.',
   badRequest: 'No se pudieron leer esos lugares. Elígelos de nuevo.',
   forbidden: 'Las caminatas solo se pueden ver en safe-route.app.',
   busyClient: 'Son muchas caminatas seguidas. Inténtalo en un minuto.',
@@ -241,7 +241,7 @@ const es = {
   longestUnlit: where => `Tramo más largo que figura sin alumbrado: ${where}.`,
   longestGap: where => `Tramo más largo sin registro: ${where}.`,
   lamps: uk => `Las luces registradas pueden estar tenues o apagadas${uk ? ', o apagarse de madrugada' : ' esta noche'}.`,
-  onRecordMeans: '“Registrado” significa que OpenStreetMap tiene alumbrado ahí. “Sin registro” significa que nadie lo ha puesto en el mapa.',
+  onRecordMeans: '“Registrado” significa que, según OpenStreetMap, ahí hay alumbrado. “Sin registro” significa que nadie ha anotado si lo hay.',
   reportsHead: 'Delitos reportados',
   noun: {
     reports: ['reporte', 'reportes'],
@@ -263,7 +263,7 @@ const es = {
   hiddenOther: 'Aquí no hay cifra nocturna.',
   month1: (n, count, near, month) => `${n ? `${count} reporte${n === 1 ? '' : 's'} ${near} en ${month}.` : `Sin reportes ${near} en ${month}. Eso no significa que sea seguro.`} La policía no publica las horas.`,
   noneNear: (noun, near, dates) => `Sin ${noun[1]} ${near}, ${dates}. Eso no significa que sea seguro.`,
-  allUntimed: (of, noun, near, dates, evening) => `${of} ${near}, ${dates}. ${she(noun) ? 'Ninguna' : 'Ninguno'} tiene hora registrada, así que no hay cifra ${evening ? 'del anochecer' : 'nocturna'}.`,
+  allUntimed: (of, noun, near, dates, evening) => `${of} ${near}, ${dates}. ${/^1 /.test(of) ? 'No' : she(noun) ? 'Ninguna' : 'Ninguno'} tiene hora registrada, así que no hay cifra ${evening ? 'del anochecer' : 'nocturna'}.`,
   counted: ({ n, count, of, noun, near, dates, evening, sent }) => {
     const span = evening ? 'entre la puesta del sol y las 10 p.m.' : 'entre las 10 p.m. y las 5 a.m.', none = she(noun) ? 'inguna' : 'inguno';
     if (sent) return n === 0 ? `No se envió a la policía a n${none} de ${of} ${near} ${span}, ${dates}. ${NOT_NOTHING}` : `Se envió a la policía a ${count} de ${of} ${near} ${span}, ${dates}.`;
@@ -274,8 +274,8 @@ const es = {
   notRisk: 'Cuenta reportes, no riesgo. En las calles concurridas se reporta más, y una cifra baja no garantiza nada.',
   tooFew: (city, name) => `Estas horas son ${el(city)} de los reportes con hora en ${name}. Hay muy pocos reportes cerca de esta caminata para comparar.`,
   cityShare: (here, city, name, verdict) => `Estas horas son ${el(here)} de los reportes con hora aquí y ${el(city)} en ${name}: ${verdict}.`,
-  verdict: { near: 'más o menos lo mismo', same: 'dentro de lo habitual en la ciudad', larger: 'una parte mayor de lo habitual', smaller: 'una parte menor de lo habitual' },
-  smallerNote: 'Una parte menor no significa menos reportes ni menos riesgo.',
+  verdict: { near: 'más o menos lo mismo', same: 'dentro de lo habitual en la ciudad', larger: 'una proporción mayor de lo habitual', smaller: 'una proporción menor de lo habitual' },
+  smallerNote: 'Una proporción menor no significa menos reportes ni menos riesgo.',
   shareOfTimed: (p, timed, noun) => `${upper1(el(p))} de ${she(noun) ? 'las' : 'los'} ${timed} ${noun[1]} con hora registrada.`,
   sentTimes: 'Filadelfia publica cuándo se envió a la policía, no cuándo ocurrió.',
   sunsetEach: 'La puesta del sol es la del día de cada reporte.',
@@ -288,7 +288,7 @@ const es = {
   },
   kindUS: {},
   kindUK: { 'violent-crime': 'Violencia y delitos sexuales' },
-  kindsHead: 'Tipos de reporte, a toda hora:',
+  kindsHead: 'Tipos de reporte, a cualquier hora:',
   kindsNote: 'Un tipo que no aparece también puede ocurrir aquí.',
   details: 'Detalles',
   footnote: 'Es información, no una garantía. El camino real puede ser distinto del mapa.',
