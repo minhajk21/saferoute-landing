@@ -2548,7 +2548,7 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
       { q: `Which ${cfg.areaWord} changes most after dark?`,
         a: `${conc.a.name} is the most night-concentrated in ${cfg.name}: ${pct(conc.share)} of ${cfg.whatReported ?? 'what is reported'} there${timed} ${when.happens} between 6pm and 6am, against a ${cfg.name} median of ${pct(medShare)}. A high share does not mean a high total — a quiet ${cfg.areaWord} whose few ${cfg.timedNoun ?? 'incidents'} ${when.atNight} will rank high here — which is why the table shows the count beside it.` },
       { q: `How does SafeRoute use this at night?`,
-        a: `The app scores each walking route against the same ${cfg.dataName}, and can weight it toward the time you are actually walking rather than a flat all-day average. It also shows how much of each route has street lights on record, and lets you share a walk.` },
+        a: `The app compares walking routes by the same ${cfg.dataName}. Where that data has times, a route’s Details also show its score for this hour. A route with missing data gets no score. It also shows how much of each route has street lights on record, and lets you share a walk.` },
     ];
 
     const title = fitTitle(`Is ${cfg.name} Safe at Night? Night-Time Crime Map — SafeRoute`);
