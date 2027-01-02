@@ -493,8 +493,8 @@
 <url><loc>https://safe-route.app/safety/chicago/west-lawn/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/clearing/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/ashburn/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
-<url><loc>https://safe-route.app/safety/chicago/north-center/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/archer-heights/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+<url><loc>https://safe-route.app/safety/chicago/north-center/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/east-side/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/montclare/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/morgan-park/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
@@ -503,10 +503,10 @@
 <url><loc>https://safe-route.app/safety/chicago/mckinley-park/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/west-elsdon/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/irving-park/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+<url><loc>https://safe-route.app/safety/chicago/riverdale/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/washington-heights/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/burnside/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/lower-west-side/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
-<url><loc>https://safe-route.app/safety/chicago/riverdale/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/lincoln-square/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/hermosa/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/chicago/bridgeport/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
@@ -1615,8 +1615,8 @@
 <url><loc>https://safe-route.app/safety/leeds/kippax-and-methley/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/leeds/ardsley-and-robin-hood/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/leeds/calverley-and-farsley/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
-<url><loc>https://safe-route.app/safety/leeds/garforth-and-swillington/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/leeds/roundhay/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+<url><loc>https://safe-route.app/safety/leeds/garforth-and-swillington/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/leeds/moortown/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/leeds/adel-and-wharfedale/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/leeds/alwoodley/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
@@ -1967,9 +1967,9 @@
 <url><loc>https://safe-route.app/safety/toronto/south-riverdale/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/toronto/yonge-doris/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/toronto/blake-jones/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
-<url><loc>https://safe-route.app/safety/toronto/east-end-danforth/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/toronto/oakdale-beverley-heights/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/toronto/dovercourt-village/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+<url><loc>https://safe-route.app/safety/toronto/east-end-danforth/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/toronto/oakridge/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/toronto/yonge-eglinton/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://safe-route.app/safety/toronto/junction-wallace-emerson/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
