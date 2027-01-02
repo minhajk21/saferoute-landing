@@ -1178,10 +1178,11 @@ function writePage(dir, url, html, dataDate) {
 // Check /tonight/'s CITIES when a dispatch city is added there.
 const TONIGHT_SLUG = { sf: 'san-francisco', seattle: 'seattle', detroit: 'detroit',
   cleveland: 'cleveland', minneapolis: 'minneapolis', neworleans: 'new-orleans' };
-let TRANSPARENCY = null;
+let TRANSPARENCY = null, UNMEASURED = [];
 try {
   const t = JSON.parse(readFileSync(join(ROOT, 'tools', 'data', 'transparency-index.json')));
   TRANSPARENCY = Object.fromEntries(t.regions.map(r => [r.id, r]));
+  UNMEASURED = t.unmeasurable || [];
 } catch { /* chips simply don't render */ }
 
 const monthName = ym => {
@@ -2669,7 +2670,12 @@ if (!rendered.length) throw new Error('no cities with data');
   // The app covers more than these pages do. Its US city count comes from the
   // transparency dataset, which measures every feed the backend serves, so it
   // cannot drift the way a typed "30-city coverage" did.
-  const usCities = TRANSPARENCY ? Object.values(TRANSPARENCY).filter(r => r.country === 'US').length : 0;
+  // A city whose feed could not be reached that day is still covered: it sits in
+  // `unmeasurable`, without a country, so the few that aren't US are named here.
+  // (Long Beach on 1 January 2027: this line said 25.)
+  const abroad = new Set(['uk', 'toronto', 'vancouver', 'mexicocity', 'cdmx']);
+  const usCities = TRANSPARENCY ? Object.values(TRANSPARENCY).filter(r => r.country === 'US').length
+    + UNMEASURED.filter(r => !abroad.has(r.id)).length : 0;
   // Time of day is promised only "where the data includes incident times":
   // the UK feed has none, and San Diego, Vancouver, Minneapolis and Long Beach
   // have no real incident time (time-of-day.mjs), so their pages carry no
