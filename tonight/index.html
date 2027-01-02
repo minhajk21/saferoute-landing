@@ -413,21 +413,22 @@ function select(id,userInitiated){
 
 /* ---- boot -------------------------------------------------------------- */
 
-Promise.all(CITIES.map(c=>
-  fetch(`${API}/public/recent?region=${encodeURIComponent(c.region)}`)
-    .then(r=>r.ok?r.json():null)
-    .catch(()=>null)
-    .then(d=>{ data[c.id]=d; fillRow(c,d); return {c,d}; })
-)).then(rs=>{
-  /* Open on the freshest city — the liveliest map should be the one you land on. */
-  const live=rs.filter(r=>r.d&&r.d.supported&&r.d.available!==false);
-  const freshness=r=>r.d.freshestMinutesAgo==null?1e9:r.d.freshestMinutesAgo;
-  live.sort((a,b)=>freshness(a)-freshness(b));
-
+/* Open on the freshest city: the liveliest map should be the one you land on.
+   Not on the slowest feed: after OPEN_AFTER the map opens with the cities that
+   have answered (Detroit alone can take a minute). A city named in the address
+   is waited for, and a map already open is never swapped for another. */
+const OPEN_AFTER=2500;
+let due=false;
+function openMap(all){
+  if(current) return;
+  const live=CITIES.filter(c=>data[c.id]?.supported&&data[c.id].available!==false);
   const wanted=CITIES.find(c=>c.slug===dec(location.hash.replace('#','')));
-  const pick=(wanted&&live.some(r=>r.c.id===wanted.id))?wanted.id:(live[0]&&live[0].c.id);
-  if(pick) select(pick,false);
-  else{
+  if(wanted&&!all&&!(wanted.id in data)) return;
+  const freshness=c=>data[c.id].freshestMinutesAgo??1e9;
+  live.sort((a,b)=>freshness(a)-freshness(b));
+  const pick=live.includes(wanted)?wanted:live[0];
+  if(pick) select(pick.id,false);
+  else if(all){
     /* Nothing answered. The card keeps its size, so the page does not jump,
        and says so where the map would have been. */
     document.getElementById('m-count').textContent="Couldn't load the live layers right now. Please try again shortly.";
@@ -435,7 +436,15 @@ Promise.all(CITIES.map(c=>
     mm.classList.add('nomap');
     mm.setAttribute('aria-label','No live layer could be loaded');
   }
-});
+}
+setTimeout(()=>{ due=true; openMap(false); },OPEN_AFTER);
+
+Promise.all(CITIES.map(c=>
+  fetch(`${API}/public/recent?region=${encodeURIComponent(c.region)}`)
+    .then(r=>r.ok?r.json():null)
+    .catch(()=>null)
+    .then(d=>{ data[c.id]=d; fillRow(c,d); if(due) openMap(false); })
+)).then(()=>openMap(true));
 
 addEventListener('hashchange',()=>{
   const c=CITIES.find(x=>x.slug===dec(location.hash.replace('#','')));
