@@ -116,6 +116,16 @@ month's figures, and the job then fails after publishing the rest
 owner when one is over 35 days old. The transparency dataset is
 measured in the backend repository and pushed here on the 1st.
 
+An area the backend has no score for (past the city's line, or too few reports)
+keeps its page, which then says why; it leaves the rankings, search and Compare.
+After a change to some cities' scores, run the workflow by hand with only those
+cities: `gh workflow run rebuild-safety-pages.yml -f cities="denver sf"`. Where a
+feed is down, its old score would stay online, so mark the area yourself and render:
+
+```sh
+node tools/generate-data.mjs --force --city longbeach --only island-village --no-score few   # or: outside
+```
+
 The monthly job commits with `git add -A`, so raw downloads must never be left
 in the tree; the fetchers write to `/tmp` and `.gitignore` backs that up.
 `tools/audit-viewports.mjs` needs only an installed Chrome and exits non-zero

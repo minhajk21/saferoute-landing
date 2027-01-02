@@ -236,7 +236,7 @@ const VIEWPORTS = [
 // fine. /404.html is what Pages serves for every missing path, so it is a
 // page type of its own with the same header and footer.
 const ALL_PAGES = ['/', '/check/', '/check/?schools', '/check/?prices', '/walk-preview/', '/walk-preview/?result', '/es/walk-preview/', '/es/walk-preview/?result', '/tonight/#seattle', '/safety/', '/compare/#birmingham/ladywood,sutton-trinity,druids-heath-and-monyhull', '/safety/london/', '/safety/london/peckham/',
-  '/safety/baltimore/medfield-hampden-woodberry-remington/', '/transparency/', '/whats-new/', '/privacy/', '/404.html'];
+  '/safety/baltimore/medfield-hampden-woodberry-remington/', '/safety/sf/presidio/', '/transparency/', '/whats-new/', '/privacy/', '/404.html'];
 // The tab each page type is ON, by its nav link's href (null: none — the
 // homepage and the 404 page are not one of the tabs).
 const CURRENT_TAB = p => p.startsWith('/check/') ? '/check/' : p.startsWith('/tonight/') ? '/tonight/'
