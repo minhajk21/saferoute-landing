@@ -29,7 +29,7 @@ const page = rel => pages.find(p => p.rel === `safety/${rel}/index.html`)?.html;
 const areas = Object.keys(BUSY).flatMap(city => json('gazetteer', `${city}.json`).areas.map(g => {
   const f = join(ROOT, 'tools', 'data-cache', city, `${g.slug}.json`), html = page(`${city}/${g.slug}`);
   return existsSync(f) && html ? { city, slug: g.slug, g, a: JSON.parse(readFileSync(f)), html } : null;
-}).filter(Boolean));
+}).filter(x => x && !x.a.noScore));   // no-score.test.mjs has those
 
 test('sentences the data cannot support are on no page', () => {
   assert.ok(pages.length > 2500);
@@ -79,7 +79,7 @@ test('the monthly job moves the centres after the builders and before the data',
 test('a page whose circle holds under half the residents says so, and no other', () => {
   const bad = areas.filter(x => NOTE.test(x.html) !== (homesInside(x.city, x.slug, x.a)?.share < 0.5)).map(x => `${x.city}/${x.slug}`);
   assert.deepEqual(bad, []);
-  for (const x of areas.filter(x => homesInside(x.city, x.slug, x.a)?.moved)) assert.match(x.html, /Correction, .*2026: until then this page described a circle/, x.slug);
+  for (const x of areas.filter(x => homesInside(x.city, x.slug, x.a)?.moved)) assert.match(x.html, /Correction, .*202[67]: until then this page described a circle/, x.slug);
 });
 
 // ── counts ──

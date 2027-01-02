@@ -71,6 +71,7 @@ const appStoreURL = (campaign) =>
 const APP_URL = appStoreURL('web-safety-pages');
 
 // ── per-city configuration ───────────────────────────────────────────────────
+const BESIDE_LONG_BEACH = 'Much of the kilometer around its center is in other towns, whose police reports aren’t in Long Beach’s data. Too few are left to go by.';
 const CITIES = {
   'new-york': {
     name: 'New York',
@@ -210,6 +211,7 @@ const CITIES = {
     // (ocean and cliff). Nothing to move to; the page has to say what it is.
     // McLaren Park added for consistency: SF's own builder already flags it
     // PARK_LIKE alongside the other three, and it ranks 11/41 at 71/100.
+    noScoreWhy: { presidio: 'The U.S. Park Police cover the Presidio, and their reports aren’t in San Francisco’s data.' },
     sparseAreas: new Set(['presidio', 'golden-gate-park', 'lincoln-park', 'mclaren-park']),
     // "national parkland" was true of the Presidio alone. Golden Gate Park is a
     // city park and Lincoln Park is a municipal golf course, so a note shared
@@ -849,6 +851,7 @@ const CITIES = {
     // neighborhoods and tells readers nobody lives there. Not dropped either:
     // these are real places people visit, and a page that explains the number
     // beats a page that is silently missing.
+    noScoreWhy: { 'el-dorado-lakes': BESIDE_LONG_BEACH, 'island-village': BESIDE_LONG_BEACH },
     sparseAreas: new Set(['port-of-long-beach', 'airport-area']),
     sparseNote: 'Almost all of this area is working port, airport and terminal land rather than homes, so a low count reflects how few people are here rather than how safe the streets are.',
     reportedTo: 'reported to the Long Beach Police',
@@ -1859,8 +1862,9 @@ function renderCity(citySlug) {
   if (!cfg || !existsSync(gazFile) || !existsSync(cacheDir)) return null;
 
   const gaz = JSON.parse(readFileSync(gazFile));
-  const allAreas = readdirSync(cacheDir).filter(f => f.endsWith('.json'))
+  const records = readdirSync(cacheDir).filter(f => f.endsWith('.json'))
     .map(f => JSON.parse(readFileSync(join(cacheDir, f))));
+  const allAreas = records.filter(a => !a.noScore);
 
   // PUBLISH FLOOR — refuse to put a number on almost no data.
   //
@@ -1903,6 +1907,14 @@ function renderCity(citySlug) {
   }
   if (!areas.length) return null;
   const noBasemap = [], redraw = [];
+  // NO SCORE: what generate-data.mjs was told has none, and an area below the floor whose
+  // page is already online. Such an area keeps its address, and the page says why. It is in
+  // no ranking, median, count, search index or comparison; the hub lists it by name.
+  const unscored = [...records.filter(a => a.noScore),
+    ...tooThin.filter(a => existsSync(join(ROOT, 'safety', citySlug, a.slug, 'index.html'))).map(a => ({ ...a, noScore: 'few', was: null }))]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const whyNone = a => cfg.noScoreWhy?.[a.slug] ?? (a.noScore === 'outside' ? 'SafeRoute has no police reports for this place.'
+    : `Too few ${cfg.reportsNoun ?? 'reports'} are on record here to go by.`);
 
   const bySlug = new Map(areas.map(a => [a.slug, a]));
   const gazBySlug = new Map(gaz.areas.map(a => [a.slug, a]));
@@ -1923,6 +1935,8 @@ function renderCity(citySlug) {
   // What part of the residents the circle holds: tools/audit-homes.mjs.
   const homes = new Map(areas.map(a => [a.slug, homesInside(citySlug, a.slug, a)]));
   const misses = a => homes.get(a.slug)?.share < 0.5;
+  // Under a twentieth moves no score by more than a point or so.
+  const otherTowns = a => a.otherTowns >= 0.05 ? ` About ${Math.round(a.otherTowns * 100)}% of this circle is outside the area ${cfg.name}’s data covers. What happens there isn’t counted, and the index goes by the rest.` : '';
   const star = a => misses(a) ? '<span title="Fewer than half the residents live inside the circle">*</span>' : '';
   // The feed's span is a property of the CITY's feed, not of any one area, so
   // derive one number and use it on every page. Median of whatever the cached
@@ -1961,7 +1975,9 @@ function renderCity(citySlug) {
     return `<p class="notice"><strong>How to read this order.</strong> It counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per person. Busy places score lower partly because more people are there.${small} Areas with the same index are level. Each index covers the ${usDates(cfg) ? 'kilometer' : 'kilometre'} around one point, not the whole ${cfg.areaWord}.${n ? ` An asterisk marks the ${n === 1 ? 'one' : n} where fewer than half the residents live inside that circle.` : ''}</p>`;
   };
   // Areas left out for want of data, so the count given in the methodology adds up.
-  const leftOut = tooThin.length ? ` ${tooThin.map(a => esc(a.name)).join(' and ')} ${tooThin.length === 1 ? 'is' : 'are'} left out too, because too little is recorded there to score.` : '';
+  // (San Diego's own text names its two.)
+  const left = [...new Set([...tooThin, ...unscored].map(a => a.name))].filter(n => !cfg.hub.methodology.includes(n)).map(esc);
+  const leftOut = left.length ? ` ${listed(left, 'and')} ${left.length === 1 ? 'is' : 'are'} left out too, because too little is recorded there to score.` : '';
   const methodology = cfg.hub.methodology + leftOut;
   const weights = [...new Map(areas.flatMap(a => a.breakdown || []).filter(c => c.weight > 0).map(c => [c.category, Math.min(...areas.flatMap(a => (a.breakdown || []).filter(b => b.category === c.category).map(b => b.weight)))])).entries()]
     .sort((x, y) => y[1] - x[1] || (catName(x[0], cfg) < catName(y[0], cfg) ? -1 : 1));
@@ -1973,7 +1989,7 @@ function renderCity(citySlug) {
 <details><summary>Points for each type of crime</summary>
 <p style="font-size:15.5px;color:var(--ink-2)">Each ${cfg.reportsNoun === 'calls' ? 'call' : 'report'} adds this many points:</p>
 <table class="rank"><thead><tr><th style="text-align:right">Points</th><th>Type</th></tr></thead><tbody>${byWeight}</tbody></table>
-<p style="font-size:15.5px;color:var(--ink-2)">${varies ? `In ${cfg.hubName} a few types count for more when the police record marks the ${usDates(cfg) ? 'offense' : 'offence'} as more serious. ` : ''}The points within 1 km of the ${cfg.centre} are added up per square ${usDates(cfg) ? 'kilometer' : 'kilometre'} and per 30 days, then turned into 0–100 on a scale set for ${esc(cfg.hubName)}, so that a typical ${cfg.areaWord} lands near the middle.${weights.some(w => w[0] === 'other-crime') ? ` “Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.` : ''}${violent.note ? ` ${violent.note}` : ''}</p>
+<p style="font-size:15.5px;color:var(--ink-2)">${varies ? `In ${cfg.hubName} a few types count for more when the police record marks the ${usDates(cfg) ? 'offense' : 'offence'} as more serious. ` : ''}The points within 1 km of the ${cfg.centre} are added up per square ${usDates(cfg) ? 'kilometer' : 'kilometre'} and per 30 days${areas.some(a => a.otherTowns) ? ', counting only the part inside the area the data covers' : ''}, then turned into 0–100 on a scale set for ${esc(cfg.hubName)}, so that a typical ${cfg.areaWord} lands near the middle.${weights.some(w => w[0] === 'other-crime') ? ` “Other” is whatever fits none of the other types${cfg.otherIs ?? ''}.` : ''}${violent.note ? ` ${violent.note}` : ''}</p>
 </details>`;
   const gapNote = gap ? `\n<p class="notice">${gap.text}</p>` : '';
 
@@ -2038,6 +2054,27 @@ function renderCity(citySlug) {
   // pages carry it too, below the time-of-day chart it expands on. It brings
   // its own line breaks, so a city with no night page gets no stray blank line.
   const nightLink = nightPage ? `\n<p style="margin:14px 0 0;font-size:15.5px"><a href="/safety/${citySlug}/night/">Is ${esc(cfg.name)} safe at night? See which ${cfg.areaWordPlural} see the most ${cfg.incidentNoun ?? 'reported crime'} after dark →</a></p>\n` : '';
+
+  for (const a of unscored) {
+    const url = `${SITE}/safety/${citySlug}/${a.slug}/`, display = areaDisplay(a.name, cfg, citySlug, a.borough), why = whyNone(a);
+    const km = b => Math.hypot((b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat);
+    const near = [...areas].sort((b, c) => km(b) - km(c)).slice(0, 5);
+    const at = `lat=${a.lat}&lng=${a.lng}&name=${encodeURIComponent(a.name)}`;
+    writePage(join(ROOT, 'safety', citySlug, a.slug), url, `${head(`${display}: No Safety Score — SafeRoute`, `${display} has no safety score. ${why} That doesn’t mean nothing happens there.`, url,
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Safety index', item: `${SITE}/safety/` },
+        { '@type': 'ListItem', position: 2, name: cfg.name, item: `${SITE}/safety/${citySlug}/` },
+        { '@type': 'ListItem', position: 3, name: a.name, item: url }] })}${chrome(`<a href="/safety/">Safety index</a> › <a href="/safety/${citySlug}/">${cfg.name}</a> › ${esc(a.name)}`)}
+<p class="eyebrow">Safety index · ${a.borough === cfg.name ? '' : esc(a.borough) + ', '}${cfg.name}</p>
+<h1>${esc(display)}: no score</h1>
+<p class="lead">${esc(why)}</p>
+<p class="notice"><strong>No score isn’t good news.</strong> It doesn’t mean nothing happens here.${a.was != null ? ` This page used to say ${a.was}/100. There was too little behind that, so we have taken it back.` : ''}</p>
+<p class="alsohere"><a href="/check/?schools&${at}">Schools near ${esc(a.name)} →</a><a href="/check/?prices&${at}">Home values near ${esc(a.name)} →</a></p>
+
+<h2>Nearby areas with a score</h2>
+<ul class="nearby">${near.map(b => `<li><a href="/safety/${citySlug}/${b.slug}/">${esc(b.name)}</a><span class="s">${b.safetyScore}/100 · ${bandWord[b.band]}</span></li>`).join('')}</ul>
+${footer(cfg, '', citySlug, null, false)}`, a.fetchedAt || `${cityYm}-01`);
+  }
 
   for (const a of areas) {
     const areaDays = ((cfg.ownWindow || apart(a)) && a.windowDays) || windowDays;
@@ -2115,7 +2152,8 @@ function renderCity(citySlug) {
     const h = homes.get(a.slug);
     const homesNote = !h ? '' : [
       h.share < 0.5 ? `<p class="notice"><strong>This is not the whole of ${esc(a.name)}.</strong> The index covers 1 km around one point, and ${h.share < 0.01 ? 'almost none' : `only about ${Math.round(h.share * 100)}%`} of the area’s residents live inside that circle. Streets elsewhere in ${esc(a.name)} may be quite different.</p>` : '',
-      h.moved ? `<p class="notice">Correction, ${longDay(h.moved.on, cfg)}: until then this page described a circle ${away(h, cfg)} away that held ${h.before < 0.01 ? 'almost none' : `about ${Math.round(h.before * 100)}%`} of the residents${h.moved.was == null ? '' : `, and gave it ${h.moved.was}/100`}. It now describes the 1 km circle that holds the most of them.</p>` : '',
+      h.moved?.why ? `<p class="notice">Correction, ${monthName(h.moved.on)}: until then this page described a circle ${h.moved.why}. It now describes one inside ${esc(a.name)}.</p>`
+      : h.moved ? `<p class="notice">Correction, ${longDay(h.moved.on, cfg)}: until then this page described a circle ${away(h, cfg)} away that held ${h.before < 0.01 ? 'almost none' : `about ${Math.round(h.before * 100)}%`} of the residents${h.moved.was == null ? '' : `, and gave it ${h.moved.was}/100`}. It now describes the 1 km circle that holds the most of them.</p>` : '',
     ].filter(Boolean).map(x => `\n${x}`).join('');
 
     const nearbyRows = p.neighbors.map(nb =>
@@ -2148,7 +2186,7 @@ function renderCity(citySlug) {
   </div>
 </div>
 <p class="recency-chip">DATA THROUGH ${through.toUpperCase()}${windowPhrase(areaDays) ? ` · ${windowPhrase(areaDays).replace(/^the month$/, '1 month').replace(/^the /, '').toUpperCase()} OF DATA` : ''}</p>
-<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">Compare only within ${esc(cfg.name)}, where a typical ${cfg.areaWord} sits near ${median}. This counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per resident.${isBusy(citySlug, a.slug) ? ' Many people come here who do not live here, so a high count reflects crowds as well as risk.' : ''}${small}${unplaced(a)}</p>${homesNote}${gapNote}
+<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">Compare only within ${esc(cfg.name)}, where a typical ${cfg.areaWord} sits near ${median}. This counts ${cfg.whatReported ?? "what's reported"} in each square ${usDates(cfg) ? 'kilometer' : 'kilometre'}, not per resident.${otherTowns(a)}${isBusy(citySlug, a.slug) ? ' Many people come here who do not live here, so a high count reflects crowds as well as risk.' : ''}${small}${unplaced(a)}</p>${homesNote}${gapNote}
 
 ${p.mix ? `<p>${p.mix}</p>` : ''}
 ${p.when ? `<p>${p.when}</p>` : ''}
@@ -2208,8 +2246,9 @@ ${footer(cfg, through, citySlug, areaDays, patrol)}`;
 
     // Coordinates ride along now: the same array drives the type-ahead and the
     // map, so a city's whole geography is one payload and not two.
-    const idx = areas.map(a => ({
-      s: a.slug, n: a.name, b: a.borough, v: a.safetyScore, band: a.band,
+    // An area without a score is in both, with no number (v is left out).
+    const idx = [...areas, ...unscored].map(a => ({
+      s: a.slug, n: a.name, b: a.borough, ...(!a.noScore && { v: a.safetyScore, band: a.band }),
       la: +a.lat.toFixed(4), lo: +a.lng.toFixed(4),
     }));
     const html = `${head(title, desc, url, {
@@ -2252,14 +2291,16 @@ ${(() => {
     <span><i style="background:${bandColor.low}"></i>Low</span>
     <span><i style="background:${bandColor.moderate}"></i>Moderate</span>
     <span><i style="background:${bandColor.elevated}"></i>Elevated</span>
-    <span><i style="background:${bandColor.high}"></i>High</span>
+    <span><i style="background:${bandColor.high}"></i>High</span>${unscored.length ? `
+    <span><i style="background:#8A94A6"></i>No score</span>` : ''}
     <span class="hint">Tap a ${cfg.areaWord} for its full report</span>
   </div>
 </div>
 
 ${orderNote(areas)}
 
-${tables}
+${tables}${unscored.length ? `
+<p class="notice" id="no-score"><strong>No score:</strong> ${listed(unscored.map(a => `<a href="/safety/${citySlug}/${a.slug}/">${esc(a.name)}</a>`), 'and')}. There is too little to go by, which isn’t good news.</p>` : ''}
 
 ${cta(cfg.name)}
 
@@ -2296,7 +2337,7 @@ inp.addEventListener('input',()=>{
     // source is '/safety/', which is a real 200 page. Anything longer here gets
     // lifted verbatim by Googlebot and requested as-is.
     const href='/safety/'+CITY+'/'+a.s+'/';
-    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+a.v+'/100</span></a>';
+    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+(a.v==null?'no score':a.v+'/100')+'</span></a>';
     out.appendChild(li);
   });
   // A real place can lie outside this city's list. Nothing is sent until this
@@ -2347,9 +2388,9 @@ inp.addEventListener('input',()=>{
     if(a.la==null||a.lo==null) return;
     pts.push([a.la,a.lo]);
     var m=L.circleMarker([a.la,a.lo],{
-      radius:7,weight:1.5,color:'#0A0D12',fillColor:COL[a.band]||COL.moderate,fillOpacity:.95
+      radius:7,weight:1.5,color:'#0A0D12',fillColor:a.v==null?'#8A94A6':COL[a.band]||COL.moderate,fillOpacity:.95
     });
-    m.bindTooltip(a.n+' — '+a.v+'/100',{direction:'top',offset:[0,-8]});
+    m.bindTooltip(a.n+' — '+(a.v==null?'no score':a.v+'/100'),{direction:'top',offset:[0,-8]});
     // Leaflet 1.9 gives a tooltip'd path focus listeners, and Chrome then
     // makes it a tab stop: one unnamed stop per area, hundreds of them between
     // the search box and the tables. The dots are a pointer shortcut; the same
@@ -2616,7 +2657,7 @@ ${footer(cfg, through, citySlug, windowDays, patrol)}`;
   }));
 
   if (redraw.length) console.warn(`warn ${citySlug}: ${redraw.length} moved area(s) shown without streets until their map is fetched — ${redraw.join(', ')}`);
-  return { citySlug, cfg, count: areas.length, median, ranked, noBasemap, windowDays, districts, nightPage };
+  return { citySlug, cfg, count: areas.length, median, ranked, unscored, noBasemap, windowDays, districts, nightPage };
 }
 
 // Cities the Map scores that have no area pages, where the Map's own city list puts them.
@@ -2753,7 +2794,7 @@ ${rootFooter()}`;
       // the city, aimed at a distinct query, and it is the one that matches
       // what the app is actually for.
       ...(r.nightPage ? [{ loc: `${SITE}/safety/${r.citySlug}/night/`, pri: '0.8' }] : []),
-      ...r.ranked.map(a => ({ loc: `${SITE}/safety/${r.citySlug}/${a.slug}/`, pri: '0.7' })),
+      ...[...r.ranked, ...r.unscored].map(a => ({ loc: `${SITE}/safety/${r.citySlug}/${a.slug}/`, pri: '0.7' })),
     ].map(u => ({ ...u, mod: LASTMOD.get(u.loc) }))),
   ];
   const undated = urls.filter(u => !u.mod);
@@ -2766,6 +2807,14 @@ ${rootFooter()}`;
   if (!existsSync(join(ROOT, 'robots.txt')))
     writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   writeFileSync(join(ROOT, '.nojekyll'), '');
+}
+
+// A page that is online but was not written by this run keeps whatever score it had.
+for (const r of rendered) {
+  const dir = join(ROOT, 'safety', r.citySlug);
+  const left = ['', 'district'].flatMap(d => (existsSync(join(dir, d)) ? readdirSync(join(dir, d)) : []).map(f => join(d, f)))
+    .filter(f => existsSync(join(dir, f, 'index.html')) && !LASTMOD.has(`${SITE}/safety/${r.citySlug}/${f}/`));
+  if (left.length) console.warn(`::warning::${r.citySlug}: old page(s) still online with old figures, not rendered: ${left.join(', ')}`);
 }
 
 console.log(rendered.map(r => `${r.citySlug}: ${r.count} pages (median ${r.median})`).join(' · ') +

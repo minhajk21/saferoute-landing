@@ -37,7 +37,7 @@ test('the night page counts reports when every area has a count, and estimates w
   assert.match(real, /About 50% of San Francisco's reported incidents with a recorded time happen between 6pm and 6am, and 25% fall/);
   assert.match(real, /Counts, not per resident\. Reports with no recorded time are left out: under 1% here/);
   assert.doesNotMatch(real, /Every incident reported to the SFPD carries/, 'some have no time');
-  const one = text(render('sf', a => { if (a.slug !== 'mission') a.hourCounts = hours(a); })('night'));
+  const one = text(render('sf', a => { if (a.slug !== 'mission') a.hourCounts = hours(a); else delete a.hourCounts; })('night'));
   assert.match(one, /6pm–6am \(est\.\)/); assert.match(one, /≈/);
 });
 test('hour counts that don’t add up, or come without real times, are not used', () => {

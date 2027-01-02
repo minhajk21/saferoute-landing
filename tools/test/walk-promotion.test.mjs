@@ -105,7 +105,7 @@ test('built pages: nothing outside the table, and all of it or none of it', () =
     if (!existsSync(dir)) continue;
     const borough = new Map(gaz(city).map(a => [a.slug, a.borough]));
     const look = (rel, promoted) => {
-      if (!existsSync(join(ROOT, rel))) return;
+      if (!existsSync(join(ROOT, rel)) || /<title>[^<]*: No Safety Score — /.test(read(rel))) return;
       const n = menuless(read(rel)).split('/walk-preview/').length - 1;
       if (promoted) want.push(rel); else assert.equal(n, 0, `${rel} is outside the table`);
       if (n) { assert.equal(n, 1, rel); got.push(rel); }

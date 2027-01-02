@@ -197,7 +197,7 @@ test('every safety page names the period its counts cover', () => {
     const dir = join(ROOT, 'safety', city), data = join(ROOT, 'tools', 'data-cache', city);
     if (!existsSync(join(dir, 'index.html'))) continue;
     const districts = existsSync(join(dir, 'district')) ? readdirSync(join(dir, 'district')).map(d => join('district', d)) : [];
-    const own = [], isArea = a => existsSync(join(data, `${a}.json`));
+    const own = [], isArea = a => existsSync(join(data, `${a}.json`)) && !JSON.parse(readFileSync(join(data, `${a}.json`), 'utf8')).noScore;   // no figures, no period
     for (const a of [...readdirSync(dir).filter(isArea), 'night', ...districts, '']) {   // the areas first
       const p = join(dir, a, 'index.html');
       if (!existsSync(p)) continue;

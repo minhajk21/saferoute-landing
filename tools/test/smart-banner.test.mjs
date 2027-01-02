@@ -95,7 +95,8 @@ test('pages: every area page opens the app on its area; the hubs and the rest ca
     kinds[kind]++;
     // A hub is about a whole city or district: no one point's 1 km score
     // stands for it, so its banner names none.
-    if (kind !== 'area') { assert.equal(content, `app-id=${ID}`, rel); continue; }
+    // Nor for an area without a score: there is nothing to open the app on.
+    if (kind !== 'area' || /<title>[^<]*: No Safety Score — /.test(readFileSync(join(ROOT, rel), 'utf8'))) { assert.equal(content, `app-id=${ID}`, rel); continue; }
     const kv = parse(content);
     assert.equal(kv['app-id'], ID, rel);
     const u = new URL(kv['app-argument']);
