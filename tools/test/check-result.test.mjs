@@ -39,6 +39,8 @@ test('what a UK count leaves out is said when the server says so, and only then'
   assert.match(W.missingNote({ noSupplyPart: { name: 'Greater Manchester Police', share: 0.11 } }), /^ About 11% of this circle belongs to Greater Manchester Police, .* reports there are missing\.$/);
   assert.doesNotMatch(W.missingNote({ noSupplyPart: { name: '<img src=x>', share: 0.5 } }), /<img/);
   assert.equal(W.missingNote({ noSupplyPart: {} }), '');
+  assert.match(W.missingNote({ otherTowns: { share: 0.34 } }), /^ About 34% of this circle is outside the area the city’s data covers\./);
+  assert.equal(W.missingNote({ otherTowns: { share: 0.02 } }), '');
 });
 test('the kinds listed add up to the total, and always name robbery and sexual offences', () => {
   const kinds = [['other-theft', 900], ['drugs', 500], ['burglary', 400], ['vehicle-crime', 300], ['public-order', 200], ['shoplifting', 100], ['robbery', 9], ['sexual-offences', 4]];
@@ -62,7 +64,10 @@ test('New Orleans is calls everywhere, never reports or incidents', () => {
 });
 test('no data is never good news, and says whose figures are missing', () => {
   assert.match(W.uncoveredWhy({ policeForce: 'greater-manchester' }, { lat: 53.48, lng: -2.24 }), /The police force for this area, Greater Manchester, hasn’t published/);
-  assert.match(W.uncoveredWhy({}, { lat: 42.04, lng: -87.7 }), /Chicago figures .* stop at the city line/);
+  assert.match(W.uncoveredWhy({}, { lat: 42.04, lng: -87.7 }), /Chicago figures .* don’t reach here/);
+  assert.match(W.uncoveredWhy({ region: 'longbeach', policeForce: 'LBPD' }, { lat: 33.81, lng: -118.08 }), /^Too few reports are on record here to give a score\.$/, 'in the city, so it is not the police who publish nothing');
+  assert.match(W.uncoveredWhy({ region: 'neworleans', policeForce: 'NOPD' }, { lat: 30, lng: -90 }), /^Too few calls /);
+  assert.match(W.resultSentence({ covered: false, region: 'longbeach' }, 'El Dorado Lakes'), /too few reports here for a score\. That doesn’t mean it is safe/);
   assert.match(W.uncoveredWhy({}, { lat: 48.85, lng: 2.35 }), /26 US cities/);
   assert.match(W.resultSentence({ covered: false }, 'Evanston'), /doesn’t mean it is safe/);
   assert.match(W.resultSentence({ available: false }, 'Leeds'), /Couldn’t load/);

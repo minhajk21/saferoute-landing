@@ -3779,9 +3779,10 @@ function scaleNote(d){
 }
 // What the count leaves out, when the server says so.
 function missingNote(d){
-  const { noPosition: p, noSupplyPart: s } = d;
+  const { noPosition: p, noSupplyPart: s, otherTowns: t } = d;
   return (p ? ' Some reports here have no position and aren’t counted.' : '')
-    + (s?.name && s.share > 0 ? ` About ${Math.max(1, Math.round(s.share * 100))}% of this circle belongs to ${esc(s.name)}, which publishes almost no street-level figures, so reports there are missing.` : '');
+    + (s?.name && s.share > 0 ? ` About ${Math.max(1, Math.round(s.share * 100))}% of this circle belongs to ${esc(s.name)}, which publishes almost no street-level figures, so reports there are missing.` : '')
+    + (t?.share >= 0.05 ? ` About ${Math.round(t.share * 100)}% of this circle is outside the area the city’s data covers. What happens there isn’t counted, and the score goes by the rest.` : '');
 }
 // The five most common kinds, always robbery and sexual offences too, and the
 // rest as one line, so the list adds up to the total above it.
@@ -3805,14 +3806,18 @@ function todHtml(tod, calls){
 // No crime data here. Why, as far as the answer says, and that a gap in the
 // data is not good news. The police force's name comes from the answer itself,
 // so nothing typed here goes out of date.
+// A city's key in the answer means the place is in its area, with too few reports in the circle.
+const tooFew = d => !d.covered && d.region && d.region !== 'uk';
 function uncoveredWhy(d, at){
+  if(tooFew(d)) return `Too few ${isCalls(d) ? 'calls' : 'reports'} are on record here to give a score.`;
   if(d.policeForce) return `SafeRoute has no crime data here. The police force for this area, ${esc(d.noSupply?.name || forceName(d.policeForce))}, hasn’t published the street-level figures SafeRoute needs.`;
   const area = SRPlaces.AREAS[SRPlaces.areaOf(at)];
-  if(area) return `SafeRoute has no crime data here. Its ${esc(area[0])} figures come from the city’s own police and stop at the city line.`;
+  if(area) return `SafeRoute has no crime data here. Its ${esc(area[0])} figures come from the city’s own police and don’t reach here.`;
   return 'SafeRoute has no crime data here. It covers most of England, Wales and Northern Ireland, 26 US cities, Toronto, Vancouver and Mexico City.';
 }
 function resultSentence(d, name){
   if(d.available===false) return `Couldn’t load crime data for ${name}.`;
+  if(tooFew(d)) return `${name}: too few ${isCalls(d) ? 'calls' : 'reports'} here for a score. That doesn’t mean it is safe.`;
   if(!d.covered) return `${name}: no crime data here. That doesn’t mean it is safe.`;
   return `${name}: ${d.safetyScore} out of 100, ${BAND[bandOf(d.band)]}. ${fmt(d.totalIncidents)} ${isCalls(d) ? 'crime-related 911 calls' : 'incidents reported'} within 1 kilomet${d.region==='uk' ? 're' : 'er'}.`;
 }
@@ -3822,7 +3827,7 @@ function resultSentence(d, name){
 function uncoveredHtml(d, from){
   return `<p class="note">${uncoveredWhy(d, from)} <b>No data doesn’t mean it’s safe.</b> <a href="/transparency/">Where our data comes from</a></p>
       <div id="layersHere"></div>
-      ${d.policeForce ? `<a class="cta" href="${walkHref(from)}">Preview a walk here: time, sunset, lighting</a>` : ''}`;
+      ${(tooFew(d) ? WALK_REGIONS.includes(d.region) : d.policeForce) ? `<a class="cta" href="${walkHref(from)}">Preview a walk here: time, sunset, lighting</a>` : ''}`;
 }
 // Home values and schools can exist where crime data doesn't (Evanston, Oak
 // Park). Only offered once the maps' own files say there is something here.
