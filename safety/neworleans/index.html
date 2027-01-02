@@ -49,7 +49,7 @@
 <p class="notice">Citywide median index: <strong>56/100</strong>.</p>
 <p class="alsohere"><a href="/compare/#neworleans">Compare neighborhoods →</a></p>
 <p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/neworleans/night/">Is New Orleans safe at night? See which neighborhoods see the most crime-related 911 calls after dark →</a></p>
-<div class="citychips"><span>These pages use data to December 2026</span><span>covers 11 months</span><span>11 offense categories</span><span><a href="/transparency/">data transparency 96/100</a></span><span><a href="/tonight/#new-orleans" class="tonight">⏺ recent 911 calls, live</a></span></div>
+<div class="citychips"><span>These pages use data to December 2026</span><span>covers 11 months</span><span>11 offense categories</span><span><a href="/transparency/">data transparency 97/100</a></span><span><a href="/tonight/#new-orleans" class="tonight">⏺ recent 911 calls, live</a></span></div>
 
 <div class="mapwrap">
   <div id="citymap" role="region" aria-label="Map of New Orleans neighborhoods, coloured by safety index"></div>
@@ -84,7 +84,7 @@
 <p style="font-size:15.5px;color:var(--ink-2)">The points within 1 km of the center are added up per square kilometer and per 30 days, then turned into 0–100 on a scale set for New Orleans, so that a typical neighborhood lands near the middle.</p>
 </details>
 </div></main><footer class="site"><div class="wrap">
-<p><strong>Sources.</strong> Crime data: Orleans Parish Communication District 911 calls for service, filtered to crime call types, via <a href="https://datadriven.nola.gov/home/">City of New Orleans Open Data</a>, covering the 11 months to December 2026. Neighborhood boundaries: City of New Orleans Neighborhood Statistical Areas (GNOCDC). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute.</p>
+<p><strong>Sources.</strong> Crime data: Orleans Parish Communication District 911 calls for service, filtered to crime call types, via <a href="https://datadriven.nola.gov/home/">City of New Orleans Open Data</a>, covering the 11 months to December 2026. Neighborhood boundaries: City of New Orleans Neighborhood Statistical Areas (GNOCDC). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute. City outline © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Water: U.S. Census Bureau.</p>
 <p><strong>About this data.</strong> Figures are crime-related 911 calls police were <em>dispatched to</em> within 1&nbsp;km of each neighborhood&rsquo;s center — a dispatch means officers were sent, not that an offense was confirmed, and not every crime generates a call. Drug, weapon and public-order figures partly show where police patrol, not only where harm is done. Informational only: not a guarantee of safety, a prediction, or a judgment of any community.</p>
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/neworleans/">All New Orleans neighborhoods</a></li>
@@ -125,7 +125,7 @@ inp.addEventListener('input',()=>{
     // source is '/safety/', which is a real 200 page. Anything longer here gets
     // lifted verbatim by Googlebot and requested as-is.
     const href='/safety/'+CITY+'/'+a.s+'/';
-    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+a.v+'/100</span></a>';
+    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+(a.v==null?'no score':a.v+'/100')+'</span></a>';
     out.appendChild(li);
   });
   // A real place can lie outside this city's list. Nothing is sent until this
@@ -176,9 +176,9 @@ inp.addEventListener('input',()=>{
     if(a.la==null||a.lo==null) return;
     pts.push([a.la,a.lo]);
     var m=L.circleMarker([a.la,a.lo],{
-      radius:7,weight:1.5,color:'#0A0D12',fillColor:COL[a.band]||COL.moderate,fillOpacity:.95
+      radius:7,weight:1.5,color:'#0A0D12',fillColor:a.v==null?'#8A94A6':COL[a.band]||COL.moderate,fillOpacity:.95
     });
-    m.bindTooltip(a.n+' — '+a.v+'/100',{direction:'top',offset:[0,-8]});
+    m.bindTooltip(a.n+' — '+(a.v==null?'no score':a.v+'/100'),{direction:'top',offset:[0,-8]});
     // Leaflet 1.9 gives a tooltip'd path focus listeners, and Chrome then
     // makes it a tab stop: one unnamed stop per area, hundreds of them between
     // the search box and the tables. The dots are a pointer shortcut; the same

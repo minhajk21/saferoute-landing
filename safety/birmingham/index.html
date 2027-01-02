@@ -125,7 +125,7 @@ inp.addEventListener('input',()=>{
     // source is '/safety/', which is a real 200 page. Anything longer here gets
     // lifted verbatim by Googlebot and requested as-is.
     const href='/safety/'+CITY+'/'+a.s+'/';
-    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+a.v+'/100</span></a>';
+    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+(a.v==null?'no score':a.v+'/100')+'</span></a>';
     out.appendChild(li);
   });
   // A real place can lie outside this city's list. Nothing is sent until this
@@ -176,9 +176,9 @@ inp.addEventListener('input',()=>{
     if(a.la==null||a.lo==null) return;
     pts.push([a.la,a.lo]);
     var m=L.circleMarker([a.la,a.lo],{
-      radius:7,weight:1.5,color:'#0A0D12',fillColor:COL[a.band]||COL.moderate,fillOpacity:.95
+      radius:7,weight:1.5,color:'#0A0D12',fillColor:a.v==null?'#8A94A6':COL[a.band]||COL.moderate,fillOpacity:.95
     });
-    m.bindTooltip(a.n+' — '+a.v+'/100',{direction:'top',offset:[0,-8]});
+    m.bindTooltip(a.n+' — '+(a.v==null?'no score':a.v+'/100'),{direction:'top',offset:[0,-8]});
     // Leaflet 1.9 gives a tooltip'd path focus listeners, and Chrome then
     // makes it a tab stop: one unnamed stop per area, hundreds of them between
     // the search box and the tables. The dots are a pointer shortcut; the same

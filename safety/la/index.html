@@ -50,7 +50,7 @@
 <p class="alsohere"><a href="/compare/#la">Compare neighborhoods →</a></p>
 <p style="margin:14px 0 4px;font-size:15.5px"><a href="/safety/la/night/">Is Los Angeles safe at night? See which neighborhoods see the most reported crime after dark →</a></p>
 <p class="notice"><a href="/walk-preview/">Preview a walk at night in Los Angeles →</a> See how many reports near the walk are recorded in the evening and late at night, and the street lights on record. Many streets have no lighting record.</p>
-<div class="citychips"><span>These pages use data to November 2026</span><span>covers 27–32 months, by neighborhood</span><span>13 offense categories</span><span><a href="/transparency/">data transparency 95/100</a></span></div>
+<div class="citychips"><span>These pages use data to November 2026</span><span>covers 27–32 months, by neighborhood</span><span>13 offense categories</span><span><a href="/transparency/">data transparency 96/100</a></span></div>
 
 <div class="mapwrap">
   <div id="citymap" role="region" aria-label="Map of Los Angeles neighborhoods, coloured by safety index"></div>
@@ -85,7 +85,7 @@
 <p style="font-size:15.5px;color:var(--ink-2)">In Los Angeles a few types count for more when the police record marks the offense as more serious. The points within 1 km of the center are added up per square kilometer and per 30 days, then turned into 0–100 on a scale set for Los Angeles, so that a typical neighborhood lands near the middle. “Other” is whatever fits none of the other types.</p>
 </details>
 </div></main><footer class="site"><div class="wrap">
-<p><strong>Sources.</strong> Crime data: LAPD crime incidents via <a href="https://data.lacity.org/">Los Angeles Open Data</a>, covering the 27–32 months to November 2026. Neighborhood boundaries: City of Los Angeles Neighborhood Councils (EmpowerLA), all 99. Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute.</p>
+<p><strong>Sources.</strong> Crime data: LAPD crime incidents via <a href="https://data.lacity.org/">Los Angeles Open Data</a>, covering the 27–32 months to November 2026. Neighborhood boundaries: City of Los Angeles Neighborhood Councils (EmpowerLA), all 99. Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute. City outline © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Water and military bases: U.S. Census Bureau.</p>
 <p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police within 1&nbsp;km of each neighborhood's center — reporting practices vary and not all crime is reported. Drug, weapon and public-order figures partly show where police patrol, not only where harm is done. Informational only: not a guarantee of safety, a prediction, or a judgment of any community.</p>
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/la/">All Los Angeles neighborhoods</a></li>
@@ -126,7 +126,7 @@ inp.addEventListener('input',()=>{
     // source is '/safety/', which is a real 200 page. Anything longer here gets
     // lifted verbatim by Googlebot and requested as-is.
     const href='/safety/'+CITY+'/'+a.s+'/';
-    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+a.v+'/100</span></a>';
+    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+(a.v==null?'no score':a.v+'/100')+'</span></a>';
     out.appendChild(li);
   });
   // A real place can lie outside this city's list. Nothing is sent until this
@@ -177,9 +177,9 @@ inp.addEventListener('input',()=>{
     if(a.la==null||a.lo==null) return;
     pts.push([a.la,a.lo]);
     var m=L.circleMarker([a.la,a.lo],{
-      radius:7,weight:1.5,color:'#0A0D12',fillColor:COL[a.band]||COL.moderate,fillOpacity:.95
+      radius:7,weight:1.5,color:'#0A0D12',fillColor:a.v==null?'#8A94A6':COL[a.band]||COL.moderate,fillOpacity:.95
     });
-    m.bindTooltip(a.n+' — '+a.v+'/100',{direction:'top',offset:[0,-8]});
+    m.bindTooltip(a.n+' — '+(a.v==null?'no score':a.v+'/100'),{direction:'top',offset:[0,-8]});
     // Leaflet 1.9 gives a tooltip'd path focus listeners, and Chrome then
     // makes it a tab stop: one unnamed stop per area, hundreds of them between
     // the search box and the tables. The dots are a pointer shortcut; the same

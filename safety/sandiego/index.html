@@ -49,7 +49,7 @@
 <p class="notice">Citywide median index: <strong>48/100</strong>.</p>
 <p class="alsohere"><a href="/compare/#sandiego">Compare communities →</a></p>
 
-<div class="citychips"><span>These pages use data to December 2026</span><span>covers 10 months</span><span>11 offense categories</span><span><a href="/transparency/">data transparency 75/100</a></span></div>
+<div class="citychips"><span>These pages use data to December 2026</span><span>covers 10 months</span><span>11 offense categories</span><span><a href="/transparency/">data transparency 76/100</a></span></div>
 
 <div class="mapwrap">
   <div id="citymap" role="region" aria-label="Map of San Diego communities, coloured by safety index"></div>
@@ -75,7 +75,7 @@
 
 <h2>Methodology</h2>
 <p style="font-size:15.5px;color:var(--ink-2)">Compare communities <strong>within San Diego</strong> only. Each police force publishes a different set of offenses over a different period.</p>
-<details><summary>How the index is made</summary><p>Each incident reported to the San Diego Police Department (via City of San Diego Open Data) is weighted by severity — violence counts for more than shoplifting. For every community we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are SANDAG's Community Plan Areas — the areas San Diegans actually name. Eight of the city's 61 are excluded: six are not neighbourhoods (five reserve areas that say so in their own name, plus military facilities), and two — East Elliott and San Pasqual — are undeveloped backcountry where no incidents are reported at all, which would otherwise publish a perfect score built on an absence of data rather than on safety. The dataset records the date an incident occurred but not the time, so time-of-day patterns are not shown. Pages regenerate as new data is published.</p></details>
+<details><summary>How the index is made</summary><p>Each incident reported to the San Diego Police Department (via City of San Diego Open Data) is weighted by severity — violence counts for more than shoplifting. For every community we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0–100 index, higher&nbsp;=&nbsp;safer. Boundaries are SANDAG's Community Plan Areas — the areas San Diegans actually name. Eight of the city's 61 are excluded: six are not neighbourhoods (five reserve areas that say so in their own name, plus military facilities), and two have no score. East Elliott is undeveloped backcountry with no incidents on record, and no reports isn’t the same as no crime. San Pasqual is almost all outside the area the data covers. The dataset records the date an incident occurred but not the time, so time-of-day patterns are not shown. Pages regenerate as new data is published.</p></details>
 <h3 id="how-the-score-works" style="scroll-margin-top:84px">How the score works</h3>
 <p style="font-size:15.5px;color:var(--ink-2)">Serious crimes count for more.</p>
 <details><summary>Points for each type of crime</summary>
@@ -84,7 +84,7 @@
 <p style="font-size:15.5px;color:var(--ink-2)">The points within 1 km of the center are added up per square kilometer and per 30 days, then turned into 0–100 on a scale set for San Diego, so that a typical community lands near the middle. “Other” is whatever fits none of the other types. The police data used here has very few sexual offenses. That does not mean there were few.</p>
 </details>
 </div></main><footer class="site"><div class="wrap">
-<p><strong>Sources.</strong> Crime data: San Diego Police Department incident records via <a href="https://data.sandiego.gov/">City of San Diego Open Data</a>, covering the 10 months to December 2026. Community boundaries: SANDAG / City of San Diego Community Plan Areas. Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute.</p>
+<p><strong>Sources.</strong> Crime data: San Diego Police Department incident records via <a href="https://data.sandiego.gov/">City of San Diego Open Data</a>, covering the 10 months to December 2026. Community boundaries: SANDAG / City of San Diego Community Plan Areas. Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute. City outline © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Water and military bases: U.S. Census Bureau.</p>
 <p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police within 1&nbsp;km of each community's center — reporting practices vary and not all crime is reported. Drug, weapon and public-order figures partly show where police patrol, not only where harm is done. Informational only: not a guarantee of safety, a prediction, or a judgment of any community.</p>
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/sandiego/">All San Diego communities</a></li>
@@ -125,7 +125,7 @@ inp.addEventListener('input',()=>{
     // source is '/safety/', which is a real 200 page. Anything longer here gets
     // lifted verbatim by Googlebot and requested as-is.
     const href='/safety/'+CITY+'/'+a.s+'/';
-    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+a.v+'/100</span></a>';
+    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+(a.v==null?'no score':a.v+'/100')+'</span></a>';
     out.appendChild(li);
   });
   // A real place can lie outside this city's list. Nothing is sent until this
@@ -176,9 +176,9 @@ inp.addEventListener('input',()=>{
     if(a.la==null||a.lo==null) return;
     pts.push([a.la,a.lo]);
     var m=L.circleMarker([a.la,a.lo],{
-      radius:7,weight:1.5,color:'#0A0D12',fillColor:COL[a.band]||COL.moderate,fillOpacity:.95
+      radius:7,weight:1.5,color:'#0A0D12',fillColor:a.v==null?'#8A94A6':COL[a.band]||COL.moderate,fillOpacity:.95
     });
-    m.bindTooltip(a.n+' — '+a.v+'/100',{direction:'top',offset:[0,-8]});
+    m.bindTooltip(a.n+' — '+(a.v==null?'no score':a.v+'/100'),{direction:'top',offset:[0,-8]});
     // Leaflet 1.9 gives a tooltip'd path focus listeners, and Chrome then
     // makes it a tab stop: one unnamed stop per area, hundreds of them between
     // the search box and the tables. The dots are a pointer shortcut; the same

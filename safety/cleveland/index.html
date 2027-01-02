@@ -85,7 +85,7 @@
 <p style="font-size:15.5px;color:var(--ink-2)">The points within 1 km of the center are added up per square kilometer and per 30 days, then turned into 0–100 on a scale set for Cleveland, so that a typical neighborhood lands near the middle. “Other” is whatever fits none of the other types, many of them records the city publishes with no type.</p>
 </details>
 </div></main><footer class="site"><div class="wrap">
-<p><strong>Sources.</strong> Crime data: Cleveland Division of Police crime incidents via the <a href="https://data.clevelandohio.gov/">City of Cleveland</a> open data, covering the 10 months to December 2026. Neighborhood boundaries: City of Cleveland Statistical Planning Areas (34). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute.</p>
+<p><strong>Sources.</strong> Crime data: Cleveland Division of Police crime incidents via the <a href="https://data.clevelandohio.gov/">City of Cleveland</a> open data, covering the 10 months to December 2026. Neighborhood boundaries: City of Cleveland Statistical Planning Areas (34). Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Analysis © SafeRoute. City outline © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Water: U.S. Census Bureau.</p>
 <p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police within 1&nbsp;km of each neighborhood's center — reporting practices vary and not all crime is reported. Drug, weapon and public-order figures partly show where police patrol, not only where harm is done. Informational only: not a guarantee of safety, a prediction, or a judgment of any community.</p>
 <nav class="footlinks" aria-label="Footer"><ul>
 <li><a href="/safety/cleveland/">All Cleveland neighborhoods</a></li>
@@ -126,7 +126,7 @@ inp.addEventListener('input',()=>{
     // source is '/safety/', which is a real 200 page. Anything longer here gets
     // lifted verbatim by Googlebot and requested as-is.
     const href='/safety/'+CITY+'/'+a.s+'/';
-    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+a.v+'/100</span></a>';
+    li.innerHTML='<a href="'+href+'"><span>'+a.n+' <small style="color:var(--ink-3)">'+a.b+'</small></span><span class="s">'+(a.v==null?'no score':a.v+'/100')+'</span></a>';
     out.appendChild(li);
   });
   // A real place can lie outside this city's list. Nothing is sent until this
@@ -177,9 +177,9 @@ inp.addEventListener('input',()=>{
     if(a.la==null||a.lo==null) return;
     pts.push([a.la,a.lo]);
     var m=L.circleMarker([a.la,a.lo],{
-      radius:7,weight:1.5,color:'#0A0D12',fillColor:COL[a.band]||COL.moderate,fillOpacity:.95
+      radius:7,weight:1.5,color:'#0A0D12',fillColor:a.v==null?'#8A94A6':COL[a.band]||COL.moderate,fillOpacity:.95
     });
-    m.bindTooltip(a.n+' — '+a.v+'/100',{direction:'top',offset:[0,-8]});
+    m.bindTooltip(a.n+' — '+(a.v==null?'no score':a.v+'/100'),{direction:'top',offset:[0,-8]});
     // Leaflet 1.9 gives a tooltip'd path focus listeners, and Chrome then
     // makes it a tab stop: one unnamed stop per area, hundreds of them between
     // the search box and the tables. The dots are a pointer shortcut; the same
