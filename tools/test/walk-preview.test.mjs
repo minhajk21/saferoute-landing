@@ -16,7 +16,7 @@ import { SCENARIOS, answerFor, placeOf, startOf, walkAnswer } from '../dev/mock-
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 // The map token's line is taken out, so no failure can print it.
-const PAGE = read('walk-preview/index.html').replace(/^const MB_TOKEN =.*$/m, 'const MB_TOKEN = 0;'), LOGIC = read('walk-preview/walk.js');
+const PAGE = read('walk-preview/index.html'), LOGIC = read('walk-preview/walk.js');
 const SCRIPT = PAGE.slice(PAGE.indexOf('<script type="module">'));
 
 // What a reader sees: tags out, entities back, blocks on their own lines.
@@ -535,25 +535,21 @@ test('drawing: no green, no red, and no record never darker than mapped unlit', 
 
 // ── what the page loads ──
 test('no visit counter, nothing kept in the browser, no script from elsewhere', () => {
-  for (const [name, text] of [['index.html', PAGE], ['walk.js', LOGIC]]) {
+  for (const [name, text] of [['index.html', PAGE], ['walk.js', LOGIC], ['basemap.js', read('assets/basemap.js')]]) {
     assert.doesNotMatch(text, /analytics|cloudflareinsights|beacon|localStorage|sessionStorage|indexedDB|document\.cookie|serviceWorker/i, name);
   }
   const srcs = [...PAGE.matchAll(/<(?:script|img|iframe)[^>]*\ssrc="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(srcs, ['/assets/vendor/leaflet-1.9.4/leaflet.js', `/assets/places.js?v=${stamp('assets/places.js')}`]);
+  assert.deepEqual(srcs, ['/assets/vendor/leaflet-1.9.4/leaflet.js', `/assets/basemap.js?v=${stamp('assets/basemap.js')}`, `/assets/places.js?v=${stamp('assets/places.js')}`]);
   const sheets = [...PAGE.matchAll(/<link[^>]*rel="stylesheet"[^>]*>|<link[^>]*leaflet\.css[^>]*>/g)].map(m => /href="([^"]+)"/.exec(m[0])[1]);
   for (const h of sheets) assert.match(h, /^\/assets\//);
-  assert.deepEqual([...new Set([...SCRIPT.matchAll(/https:\/\/([a-z.-]+)/g)].map(m => m[1]))].sort(), ['api.mapbox.com', 'apps.mapbox.com', 'www.mapbox.com', 'www.openstreetmap.org'].sort());
+  assert.deepEqual([...SCRIPT.matchAll(/https:\/\/([a-z.-]+)/g)].map(m => m[1]), [], 'the street map is assets/basemap.js (basemap.test.mjs)');
 });
 const stamp = f => createHash('sha256').update(read(f)).digest('hex').slice(0, 8);
 test('the page asks for walk.js by its own hash', () => {
   const want = createHash('sha256').update(LOGIC).digest('hex').slice(0, 8);
   assert.equal(/walk\.js\?v=([0-9a-f]+)/.exec(PAGE)?.[1], want, 'walk.js changed: run node tools/dev/stamp.mjs');
 });
-test('the map token and the app link', () => {
-  const line = html => html.split('\n').find(l => l.startsWith('const MB_TOKEN ='));
-  // Compared without ever printing either.
-  const mine = line(read('walk-preview/index.html'));
-  assert.ok(mine && mine === line(read('check/index.html')), 'the Mapbox token line differs from /check/');
+test('the app link', () => {
   const links = PAGE.match(/href="https:\/\/apps\.apple\.com[^"]*"/g);
   assert.ok(links.length > 0);
   for (const l of links) assert.equal(l, 'href="https://apps.apple.com/app/apple-store/id6768244297?pt=128877797&ct=web-walk&mt=8"');

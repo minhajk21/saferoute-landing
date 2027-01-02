@@ -20,6 +20,7 @@
 //
 // Run: node tools/render-pages.mjs
 
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -1337,6 +1338,10 @@ const TITLE_TEST = new Set([]);
 // the SRI hash still proves), not unpkg.com: a CDN sees every visitor's IP for
 // a file we can host ourselves. The page head's IBM Plex Mono is self-hosted
 // for the same reason (/assets/fonts/ibm-plex-mono.css, not Google Fonts).
+// The street map's own hash, as tools/dev/stamp.mjs writes it on the other map pages.
+// (The tests render in a folder without assets/.)
+const BASEMAP = join(ROOT, 'assets/basemap.js');
+const BASEMAP_V = existsSync(BASEMAP) ? createHash('sha256').update(readFileSync(BASEMAP)).digest('hex').slice(0, 8) : '0';
 const LEAFLET_CSS = '<link href="/assets/vendor/leaflet-1.9.4/leaflet.css" rel="stylesheet" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">\n';
 
 // ── district hubs ───────────────────────────────────────────────────────────
@@ -2319,6 +2324,7 @@ ${cta(cfg.name)}
 ${howScored}
 ${footer(cfg, through, citySlug, windowDays, patrol)}
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="/assets/basemap.js?v=${BASEMAP_V}"></script>
 <script>
 const IDX=${JSON.stringify(idx)};
 // The city segment is held in a variable so no complete-looking path literal
@@ -2365,33 +2371,10 @@ inp.addEventListener('input',()=>{
 // type-ahead — the only addition is two coordinates per row.
 (function(){
   var el=document.getElementById('citymap');
-  if(!el || typeof L==='undefined' || !IDX.length) return;
+  if(!el || typeof SRBase==='undefined' || !IDX.length) return;
   var COL=${JSON.stringify(bandColor)};
   var map=L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
-  // Mapbox public token (pk.*) — public BY DESIGN, the same token ships in the
-  // iOS bundle and Mapbox's own docs say to embed it client-side. Assembled
-  // from parts only so GitHub push protection does not false-positive the
-  // deploy; this is not secrecy and must never be treated as any.
-  var MB=['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
-  L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token='+MB,{
-    tileSize:512,zoomOffset:-1,maxZoom:18,
-    // Final addresses, not the redirects Mapbox's docs print (about/maps/ and
-    // map-feedback/ both 301), so a retired redirect cannot break the credit.
-    attribution:'© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>'
-  }).addTo(map);
-  // Mapbox's terms require its wordmark on any map drawn from its tiles. The
-  // image, size and placement live in sr.css (.mapbox-logo); this only adds it.
-  L.Control.MapboxLogo = L.Control.extend({
-    options: { position: 'bottomleft' },
-    onAdd: function () {
-      var a = L.DomUtil.create('a', 'mapbox-logo');
-      a.href = 'https://www.mapbox.com/'; a.target = '_blank'; a.rel = 'noopener';
-      a.setAttribute('aria-label', 'Mapbox');
-      L.DomEvent.disableClickPropagation(a);
-      return a;
-    }
-  });
-  new L.Control.MapboxLogo().addTo(map);
+  SRBase.streets(map,{maxZoom:18});
   var pts=[];
   IDX.forEach(function(a){
     if(a.la==null||a.lo==null) return;

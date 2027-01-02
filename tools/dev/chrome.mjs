@@ -96,7 +96,7 @@ export async function browser({ root = ROOT } = {}) {
         if (u.origin === base && !u.pathname.startsWith('/public/')) return await go();
         if (u.hostname === 'api.mapbox.com') {
           p.tiles.push(u.pathname);
-          return await (tiles === 'real' ? go() : answer(200, 'image/png', PIXEL));
+          return await (tiles === 'real' ? go() : tiles === 'fail' ? answer(500, 'text/plain', '') : answer(200, 'image/png', PIXEL));
         }
         if (u.pathname.startsWith('/public/')) {
           p.requests.push(u.pathname + u.search);

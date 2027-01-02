@@ -845,6 +845,7 @@
 </main>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="/assets/basemap.js?v=ed1e2332"></script>
 <script src="/assets/places.js?v=d072abbe"></script>
 <script>
 const API = 'https://saferoute-backend-w5yf.onrender.com';
@@ -1045,7 +1046,7 @@ function camSlot(){
 // Day is 6 a.m. to 6 p.m., evening to midnight, night to 6 a.m.
 const TOD3 = ["Day","Evening","Night"];
 
-// Leaflet + Mapbox dark-v11 raster tiles: no WebGL (works on every browser,
+// Leaflet + Mapbox dark-v11 images (assets/basemap.js): no WebGL (every browser,
 // including ones with WebGL disabled). CARTO's keyless basemaps started
 // watermarking every tile "API KEY REQUIRED" in Aug 2026 — enforcement, not
 // an outage — so the basemap moved to Mapbox, whose public token the iOS app
@@ -2313,7 +2314,7 @@ let prLabelLayer = null;
 const PR_LABELS_OK = 'userAgentData' in navigator;
 function prLabels(on) {
   if (!PR_LABELS_OK) return;
-  if (on && !prLabelLayer) prLabelLayer = L.tileLayer(MB_URL, { ...MB_OPTS, pane: 'prlabels' });
+  if (on && !prLabelLayer) prLabelLayer = SRBase.labels({ pane: 'prlabels' });
   if (!prLabelLayer) return;
   if (on && !map.hasLayer(prLabelLayer)) prLabelLayer.addTo(map);
   else if (!on && map.hasLayer(prLabelLayer)) map.removeLayer(prLabelLayer);
@@ -3083,21 +3084,9 @@ function syncStatus(){
 }
 function showUpdating(on){ areaBusy = on; syncStatus(); }
 const TILES_LOADING = 'Loading the street map\u2026', TILES_FAILED = 'Some of the street map didn\u2019t load.';
-// Mapbox public token (pk.*) — public BY DESIGN: the same token ships inside
-// the iOS app bundle, and Mapbox's own docs say to embed it client-side. It is
-// assembled from parts only so GitHub push protection stops false-positive
-// blocking the deploy; this is not secrecy and must never be treated as any.
-const MB_TOKEN = ['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
-// URL and options are named because the home-values layer draws the same
-// tiles a second time for their labels (prLabels).
-const MB_URL = 'https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token=' + MB_TOKEN;
-const MB_OPTS = { tileSize:512, zoomOffset:-1, maxZoom:19 };
-const streets = L.tileLayer(MB_URL, {
-  ...MB_OPTS,
-  // Final addresses, as on /tonight/ and the hub maps: the about/maps/ and
-  // map-feedback/ forms Mapbox's docs print both 301.
-  attribution:'© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>',
-}).addTo(map);
+// An opening view the page is about to leave is not drawn: ?schools and ?prices
+// move to the visitor's region, and a search handed over goes to its place.
+const streets = SRBase.streets(map, { hold: !START_AT && (IS_SCHOOLS || IS_PRICES || /^#q=./.test(location.hash) || /[?&]q=./.test(location.search)) ? 1500 : 0 });
 // Said only when it takes a moment (0.7 s), so an ordinary pan shows nothing.
 (() => {
   let tmr = 0, failed = false;
@@ -3106,19 +3095,6 @@ const streets = L.tileLayer(MB_URL, {
   streets.on('loading', start).on('tileerror', () => { failed = true; }).on('load', done);
   if (streets.isLoading()) start();
 })();
-// Mapbox's terms require its wordmark on any map drawn from its tiles. The
-// image, size and placement live in sr.css (.mapbox-logo); this only adds it.
-L.Control.MapboxLogo = L.Control.extend({
-  options: { position: 'bottomleft' },
-  onAdd: function () {
-    var a = L.DomUtil.create('a', 'mapbox-logo');
-    a.href = 'https://www.mapbox.com/'; a.target = '_blank'; a.rel = 'noopener';
-    a.setAttribute('aria-label', 'Mapbox');
-    L.DomEvent.disableClickPropagation(a);
-    return a;
-  }
-});
-new L.Control.MapboxLogo().addTo(map);
 // Leaflet measures the container on init; inside a grid that's still resolving,
 // invalidateSize once layout settles fixes a clipped/greyed map.
 if(window.ResizeObserver){ new ResizeObserver(()=>{ map.invalidateSize(); fitMapOverlays(); }).observe(document.getElementById('map')); }

@@ -17,7 +17,7 @@ import { SCENARIOS, answerFor, placeOf, startOf } from '../dev/mock-walk-api.mjs
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // The map token's line is taken out, so no failure can print it.
-const read = p => readFileSync(join(ROOT, p), 'utf8').replace(/^const MB_TOKEN =.*$/m, 'const MB_TOKEN = 0;');
+const read = p => readFileSync(join(ROOT, p), 'utf8');
 const EN_PAGE = read('walk-preview/index.html'), PAGE = read(ES);
 const plain = html => html.replace(/<\/(p|h3|li|legend|label|section|summary)>/g, '\n').replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\n+/g, '\n').trim();
 after(() => W.speak('en'));

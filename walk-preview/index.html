@@ -250,6 +250,7 @@
 </template>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="/assets/basemap.js?v=ed1e2332"></script>
 <script src="/assets/places.js?v=d072abbe"></script>
 <script type="module">
 // ?v is a hash of walk.js, so a page cached just before a release never runs
@@ -290,13 +291,8 @@ const START = /^Europe\//.test(HERE) ? 'gb'
   : /^America\/(Mexico_City|Monterrey|Merida|Cancun|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/.test(HERE) ? 'mx'
   : /^(America|US|Canada)\//.test(HERE) ? 'us' : 'both';
 map.fitBounds(VIEWS[START], { padding: [16, 16] });
-// Mapbox's public token, the same line as /check/'s (public by design; split
-// only so push protection doesn't stop the deploy). A test keeps them the same.
-const MB_TOKEN = ['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
-const streets = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token=' + MB_TOKEN, {
-  tileSize: 512, zoomOffset: -1, maxZoom: 19,
-  attribution: '© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>',
-}).addTo(map);
+// With a start handed over from /check/, the map goes there before it draws.
+const streets = SRBase.streets(map, { hold: handed ? 1500 : 0 });
 // On a slow phone the walk is drawn before the streets under it: say so.
 {
   let timer = 0, failed = false;
@@ -306,16 +302,6 @@ const streets = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/ti
     .on('load', () => { clearTimeout(timer); line(failed ? T.mapPart : ''); });
   if (streets.isLoading()) start();
 }
-const Logo = L.Control.extend({
-  options: { position: 'bottomleft' },
-  onAdd() {
-    const a = L.DomUtil.create('a', 'mapbox-logo');
-    a.href = 'https://www.mapbox.com/'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Mapbox');
-    L.DomEvent.disableClickPropagation(a);
-    return a;
-  },
-});
-new Logo().addTo(map);
 if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('map'));
 const pins = L.layerGroup().addTo(map), lines = L.layerGroup().addTo(map);
 

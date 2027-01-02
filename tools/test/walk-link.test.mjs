@@ -13,10 +13,8 @@ import { answerFor, placeOf, startOf } from '../dev/mock-walk-api.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = p => readFileSync(join(ROOT, p), 'utf8');
-// The map token's line is compared as a hash, so no failure can print it.
-const TOKEN = /^const MB_TOKEN =.*$/m, sha = s => createHash('sha256').update(s).digest('hex');
-const RAW = { w: read('w/index.html'), planner: read('walk-preview/index.html') };
-const PAGE = RAW.w.replace(TOKEN, ''), PLANNER = RAW.planner.replace(TOKEN, '');
+const sha = s => createHash('sha256').update(s).digest('hex');
+const PAGE = read('w/index.html'), PLANNER = read('walk-preview/index.html');
 const cut = (s, from, to) => { const i = s.indexOf(from), j = s.indexOf(to, i); assert.ok(i >= 0 && j > i, from); return s.slice(i, j).trim(); };
 const LINK = '#v=1&from=41.881,-87.633&to=41.890,-87.624';
 
@@ -62,10 +60,9 @@ test('it says what the link and the press give away, and that the route may diff
   assert.doesNotMatch(cut(PAGE, '<div id="ask"', '</div>'), /\bgrid\b|shown only to/);
   assert.match(PAGE, /sends both ends, to about 100 m, to SafeRoute\. We ask Mapbox for the walk and, in some places, the police or city data source for reports around it\. Map images come from Mapbox\./);
 });
-test('the walk is drawn as on the planner: the same code, rules, map and token', () => {
-  for (const [from, to] of [['function paintDetail() {', 'function showWalks(a) {'], ['const streets = L.tileLayer(', 'new Logo().addTo(map);'], ["let choice = 'now';", '// ── results ──']])
+test('the walk is drawn as on the planner: the same code, rules and map', () => {
+  for (const [from, to] of [['function paintDetail() {', 'function showWalks(a) {'], ['// On a slow phone the walk is drawn', 'if (streets.isLoading()) start();'], ["let choice = 'now';", '// ── results ──']])
     assert.equal(cut(PAGE, from, to), cut(PLANNER, from, to), from);
-  assert.equal(sha(RAW.w.match(TOKEN)[0]), sha(RAW.planner.match(TOKEN)[0]));
   const rules = cut(PAGE, ':root{--maxw', '/* Only on this page.').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('.go:focus-visible'));
   const have = new Set(PLANNER.split('\n').map(l => l.trim()));
   assert.deepEqual(rules.filter(l => !have.has(l)), []);

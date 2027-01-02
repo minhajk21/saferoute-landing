@@ -189,6 +189,7 @@
 </main>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="/assets/basemap.js?v=ed1e2332"></script>
 <script src="/assets/places.js?v=d072abbe"></script>
 <script type="module">
 // ?v is a hash of each file (tools/dev/stamp.mjs).
@@ -244,12 +245,7 @@ let streetsOn = false;
 function addStreets() {
   if (streetsOn) return;
   streetsOn = true;
-  // Mapbox's public token, the same line as /check/'s (public by design).
-const MB_TOKEN = ['pk.eyJ1IjoibWluaGFqazIxIiwiYSI','6ImNtdGJjc2IzYjA5ZDUyeXE2bW1ma','nA3NnkifQ.E1GM4huWJAv7fWwjKir4BA'].join('');
-const streets = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}{r}?access_token=' + MB_TOKEN, {
-  tileSize: 512, zoomOffset: -1, maxZoom: 19,
-  attribution: '© <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/">Improve this map</a>',
-}).addTo(map);
+const streets = SRBase.streets(map);
 // On a slow phone the walk is drawn before the streets under it: say so.
 {
   let timer = 0, failed = false;
@@ -259,16 +255,6 @@ const streets = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/dark-v11/ti
     .on('load', () => { clearTimeout(timer); line(failed ? T.mapPart : ''); });
   if (streets.isLoading()) start();
 }
-const Logo = L.Control.extend({
-  options: { position: 'bottomleft' },
-  onAdd() {
-    const a = L.DomUtil.create('a', 'mapbox-logo');
-    a.href = 'https://www.mapbox.com/'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Mapbox');
-    L.DomEvent.disableClickPropagation(a);
-    return a;
-  },
-});
-new Logo().addTo(map);
 }
 function drawPins() {
   pins.clearLayers();
