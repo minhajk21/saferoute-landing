@@ -3,7 +3,7 @@
  "citySlug": "new-york",
  "country": "US",
  "source": "NYC Open Data — 2020 Neighborhood Tabulation Areas (9nt8-h7nd), residential (ntatype 0)",
- "generatedAt": "2026-12-03",
+ "generatedAt": "2027-01-02",
  "areas": [
   {
    "name": "Allerton",
@@ -1676,7 +1676,7 @@
    "borough": "Manhattan",
    "nta": "MN0501",
    "lat": 40.744042,
-   "lng": -73.989752,
+   "lng": -73.989751,
    "neighbors": [
     "gramercy",
     "chelsea-hudson-yards",
@@ -2275,8 +2275,8 @@
    "slug": "sheepshead-bay-manhattan-beach-gerritsen-beach",
    "borough": "Brooklyn",
    "nta": "BK1503",
-   "lat": 40.588299,
-   "lng": -73.941504,
+   "lat": 40.588298,
+   "lng": -73.941503,
    "neighbors": [
     "brighton-beach",
     "madison",
@@ -2350,8 +2350,8 @@
    "slug": "south-ozone-park",
    "borough": "Queens",
    "nta": "QN1001",
-   "lat": 40.676199,
-   "lng": -73.81952,
+   "lat": 40.676201,
+   "lng": -73.819521,
    "neighbors": [
     "south-richmond-hill",
     "ozone-park",
@@ -2441,7 +2441,7 @@
    "borough": "Queens",
    "nta": "QN1205",
    "lat": 40.693239,
-   "lng": -73.762221,
+   "lng": -73.762222,
    "neighbors": [
     "hollis",
     "cambria-heights",

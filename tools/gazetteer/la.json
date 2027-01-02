@@ -3,7 +3,7 @@
  "citySlug": "la",
  "country": "US",
  "source": "EmpowerLA — Neighborhood Council Boundaries (2018), City of Los Angeles, all 99",
- "generatedAt": "2026-12-03",
+ "generatedAt": "2027-01-02",
  "areas": [
   {
    "name": "Arleta",
@@ -129,7 +129,7 @@
     "west-hills",
     "chatsworth",
     "woodland-hills-warner-center",
-    "northridge-west"
+    "reseda"
    ]
   },
   {
@@ -167,8 +167,8 @@
    "lat": 33.741733,
    "lng": -118.286584,
    "neighbors": [
-    "coastal-san-pedro",
     "northwest-san-pedro",
+    "coastal-san-pedro",
     "wilmington",
     "harbor-city",
     "harbor-gateway-south"
@@ -182,8 +182,8 @@
    "lng": -118.597853,
    "neighbors": [
     "porter-ranch",
-    "northridge-west",
     "canoga-park",
+    "northridge-west",
     "winnetka",
     "northridge-east"
    ]
@@ -214,10 +214,10 @@
    "lat": 33.988274,
    "lng": -118.421621,
    "neighbors": [
+    "westchester-playa",
     "venice",
     "mar-vista",
     "palms",
-    "westchester-playa",
     "westside"
    ]
   },
@@ -383,11 +383,11 @@
    },
    "centroidSnapped": true,
    "neighbors": [
-    "sherman-oaks",
-    "lake-balboa",
-    "van-nuys",
     "tarzana",
-    "greater-valley-glen"
+    "lake-balboa",
+    "reseda",
+    "northridge-south",
+    "winnetka"
    ]
   },
   {
@@ -453,7 +453,7 @@
     "northridge-east",
     "mission-hills",
     "north-hills-west",
-    "north-hills-east"
+    "northridge-west"
    ]
   },
   {
@@ -526,8 +526,8 @@
    "neighbors": [
     "wilmington",
     "northwest-san-pedro",
-    "central-san-pedro",
     "harbor-gateway-south",
+    "central-san-pedro",
     "coastal-san-pedro"
    ]
   },
@@ -541,8 +541,8 @@
     "empowerment-congress-southeast",
     "watts",
     "empowerment-congress-southwest",
-    "harbor-gateway-south",
-    "canndu"
+    "canndu",
+    "empowerment-congress-central"
    ]
   },
   {
@@ -557,11 +557,11 @@
    },
    "centroidSnapped": true,
    "neighbors": [
-    "harbor-gateway-north",
     "harbor-city",
     "wilmington",
-    "empowerment-congress-southeast",
-    "watts"
+    "northwest-san-pedro",
+    "harbor-gateway-north",
+    "central-san-pedro"
    ]
   },
   {
@@ -684,8 +684,8 @@
    "lat": 34.193477,
    "lng": -118.492523,
    "neighbors": [
-    "van-nuys",
     "encino",
+    "van-nuys",
     "reseda",
     "north-hills-west",
     "tarzana"
@@ -900,9 +900,9 @@
    },
    "centroidSnapped": true,
    "neighbors": [
+    "northridge-west",
     "granada-hills-south",
     "northridge-south",
-    "northridge-west",
     "granada-hills-north",
     "north-hills-west"
    ]
@@ -914,8 +914,8 @@
    "lat": 34.226886,
    "lng": -118.529046,
    "neighbors": [
-    "reseda",
     "northridge-west",
+    "reseda",
     "northridge-east",
     "north-hills-west",
     "winnetka"
@@ -933,11 +933,11 @@
    },
    "centroidSnapped": true,
    "neighbors": [
-    "northridge-south",
     "northridge-east",
-    "winnetka",
+    "northridge-south",
+    "granada-hills-south",
     "reseda",
-    "chatsworth"
+    "porter-ranch"
    ]
   },
   {
@@ -953,9 +953,9 @@
    "centroidSnapped": true,
    "neighbors": [
     "central-san-pedro",
-    "coastal-san-pedro",
     "wilmington",
     "harbor-city",
+    "coastal-san-pedro",
     "harbor-gateway-south"
    ]
   },
@@ -1099,8 +1099,8 @@
    "neighbors": [
     "northridge-south",
     "winnetka",
+    "encino",
     "tarzana",
-    "northridge-west",
     "lake-balboa"
    ]
   },
@@ -1111,11 +1111,11 @@
    "lat": 34.15137,
    "lng": -118.443272,
    "neighbors": [
-    "encino",
     "greater-valley-glen",
     "valley-village",
     "studio-city",
-    "van-nuys"
+    "van-nuys",
+    "lake-balboa"
    ]
   },
   {
@@ -1248,9 +1248,9 @@
    },
    "centroidSnapped": true,
    "neighbors": [
+    "encino",
     "reseda",
     "lake-balboa",
-    "encino",
     "winnetka",
     "northridge-south"
    ]
@@ -1294,7 +1294,7 @@
     "panorama-city",
     "lake-balboa",
     "north-hollywood-west",
-    "encino"
+    "north-hills-east"
    ]
   },
   {
@@ -1305,10 +1305,10 @@
    "lng": -118.461402,
    "neighbors": [
     "del-rey",
+    "westchester-playa",
     "mar-vista",
     "west-la-sawtelle",
-    "palms",
-    "westside"
+    "palms"
    ]
   },
   {
@@ -1400,9 +1400,9 @@
    "neighbors": [
     "del-rey",
     "venice",
-    "park-mesa-heights",
     "mar-vista",
-    "palms"
+    "palms",
+    "westside"
    ]
   },
   {
@@ -1503,9 +1503,9 @@
    "neighbors": [
     "canoga-park",
     "reseda",
-    "northridge-west",
     "west-hills",
-    "northridge-south"
+    "northridge-south",
+    "northridge-west"
    ]
   },
   {

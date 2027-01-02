@@ -4,7 +4,7 @@
   "country": "GB",
   "source": "ONS Wards (December 2025) Boundaries UK BSC — local authority \"Birmingham\", ONS geometric centroids, some moved to where people live (tools/centre-on-homes.mjs)",
   "purpose": "Safety pages + calibration.",
-  "generatedAt": "2026-12-03",
+  "generatedAt": "2027-01-02",
   "areas": [
     {
       "name": "Acocks Green",

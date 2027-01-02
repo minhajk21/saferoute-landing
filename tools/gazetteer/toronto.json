@@ -3,7 +3,7 @@
  "citySlug": "toronto",
  "country": "CA",
  "source": "City of Toronto Open Data — 158 neighbourhoods, grouped by former municipality",
- "generatedAt": "2026-12-03",
+ "generatedAt": "2027-01-02",
  "areas": [
   {
    "name": "Broadview North",
@@ -206,7 +206,7 @@
    "slug": "humber-bay-shores",
    "borough": "Etobicoke",
    "lat": 43.622391,
-   "lng": -79.480639,
+   "lng": -79.480638,
    "neighbors": [
     "stonegate-queensway",
     "mimico-queensway",
@@ -276,7 +276,7 @@
    "slug": "long-branch",
    "borough": "Etobicoke",
    "lat": 43.592362,
-   "lng": -79.533345,
+   "lng": -79.533344,
    "neighbors": [
     "alderwood",
     "new-toronto",
@@ -1998,7 +1998,7 @@
    "slug": "tam-oshanter-sullivan",
    "borough": "Scarborough",
    "lat": 43.780131,
-   "lng": -79.302917,
+   "lng": -79.302916,
    "neighbors": [
     "lamoreaux-west",
     "east-lamoreaux",
