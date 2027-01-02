@@ -11,7 +11,11 @@ name: rebuild-safety-pages
 on:
   schedule:
     - cron: '17 9 2 * *'   # 2nd of each month, 09:17 UTC
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      cities:
+        description: 'Only these cities, by folder name (sf denver new-york). Empty: all of them'
+        default: ''
 
 permissions:
   contents: write
@@ -79,10 +83,20 @@ jobs:
       # by ${{ }} before bash sees it, and a multi-line value pasted into a
       # `for c in ...` ends the statement at the first newline and then tries to
       # RUN the second city as a command.
+      #
+      # A run started by hand can name some of them (after a change to the scores of
+      # a few cities). The rest keep the figures they have, and every page is still
+      # rendered. A name that isn't published stops the job here.
       - name: Work out which cities are published
+        env:
+          ONLY: ${{ inputs.cities }}
         run: |
           ls -d safety/*/ | xargs -n1 basename | grep -vxE 'assets|data' | sort > /tmp/cities.txt
-          echo "$(wc -l < /tmp/cities.txt | tr -d ' ') published cities:"
+          for c in $ONLY; do
+            grep -qxF -e "$c" /tmp/cities.txt || { echo "::error::$c is not a published city"; exit 1; }
+          done
+          if [ -n "$ONLY" ]; then printf '%s\n' $ONLY | sort -u > /tmp/only.txt; mv /tmp/only.txt /tmp/cities.txt; fi
+          echo "$(wc -l < /tmp/cities.txt | tr -d ' ') cities:"
           tr '\n' ' ' < /tmp/cities.txt; echo
 
       - name: Refresh gazetteers (boundaries rarely change; cheap)
@@ -150,7 +164,9 @@ jobs:
       - name: Count the UK's new month
         env:
           UK_MONTHS_MINUTES: 20
-        run: node tools/fetch-uk-months.mjs || echo "::warning::the UK's new month was not counted"
+        run: |
+          grep -qxF london /tmp/cities.txt || exit 0
+          node tools/fetch-uk-months.mjs || echo "::warning::the UK's new month was not counted"
 
       # Incremental — cached areas are skipped, so a normal run fetches nothing
       # and never touches Overpass. Only genuinely new areas cost a request, and

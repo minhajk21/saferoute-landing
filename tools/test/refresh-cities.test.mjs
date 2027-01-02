@@ -170,6 +170,18 @@ test('the workflow runs it, publishes, and only then fails for the cities kept',
   rmSync(dir, { recursive: true });
 });
 
+test('a run by hand can name its cities; an unknown name stops it, and nothing named is all of them', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'only-')), list = join(dir, 'cities.txt');
+  const step = YML.split('- name: Work out which cities are published')[1].split('run: |\n')[1].split(/\n {6}- name/)[0].replaceAll('/tmp/', `${dir}/`);
+  const run = ONLY => { const r = spawnSync('bash', ['-e', '-c', step], { cwd: ROOT, encoding: 'utf8', env: { PATH: process.env.PATH, ONLY } }); return [r.status, readFileSync(list, 'utf8').trim().split('\n')]; };
+  const [code, all] = run('');
+  assert.ok(code === 0 && all.length >= 26);
+  assert.deepEqual(run('sf denver sf'), [0, ['denver', 'sf']]);
+  assert.equal(run('sf atlantis')[0], 1);
+  assert.match(YML, /ONLY: \$\{\{ inputs\.cities \}\}/, 'through the environment, never pasted into the script');
+  rmSync(dir, { recursive: true });
+});
+
 // The two steps that ask other servers for boundaries and street maps.
 test('a server that is down costs a city its new boundaries or map, not everyone the month; an unknown city stops the job', () => {
   const dir = mkdtempSync(join(tmpdir(), 'steps-')), list = join(dir, 'cities.txt');
