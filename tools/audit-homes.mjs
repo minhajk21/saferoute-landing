@@ -187,9 +187,12 @@ async function audit(city, dir, before) {
     // second run gives the same answer.
     const was = before?.[a.slug]?.move && km(a, before[a.slug].move) < 0.05 ? before[a.slug].at : { lat: a.lat, lng: a.lng };
     const j = judge(was, own, STAYS[city]?.includes(a.slug));
+    // A centre that had to come inside the city's line stays (centre-on-homes.mjs).
+    const line = before?.[a.slug]?.move?.why ? before[a.slug].move : null;
+    if (line) j.move = { ...line, share: +shareInside(line, own).toFixed(3) };
     if (j.residents < (cfg.fips ? MIN_RESIDENTS : 2)) continue;   // hardly anyone lives there: a land-use note's job, not this one's
     // What the page said before it was moved, and the day: the page states both.
-    if (j.move) {
+    if (j.move && !line) {
       const old = before?.[a.slug]?.move, cache = join(TOOLS, 'data-cache', city, `${a.slug}.json`);
       const said = old ? { on: old.on, was: old.was } : { on: new Date().toISOString().slice(0, 10), was: existsSync(cache) ? JSON.parse(readFileSync(cache)).safetyScore : null };
       Object.assign(j.move, said);

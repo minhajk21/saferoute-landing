@@ -9,6 +9,11 @@
 // now puts it somewhere else (new boundaries, or an override of its own), it
 // stays there and this says so: run audit-homes.mjs for that city again.
 //
+// A move with a `why` is another kind: the centre was outside the area the city's police
+// report for, where the backend gives no score (January 2027). It is at the census point,
+// inside both the neighborhood's outline and the city's, whose kilometre holds the most of
+// the residents. Chosen with covers() in the backend repository; audit-homes.mjs keeps it.
+//
 // Run: node tools/centre-on-homes.mjs
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
