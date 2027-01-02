@@ -97,6 +97,8 @@ test('a page without a score keeps its address, says why, and is in no ranking',
   assert.match(hub, /id="no-score"><strong>No score:<\/strong> <a href="\/safety\/sf\/bayview-hunters-point\/">[^<]*<\/a> and <a href="\/safety\/sf\/presidio\/">Presidio<\/a>/);
   assert.equal((hub.match(/<tr><td><a href="\/safety\/sf\//g) || []).length, all - 2);
   assert.match(hub, /"s":"presidio","n":"Presidio","b":"San Francisco","la"/, 'the search box finds it');
+  assert.match(text(hub), /Presidio is left out too, because the data doesn’t cover it\. ?/);
+  assert.match(text(hub), /Bayview[^.]* is left out too, because too little is recorded there to score\./);
   assert.match(hub, /counting only the part inside the area the data covers/);
   for (const d of readdirSync(safety)) {
     if (['presidio', 'gone'].includes(d) || !existsSync(join(safety, d, 'index.html'))) continue;

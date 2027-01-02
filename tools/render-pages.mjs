@@ -974,9 +974,10 @@ const CITIES = {
     // not neighbourhoods at all and mostly say so in their own name (five
     // "RESERVE AREA-Not a community plan", plus "MILITARY FACILITIES"), and
     // two more — East Elliott and San Pasqual — are undeveloped land and an
-    // agricultural valley where SDPD reports NO incidents at all. Those two
-    // scored a perfect 100 precisely because there is no data, which would
-    // have published "the safest place in San Diego" about empty backcountry.
+    // agricultural valley (since January 2027, almost all of it outside what the
+    // backend covers). Those two scored a perfect 100 precisely because there is
+    // no data, which would have published "the safest place in San Diego" about
+    // empty backcountry. They have pages that say there is no score.
     // Community plan areas are also the coarsest boundary set here after
     // Chicago and LA: 2,642 m median centre spacing, 1,103 m at the closest,
     // so no two pages describe overlapping ground.
@@ -1010,7 +1011,7 @@ const CITIES = {
       placeholder: 'Check a community \u2014 e.g. North Park, Pacific Beach, La Jolla\u2026',
       rankHeading: (n) => `All ${n} San Diego communities, safest first`,
       notice: (median) => `Citywide median index: <strong>${median}/100</strong>.`,
-      methodology: `Each incident reported to the San Diego Police Department (via City of San Diego Open Data) is weighted by severity \u2014 violence counts for more than shoplifting. For every community we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0\u2013100 index, higher&nbsp;=&nbsp;safer. Boundaries are SANDAG's Community Plan Areas \u2014 the areas San Diegans actually name. Eight of the city's 61 are excluded: six are not neighbourhoods (five reserve areas that say so in their own name, plus military facilities), and two \u2014 East Elliott and San Pasqual \u2014 are undeveloped backcountry where no incidents are reported at all, which would otherwise publish a perfect score built on an absence of data rather than on safety. The dataset records the date an incident occurred but not the time, so time-of-day patterns are not shown. Pages regenerate as new data is published.`,
+      methodology: `Each incident reported to the San Diego Police Department (via City of San Diego Open Data) is weighted by severity \u2014 violence counts for more than shoplifting. For every community we sum weighted incidents within 1 km of its center, and normalize against citywide crime rates onto a 0\u2013100 index, higher&nbsp;=&nbsp;safer. Boundaries are SANDAG's Community Plan Areas \u2014 the areas San Diegans actually name. Eight of the city's 61 are excluded: six are not neighbourhoods (five reserve areas that say so in their own name, plus military facilities), and two have no score. East Elliott is undeveloped backcountry with no incidents on record, and no reports isn’t the same as no crime. San Pasqual is almost all outside the area the data covers. The dataset records the date an incident occurred but not the time, so time-of-day patterns are not shown. Pages regenerate as new data is published.`,
     },
   },
   'vancouver': {
@@ -1982,8 +1983,10 @@ function renderCity(citySlug) {
   };
   // Areas left out for want of data, so the count given in the methodology adds up.
   // (San Diego's own text names its two.)
-  const left = [...new Set([...tooThin, ...unscored].map(a => a.name))].filter(n => !cfg.hub.methodology.includes(n)).map(esc);
-  const leftOut = left.length ? ` ${listed(left, 'and')} ${left.length === 1 ? 'is' : 'are'} left out too, because too little is recorded there to score.` : '';
+  const past = new Set(unscored.filter(a => a.noScore === 'outside').map(a => a.name));
+  const left = [...new Set([...tooThin, ...unscored].map(a => a.name))].filter(n => !cfg.hub.methodology.includes(n));
+  const leftOut = [[left.filter(n => !past.has(n)), 'too little is recorded there to score'], [left.filter(n => past.has(n)), 'the data doesn’t cover it']]
+    .map(([names, why]) => names.length ? ` ${listed(names.map(esc), 'and')} ${names.length === 1 ? 'is' : 'are'} left out too, because ${names.length === 1 ? why : why.replace(/ it$/, ' them')}.` : '').join('');
   const methodology = cfg.hub.methodology + leftOut;
   const weights = [...new Map(areas.flatMap(a => a.breakdown || []).filter(c => c.weight > 0).map(c => [c.category, Math.min(...areas.flatMap(a => (a.breakdown || []).filter(b => b.category === c.category).map(b => b.weight)))])).entries()]
     .sort((x, y) => y[1] - x[1] || (catName(x[0], cfg) < catName(y[0], cfg) ? -1 : 1));
@@ -2158,7 +2161,7 @@ ${footer(cfg, '', citySlug, null, false)}`, a.fetchedAt || `${cityYm}-01`);
     const h = homes.get(a.slug);
     const homesNote = !h ? '' : [
       h.share < 0.5 ? `<p class="notice"><strong>This is not the whole of ${esc(a.name)}.</strong> The index covers 1 km around one point, and ${h.share < 0.01 ? 'almost none' : `only about ${Math.round(h.share * 100)}%`} of the area’s residents live inside that circle. Streets elsewhere in ${esc(a.name)} may be quite different.</p>` : '',
-      h.moved?.why ? `<p class="notice">Correction, ${monthName(h.moved.on)}: until then this page described a circle ${h.moved.why}. It now describes one inside ${esc(a.name)}.</p>`
+      h.moved?.why ? `<p class="notice">Correction, ${monthName(h.moved.on)}: until then this page described a circle ${h.moved.why}, and gave it ${h.moved.was}/100 in December 2026. It now describes one inside ${esc(a.name)}.</p>`
       : h.moved ? `<p class="notice">Correction, ${longDay(h.moved.on, cfg)}: until then this page described a circle ${away(h, cfg)} away that held ${h.before < 0.01 ? 'almost none' : `about ${Math.round(h.before * 100)}%`} of the residents${h.moved.was == null ? '' : `, and gave it ${h.moved.was}/100`}. It now describes the 1 km circle that holds the most of them.</p>` : '',
     ].filter(Boolean).map(x => `\n${x}`).join('');
 
