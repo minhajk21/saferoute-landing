@@ -18,8 +18,8 @@
 // the renderer's publish floor, so they kept publishing scores for areas the
 // site had withdrawn as too thin to score.
 //
-// An area the backend has NO SCORE for (past the city's line, or too few reports
-// to go by) gets a record that says so in place of its old one: { noScore:
+// An area the backend has NO SCORE for (past the city's line, no reports at all,
+// or few of them and much of the circle in other towns) gets a record that says so in place of its old one: { noScore:
 // 'outside' | 'few', was: the score it had }. Its page then says why, and no old
 // score stays anywhere. A pull that failed is something else: the old figures stay.
 //
