@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser, sleep } from '../dev/chrome.mjs';
+import { answerFor, placeOf, startOf } from '../dev/mock-walk-api.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = p => readFileSync(join(ROOT, p), 'utf8');
@@ -65,3 +66,37 @@ test('a view the page is about to leave is not drawn', opts, async () => {
 });
 
 test('a failed image is still said', opts, () => visit('/walk-preview/', { ...PHONE, tiles: 'fail' }, p => p.until(`!document.getElementById('tiles').hidden && document.getElementById('tiles').textContent`)));
+
+test('if this file does not arrive, each page runs on without streets and says so where it has a line for it', opts, async () => {
+  const gone = { ...PHONE, missing: '/assets/basemap.js' };
+  for (const at of ['/check/', '/check/?prices', '/check/?schools']) await visit(at, gone, async p => {
+    assert.match(await p.ev(`document.querySelector('.mapstatus').textContent`), /Some of the street map didn’t load\./, at);
+    assert.equal(await p.ev('typeof map.getZoom()'), 'number');
+    assert.deepEqual(p.tiles, []);
+  });
+  for (const [at, says] of [['/walk-preview/', 'Some of the street map didn’t load.'], ['/es/walk-preview/', 'Parte del mapa no se cargó.']]) await visit(at, gone, async p => {
+    assert.equal(await p.ev(`!document.getElementById('tiles').hidden && document.getElementById('tiles').textContent`), says);
+    assert.ok(await p.ev(`document.querySelectorAll('#opts input').length`) > 0, 'the script ran to its end');
+  });
+  // A walk from a link is still drawn.
+  const from = startOf('us'), to = placeOf('us'), ll = e => `${e.lat.toFixed(3)},${e.lng.toFixed(3)}`, a = answerFor('us', from, to);
+  await visit(`/w/#v=1&from=${ll(from)}&to=${ll(to)}`, { ...gone, api: u => (u.pathname === '/public/walk' ? { status: a.http, body: JSON.parse(a.raw) } : null) }, async p => {
+    await p.ev(`document.getElementById('go').click()`);
+    await p.until(`document.querySelector('#detail section')`);
+    assert.ok(await p.ev(`document.querySelectorAll('#map path').length`) > 2);
+    assert.equal(await p.ev(`!document.getElementById('tiles').hidden && document.getElementById('tiles').textContent`), 'Some of the street map didn’t load.');
+  });
+  await visit('/safety/boston/', gone, async p => assert.ok(await p.ev(`document.querySelectorAll('#citymap path').length`) > 5, 'the areas are still drawn'));
+  const calls = { supported: true, available: true, count: 1, windowHours: 24, freshestMinutesAgo: 20, incidents: [{ lat: 47.61, lng: -122.33, minutesAgo: 20, type: 'Test', cat: 'other' }] };
+  await visit('/tonight/', { ...gone, api: u => (u.pathname === '/public/recent' ? { body: calls } : null) }, p => p.until(`document.querySelectorAll('#m-map path').length > 0`));
+});
+
+test('no map zooms in past its images, from the start', opts, async () => {
+  // ?schools holds its first image back; the limit does not wait for it.
+  await visit('/check/?schools', { ...PHONE, settle: 200 }, async p => assert.equal(await p.ev('map.getMaxZoom()'), 19));
+});
+
+test('images only: no Mapbox GL JS on a map page or in the shared file', () => {
+  // GL JS stores an identifier and sends usage events to Mapbox.
+  for (const f of ['assets/basemap.js', ...PAGES]) assert.ok(!/mapbox-gl|mapboxgl|basemap-gl|events\.mapbox/.test(read(f)), f);
+});

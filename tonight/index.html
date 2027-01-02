@@ -236,7 +236,7 @@
 </div></footer>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
-<script src="/assets/basemap.js?v=ed1e2332"></script>
+<script src="/assets/basemap.js?v=33d0c9da"></script>
 <script>
 const API='https://saferoute-backend-w5yf.onrender.com';
 
@@ -339,7 +339,7 @@ function fillRow(c,d){
 function ensureMap(){
   if(map) return map;
   map=L.map('m-map',{zoomControl:true,attributionControl:true,scrollWheelZoom:false});
-  SRBase.streets(map);
+  window.SRBase?.streets(map);   // without that file, the dots alone
   layer=L.layerGroup().addTo(map);
   return map;
 }

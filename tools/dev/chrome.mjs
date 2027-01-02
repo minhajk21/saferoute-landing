@@ -72,7 +72,7 @@ export async function browser({ root = ROOT } = {}) {
   const close = async () => { proc.kill(); srv.close(); srv.closeAllConnections?.(); await sleep(200); await rm(profile, { recursive: true, force: true }).catch(() => {}); };
   if (!port) { await close(); throw new Error('Chrome did not start'); }
 
-  async function page(path, { w = 1280, h = 800, touch = w < 700, tz = 'America/New_York', api = () => null, tiles = 'stub', reduced = false, settle = 400 } = {}) {
+  async function page(path, { w = 1280, h = 800, touch = w < 700, tz = 'America/New_York', api = () => null, tiles = 'stub', reduced = false, settle = 400, missing = null } = {}) {
     const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
     const c = connect(t.webSocketDebuggerUrl);
     await c.ready;
@@ -93,6 +93,8 @@ export async function browser({ root = ROOT } = {}) {
         responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }] });
       try {
         if (!/^https?:$/.test(u.protocol)) return await go();
+        // missing: one of our own files that doesn't arrive.
+        if (missing && u.origin === base && u.pathname === missing) return await answer(404, 'text/plain', '');
         if (u.origin === base && !u.pathname.startsWith('/public/')) return await go();
         if (u.hostname === 'api.mapbox.com') {
           p.tiles.push(u.pathname);

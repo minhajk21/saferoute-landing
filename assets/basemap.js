@@ -75,6 +75,7 @@
       o = o || {};
       var layer = null, out = L.layerGroup().addTo(map);
       out.isLoading = function () { return !!layer && !!layer.isLoading(); };
+      map.setMaxZoom(o.maxZoom || 19);   // now, not when the first image draws
       map.attributionControl.addAttribution(CREDIT);
       new Logo().addTo(map);
       whenMoved(map, o.hold, function () {

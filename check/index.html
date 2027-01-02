@@ -845,7 +845,7 @@
 </main>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
-<script src="/assets/basemap.js?v=ed1e2332"></script>
+<script src="/assets/basemap.js?v=33d0c9da"></script>
 <script src="/assets/places.js?v=d072abbe"></script>
 <script>
 const API = 'https://saferoute-backend-w5yf.onrender.com';
@@ -2313,7 +2313,7 @@ let prLabelLayer = null;
 // navigator.userAgentData is Chromium's alone (not Chrome on iOS, which is WebKit).
 const PR_LABELS_OK = 'userAgentData' in navigator;
 function prLabels(on) {
-  if (!PR_LABELS_OK) return;
+  if (!PR_LABELS_OK || !window.SRBase) return;
   if (on && !prLabelLayer) prLabelLayer = SRBase.labels({ pane: 'prlabels' });
   if (!prLabelLayer) return;
   if (on && !map.hasLayer(prLabelLayer)) prLabelLayer.addTo(map);
@@ -3086,9 +3086,11 @@ function showUpdating(on){ areaBusy = on; syncStatus(); }
 const TILES_LOADING = 'Loading the street map\u2026', TILES_FAILED = 'Some of the street map didn\u2019t load.';
 // An opening view the page is about to leave is not drawn: ?schools and ?prices
 // move to the visitor's region, and a search handed over goes to its place.
-const streets = SRBase.streets(map, { hold: !START_AT && (IS_SCHOOLS || IS_PRICES || /^#q=./.test(location.hash) || /[?&]q=./.test(location.search)) ? 1500 : 0 });
+// window.SRBase?.: without that file the page runs on, with no streets.
+const streets = window.SRBase?.streets(map, { hold: !START_AT && (IS_SCHOOLS || IS_PRICES || /^#q=./.test(location.hash) || /[?&]q=./.test(location.search)) ? 1500 : 0 });
 // Said only when it takes a moment (0.7 s), so an ordinary pan shows nothing.
 (() => {
+  if (!streets) { tilesSay = TILES_FAILED; return syncStatus(); }
   let tmr = 0, failed = false;
   const start = () => { failed = false; clearTimeout(tmr); tmr = setTimeout(() => { tilesSay = TILES_LOADING; syncStatus(); }, 700); };
   const done = () => { clearTimeout(tmr); tilesSay = failed ? TILES_FAILED : ''; syncStatus(); };

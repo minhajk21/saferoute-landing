@@ -189,7 +189,7 @@
 </main>
 
 <script src="/assets/vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
-<script src="/assets/basemap.js?v=ed1e2332"></script>
+<script src="/assets/basemap.js?v=33d0c9da"></script>
 <script src="/assets/places.js?v=d072abbe"></script>
 <script type="module">
 // ?v is a hash of each file (tools/dev/stamp.mjs).
@@ -245,15 +245,16 @@ let streetsOn = false;
 function addStreets() {
   if (streetsOn) return;
   streetsOn = true;
-const streets = SRBase.streets(map);
+const streets = window.SRBase?.streets(map);
 // On a slow phone the walk is drawn before the streets under it: say so.
 {
   let timer = 0, failed = false;
   const line = t => { $('tiles').textContent = t; $('tiles').hidden = !t; };
   const start = () => { failed = false; clearTimeout(timer); timer = setTimeout(line, 700, T.mapLoading); };
-  streets.on('loading', start).on('tileerror', () => { failed = true; })
+  streets?.on('loading', start).on('tileerror', () => { failed = true; })
     .on('load', () => { clearTimeout(timer); line(failed ? T.mapPart : ''); });
-  if (streets.isLoading()) start();
+  if (!streets) line(T.mapPart);           // assets/basemap.js didn't arrive
+  else if (streets.isLoading()) start();
 }
 }
 function drawPins() {

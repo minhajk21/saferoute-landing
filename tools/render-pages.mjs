@@ -2371,10 +2371,10 @@ inp.addEventListener('input',()=>{
 // type-ahead — the only addition is two coordinates per row.
 (function(){
   var el=document.getElementById('citymap');
-  if(!el || typeof SRBase==='undefined' || !IDX.length) return;
+  if(!el || typeof L==='undefined' || !IDX.length) return;
   var COL=${JSON.stringify(bandColor)};
   var map=L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
-  SRBase.streets(map,{maxZoom:18});
+  if(window.SRBase) SRBase.streets(map,{maxZoom:18});
   var pts=[];
   IDX.forEach(function(a){
     if(a.la==null||a.lo==null) return;
