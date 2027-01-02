@@ -273,6 +273,33 @@
   </div>
 </section>
 
+<!-- ══════════ CITY LINES, DATE-TO-SET ══════════ -->
+<!-- NOT LIVE YET. saferoute-backend branch city-ship (95796d7), approved by the
+     owner on 1 January 2027. Publish only once it is live. Set the date first, in
+     one go (this removes every placeholder, here and above):
+       sed -i '' 's/DATE-TO-SET/2 January 2027/g' whats-new/index.html
+     tools/test/no-score.test.mjs fails while it is unset and the new figures are
+     in. Numbers: the branch's own commits; centres, tools/data/homes.json. -->
+<section class="sec" id="city-lines-2027-01">
+  <div class="wrap">
+    <div class="reveal" style="max-width:62ch">
+      <div class="eyebrow">Correction, DATE-TO-SET</div>
+      <h2>A city’s scores now stop at its line.</h2>
+      <p class="lede" style="margin-top:18px">Some places beside a city had its score, from data that hardly covers them. The app and the Map are corrected, with no update to install.</p>
+    </div>
+    <details class="more notes"><summary>What changed, and why</summary>
+      <p>In the US, Canada and Mexico, each city’s police report for their own area. Next door, most reports go to another police force, and we don’t have them.</p>
+      <p><b>Towns next to a city.</b> They no longer get that city’s score. East Cleveland read 99 and Hamtramck, inside Detroit, 95, on the few reports that leak in. Now they have none.</p>
+      <p><b>The edge of a city.</b> An area that reaches past the line is scored on the part inside. Before, we counted the part outside as if nothing had happened there. Most of these areas score lower.</p>
+      <p><b>Bases and the Presidio.</b> Military bases we know of, and the Presidio in San Francisco, have police of their own. The Presidio read 99. Now they have no score.</p>
+      <p><b>Too few reports.</b> Where there is almost nothing to go by, there is no score. In Long Beach that is El Dorado Lakes and Island Village.</p>
+      <p><b>Walks.</b> In the app, a walk that goes through a town we have no reports for gets no score.</p>
+      <p><b>Four pages moved.</b> Burholme in Philadelphia, College View - South Platte and Southmoor Park in Denver, and Barrio Logan in San Diego were measured from a point just outside what the city’s data covers. They are now measured from inside the neighborhood, and their scores fall.</p>
+      <p>No score isn’t good news: it means we can’t tell. The area pages on this site take up the changes as each city’s figures are next updated.</p>
+    </details>
+  </div>
+</section>
+
 <!-- ══════════ SCORE CORRECTIONS, 1 JANUARY 2027 ══════════ -->
 <!-- saferoute-backend 162e8b4, live 1 January 2027, 20:15 New York: 24d7d37
      (midnight placeholders), 7692e83 (Nashville, Fort Worth), 97b3829
