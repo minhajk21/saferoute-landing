@@ -229,7 +229,7 @@ const CITIES = {
       title: (n) => `San Francisco Neighborhood Safety Map & Rankings (${n} neighborhoods) — SafeRoute`,
       desc: (n, date) => `How safe is your SF neighborhood? Safety index (0–100) for all ${n} San Francisco neighborhoods from SFPD reported-crime data through ${date} — ranked citywide, with crime maps and night-time patterns.`,
       h1: 'How safe is your San Francisco neighborhood?',
-      lead: `SafeRoute scores all 41 San Francisco neighborhoods 0–100 from incidents reported to the SFPD, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer.`,
+      lead: `SafeRoute scores San Francisco neighborhoods 0–100 from incidents reported to the SFPD, with serious crimes counting for more, within 1 km of each area's center, normalized citywide. Higher is safer.`,
       placeholder: 'Check a neighborhood — e.g. the Mission, Sunset, North Beach…',
       rankHeading: (n) => `All ${n} SF neighborhoods, safest first`,
       notice: (median) => `Citywide median index: <strong>${median}/100</strong>.`,
@@ -1825,11 +1825,17 @@ ${cityLink ? `<li>${cityLink}</li>\n` : ''}<li><a href="/safety/">Safety index</
 // `through` is the CITY's data month (see cityYm), or its day while a gap note
 // shows (tools/data-gap.mjs), so the credit agrees with every "data through"
 // line above it rather than with whichever area came first.
+// Where the server's line round each city comes from (its README has the full credits,
+// which are on /transparency/ and /check/). Boston's own line credits its outline already.
+const OUTLINE = city => city === 'boston' ? ' City outline: the same. Water: U.S. Census Bureau.'
+  : ` City outline © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL).${['toronto', 'vancouver'].includes(city)
+    ? ' Water: adapted from Statistics Canada, 2021 Census cartographic boundary files. This does not constitute an endorsement by Statistics Canada of this product.'
+    : ` Water${['dc', 'la', 'new-york', 'philly', 'sandiego'].includes(city) ? ' and military bases' : ''}: U.S. Census Bureau.`}`;
 const PATROL_NOTE = 'Drug, weapon and public-order figures partly show where police patrol, not only where harm is done.';
 const footer = (cfg, through, citySlug, windowDays, patrol = true) => `</div></main><footer class="site"><div class="wrap">
 <p><strong>Sources.</strong> ${cfg.sources(!through ? ''
   : windowPhrase(windowDays) ? `, covering ${windowPhrase(windowDays)} to ${through}`
-  : `, data through ${through}`)}</p>
+  : `, data through ${through}`)}${cfg.uk ? '' : OUTLINE(citySlug)}</p>
 <p><strong>About this data.</strong> ${cfg.aboutData ?? `Figures are incidents <em>reported</em> to police within 1&nbsp;km of each ${cfg.areaWord}'s ${cfg.centre} — reporting practices vary and not all crime is reported.`}${patrol ? ` ${PATROL_NOTE}` : ''} Informational only: not a guarantee of safety, a prediction, or a judgment of any community.</p>
 ${footRow(`<a href="/safety/${citySlug}/">All ${cfg.name} ${cfg.areaWordPlural}</a>`)}
 </div></footer></body></html>`;
@@ -1839,7 +1845,7 @@ ${footRow(`<a href="/safety/${citySlug}/">All ${cfg.name} ${cfg.areaWordPlural}<
 // whole index came from the NYPD. It shows no figures, so it names where each
 // city's figures are credited instead.
 const rootFooter = () => `</div></main><footer class="site"><div class="wrap">
-<p><strong>Sources.</strong> Each city's police open-data service and, in the UK, <a href="https://data.police.uk/">data.police.uk</a> (Open Government Licence v3.0). Each city page names its source and the period it covers, and the <a href="/transparency/">Transparency index</a> measures how well each one publishes.</p>
+<p><strong>Sources.</strong> Each city's police open-data service and, in the UK, <a href="https://data.police.uk/">data.police.uk</a> (Open Government Licence v3.0). Each city page names its source and the period it covers, and the <a href="/transparency/">Transparency index</a> measures how well each one publishes, and credits the city outlines.</p>
 <p><strong>About this data.</strong> Figures are incidents <em>reported</em> to police (in New Orleans, 911 calls) — reporting practices vary and not all crime is reported. ${PATROL_NOTE} Informational only: not a guarantee of safety, a prediction, or a judgment of any community.</p>
 ${footRow()}
 </div></footer></body></html>`;
